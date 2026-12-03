@@ -30,7 +30,7 @@ DETAILED_CASES = [
     "test_search_path_forms_select_only_the_expected_source[False-dot-child-common-ast]",
     "tests/test_run_reference.py::test_documented_run_command[text-regex-dot]",
     "tests/test_find_execution.py::test_cli_find_combines_native_batches[None-error]",
-    "tests/test_examples_layout.py::test_example_project_reuses_its_shipped_generated_rules[combined]",
+    "tests/test_examples_layout.py::test_messages_example_excludes_rule_origins_from_cli_output[True]",
     "tests/occurs/test_ast_languages.py::test_ast_language_occurrences[ast-java-positive]",
     "tests/occurs/test_ast_languages.py::test_ast_language_occurrences[ast-php-positive]",
     "tests/annotation/test_message_annotations.py::test_representative_language_samples_emit_all_message_severities[typescript.ts]",

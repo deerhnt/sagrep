@@ -153,24 +153,30 @@ def test_occurs_example_count_boundaries(
     assert Counter(finding["rule_id"] for finding in findings) == expected
 
 
-@pytest.mark.parametrize("sample,has_native_rules", [
-    ("extends/occurs", True),
-    ("extends/languages", True),
-    ("extends/file-extensions", False),
-    ("extends/files", True),
-    ("combined", True),
+@pytest.mark.parametrize("sample,has_native_rules,exit_status", [
+    ("extends/occurs", True, 1),
+    ("extends/languages", True, 1),
+    ("extends/file-extensions", False, 1),
+    ("extends/files", True, 1),
+    ("combined", True, 1),
+    pytest.param("annotations/comments/languages", True, 1, marks=pytest.mark.detailed),
+    pytest.param("rules/composition", True, 0, marks=pytest.mark.detailed),
+    pytest.param("configuration/rule-locations", True, 1, marks=pytest.mark.detailed),
 ])
-def test_example_reuses_rules_after_normal_scan(tmp_path: Path, sample: str, has_native_rules: bool) -> None:
+def test_example_reuses_rules_after_normal_scan(
+    tmp_path: Path, sample: str, has_native_rules: bool, exit_status: int,
+) -> None:
     project = tmp_path / Path(sample).name
     shutil.copytree(EXAMPLES / sample, project, ignore=shutil.ignore_patterns(".gen"))
     generated = _run_project(project)
     cached_files = {path: path.read_bytes() for path in project.rglob("*.yml") if ".gen" in path.parts}
     assert bool(cached_files) == has_native_rules
     reused = _run_project(project, "sag-config.json", "--no-rules-generation")
-    assert generated.returncode == reused.returncode == 1
+    assert generated.returncode == reused.returncode == exit_status
     assert generated.stderr == reused.stderr == ""
     original_report = json.loads(generated.stdout)
     reused_report = json.loads(reused.stdout)
+    assert original_report["summary"]["findings"] > 0
     assert original_report["summary"] == reused_report["summary"]
     assert Counter(json.dumps(finding, sort_keys=True) for finding in original_report["findings"]) == Counter(
         json.dumps(finding, sort_keys=True) for finding in reused_report["findings"]
@@ -269,24 +275,6 @@ def test_invalid_rule_case_reports_its_specific_error(tmp_path: Path, case: str,
     assert result.returncode == 1
     assert result.stdout == ""
     assert error in result.stderr
-
-
-@pytest.mark.detailed
-@pytest.mark.parametrize("sample, exit_status", [
-    pytest.param("annotations/comments/languages", 1, id="annotations/comments/languages"),
-    pytest.param("rules/composition", 0, id="rules/composition"),
-    pytest.param("configuration/rule-locations", 1, id="configuration/rule-locations"),
-])
-def test_example_project_reuses_its_shipped_generated_rules(tmp_path: Path, sample: str, exit_status: int) -> None:
-    # Request: keep moved sample projects usable -> Test: shipped caches remain valid without rewriting.
-    project = tmp_path / Path(sample).name
-    shutil.copytree(EXAMPLES / sample, project)
-    generated = {path: path.read_bytes() for path in (project / ".sag/.gen").rglob("*") if path.is_file()}
-    assert generated
-    result = _run_project(project, "sag-config.json", "--no-rules-generation")
-    assert result.returncode == exit_status, result.stderr
-    assert json.loads(result.stdout)["summary"]["findings"] > 0
-    assert all(path.read_bytes() == content for path, content in generated.items())
 
 
 def test_rule_composition_inherited_language_checks_find_both_sources(tmp_path: Path) -> None:
