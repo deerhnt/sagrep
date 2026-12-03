@@ -1,0 +1,35 @@
+base:
+  language: JavaScript
+  files: [./absent/*.js]
+  file_extensions: [js]
+---
+dispatch:
+  files: [./src/source.js]
+  apply: path-component
+  fire: needle
+  require: missing
+---
+dispatch:
+  files: [../target/src/source.js]
+  fire: needle
+---
+dispatch:
+  files: [./src/../src/source.js]
+  fire: needle
+---
+dispatch:
+  files: ['=../target/src/source.js']
+  fire: needle
+---
+dispatch:
+  files: []
+  fire: needle
+---
+dispatch:
+  require: missing
+---
+base: {}
+---
+dispatch:
+  language: JavaScript
+  fire: needle

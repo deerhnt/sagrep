@@ -1,0 +1,3 @@
+id: root
+language: JavaScript
+rule: {kind: string}

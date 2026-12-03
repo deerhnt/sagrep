@@ -1,0 +1,20 @@
+{
+   "sgconfig_path": ".sag/sgconfig.yml",
+   
+   "rules_dir": ".rules",
+   "rules_gen_dir": ".gen",
+
+   
+   "find_opts": null,
+   
+   "no_rules_gen": false,
+
+   "env_path": "./.sag/",
+
+   "scan_paths": ["./code/"],
+
+   "separate": true,
+
+   "output_text_max": 255,
+   "output_lines_max": 255
+}

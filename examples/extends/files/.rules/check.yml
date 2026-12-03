@@ -1,0 +1,7 @@
+id: selected-file
+language: JavaScript
+severity: error
+files: [./source/included.js]
+message: Review the selected file.
+rule:
+  pattern: emit($A)

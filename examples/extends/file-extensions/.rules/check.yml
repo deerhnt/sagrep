@@ -1,0 +1,6 @@
+id: text-extension
+engine: text
+severity: error
+file_extensions: [txt]
+message: Review the selected text file.
+pattern: TOKEN

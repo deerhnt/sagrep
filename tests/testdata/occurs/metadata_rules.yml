@@ -1,0 +1,29 @@
+# An explicit null must disable reserved metadata even after AST generation.
+id: null-override
+engine: text
+pattern: TOKEN
+files: [source/first.js]
+message: Check
+severity: warning
+occurs: null
+metadata:
+  sagrep_occurs: {eq: 0}
+---
+id: explicit-override
+engine: text
+pattern: TOKEN
+files: [source/first.js]
+message: Check
+severity: warning
+occurs: {eq: 1}
+metadata:
+  sagrep_occurs: {eq: 0}
+---
+id: metadata-fallback
+engine: text
+pattern: TOKEN
+files: [source/first.js]
+message: Check
+severity: warning
+metadata:
+  sagrep_occurs: {eq: 0}

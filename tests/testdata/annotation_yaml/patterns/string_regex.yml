@@ -1,0 +1,4 @@
+id: text
+engine: text
+files: [./src/*.js]
+regex: a.b

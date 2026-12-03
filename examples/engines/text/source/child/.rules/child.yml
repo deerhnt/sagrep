@@ -1,0 +1,32 @@
+id: child-regex-word-boundary
+message: Word found.
+engine: text
+regex: \bTOKEN\b
+---
+id: child-regex-ignore-case
+message: Text found.
+engine: text
+regex: (?i)\btoken\b
+---
+id: child-regex-line-anchor
+engine: text
+regex: (?m)^foo$
+---
+id: child-occurs-eq
+message: Check match count.
+engine: text
+pattern: TOKEN
+occurs:
+  eq: 2
+---
+id: child-occurs-ne
+engine: text
+pattern: TOKEN
+occurs:
+  ne: 3
+---
+id: child-occurs-gt
+engine: text
+pattern: TOKEN
+occurs:
+  gt: 1

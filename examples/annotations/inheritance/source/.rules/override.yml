@@ -1,0 +1,9 @@
+base:
+  language: JavaScript
+  files: [./selected/]
+  file_extensions: [py]
+---
+dispatch:
+  language: Python
+  files: [./other/]
+  fire: TOKEN

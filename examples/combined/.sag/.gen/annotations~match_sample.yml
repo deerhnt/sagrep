@@ -1,0 +1,44 @@
+---
+id: fire-sample-Hello-class
+language: Php
+severity: error
+message: 'The string "sample" was found in class Hello.
+
+  '
+files:
+- '**/exists.php'
+rule:
+  any:
+  - kind: string
+  - kind: encapsed_string
+  regex: (?i).*sample.*
+  inside:
+    pattern: class Hello { $$$BODY }
+    stopBy: end
+metadata:
+  find: (?i).*sample.*
+---
+id: fire-sample-hello-method
+language: Php
+severity: error
+message: 'The string "sample" was found in a hello method.
+
+  '
+files:
+- '**/exists.php'
+rule:
+  any:
+  - kind: string
+  - kind: encapsed_string
+  regex: (?i).*sample.*
+  inside:
+    any:
+    - pattern: function sayHello($$$ARGS) { $$$BODY }
+    - all:
+      - kind: method_declaration
+      - has:
+          field: name
+          regex: ^sayHello$
+    stopBy: end
+metadata:
+  find: (?i).*sample.*

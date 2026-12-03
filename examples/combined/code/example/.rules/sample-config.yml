@@ -1,0 +1,29 @@
+---
+id: example-1
+language: Html
+severity: error
+message: "Test 1."
+
+rule:
+  all:
+    - kind: document
+    - regex: ".*html.*"
+---
+id: example-2
+languages:
+  - php
+  - javascript
+severity: error
+message: "Test 2."
+rule:
+  all:
+    - kind: program
+    - regex: "test2"
+---
+dispatch:
+  languages:
+    - php
+    - javascript
+  apply:
+    - dir-component-test1-1
+    - {dir-component-test2}

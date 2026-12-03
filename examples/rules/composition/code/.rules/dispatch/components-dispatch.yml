@@ -1,0 +1,66 @@
+# Shared component definitions for dispatch fixtures.
+---
+id: dispatch-component-scalar
+component: true
+language: JavaScript
+files:
+  - "*.js"
+rule:
+  all:
+    - kind: string
+    - regex: "dispatch-fixture"
+
+---
+id: dispatch-component-items
+component: true
+language: JavaScript
+files:
+  - "*.js"
+rule:
+  all:
+    - kind: function_declaration
+    - regex: "dispatch-fixture"
+
+---
+id: dispatch-component-list
+component: true
+language: JavaScript
+files:
+  - "*.js"
+rule:
+  all:
+    - kind: identifier
+    - regex: "dispatch-fixture"
+
+---
+id: dispatch-component-extra
+component: true
+language: JavaScript
+files:
+  - "*.js"
+rule:
+  all:
+    - kind: call_expression
+    - regex: "dispatch-fixture"
+
+---
+id: dispatch-component-member
+component: true
+language: JavaScript
+files:
+  - "*.js"
+rule:
+  all:
+    - kind: member_expression
+    - regex: "dispatch-fixture"
+
+---
+id: dispatch-component-object
+component: true
+language: JavaScript
+files:
+  - "*.js"
+rule:
+  all:
+    - kind: object
+    - regex: "dispatch-fixture"

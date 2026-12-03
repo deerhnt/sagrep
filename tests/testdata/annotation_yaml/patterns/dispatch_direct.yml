@@ -1,0 +1,8 @@
+dispatch:
+  language: JavaScript
+  files: [./src/*.js]
+  apply: first
+  fire: needle
+  fire: needle
+  require: missing
+  deny: needle

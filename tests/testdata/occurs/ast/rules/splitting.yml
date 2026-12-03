@@ -1,0 +1,30 @@
+# Native string nodes total 2; splitting TOKEN produces 3 pieces.
+id: ast-auto-split
+engine: ast
+language: JavaScript
+files: [source/chunks.js]
+rule: {kind: string, regex: TOKEN}
+occurs: {eq: 3}
+---
+id: ast-node-count
+engine: ast
+language: JavaScript
+files: [source/chunks.js]
+rule: {kind: string, regex: TOKEN}
+occurs: {eq: 2}
+---
+# A supplied find pattern wins over the inferred TOKEN regex.
+id: ast-explicit-split
+engine: ast
+language: JavaScript
+files: [source/chunks.js]
+rule: {kind: string, regex: TOKEN}
+metadata: {find: TO}
+occurs: {eq: 3}
+---
+id: ast-unsplit-pattern
+engine: ast
+language: JavaScript
+files: [source/calls.js]
+rule: {pattern: emit($A)}
+occurs: {eq: 3}

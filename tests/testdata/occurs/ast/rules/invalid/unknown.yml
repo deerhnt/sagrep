@@ -1,0 +1,7 @@
+id: ast-invalid-unknown
+engine: ast
+language: JavaScript
+rule:
+  pattern: emit($A)
+occurs:
+  equals: 1

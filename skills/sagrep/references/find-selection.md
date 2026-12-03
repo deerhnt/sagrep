@@ -1,0 +1,54 @@
+# Find Selection
+
+Use repeatable `--find` options (or JSON `find_opts`) to select candidate source
+files in Scan and Direct Run (both Direct AST and Direct Text):
+
+```sh
+sagrep --config=project/ --find='name=*.py' --find='path=*/src/*' --json
+sagrep --run=text --run-pattern=Needle --find='name=*.py' --find=not --find='name=*.generated.py' project/ --json
+```
+
+Quote values containing globs, regexes, or spaces so the shell does not expand
+or split them (including Zsh by default).
+
+## Supported predicates
+
+Predicates are evaluated in order and combined with **AND**:
+
+| Predicate | Syntax and behavior |
+| --- | --- |
+| `name=GLOB` | Match file basename (`name=*.py`). Bare `name` is an error; `name=` matches no files. |
+| `path=GLOB` | Match full path as seen by GNU `find`, including the search-root prefix (`path=*/src/*`). Bare `path` is an error; `path=` matches no files. |
+| `regex=EXPR`, `iregex=EXPR` | GNU `find` regex (Emacs flavor by default, for example `\(py\|js\)`) matched against the **entire** path (`regex=.*[.]py`), case-sensitive or case-insensitive. |
+| `mtime=N\|-N\|+N`, `mmin=N\|-N\|+N` | Completed 24-hour periods or minutes: `N` exact, `-N` fewer than `N`, `+N` more than `N`. |
+| `newermt=TIME` | Modified strictly after `TIME` (for example `2026-01-01` or `'2026-01-01 09:00:00'`). |
+| `size=N[UNIT]` | File size; append `c` for exact bytes (`size=0c`, `size=+1024c`, `size=-5k`). |
+| `not` | Negate **only** the immediately following predicate; a trailing `not` is an error. |
+
+When `path=` or `regex=` unexpectedly matches zero files, run `--dry-run` first
+to inspect the exact search root passed to `find`.
+
+## Execution, report counts, and configuration
+
+- **Pipeline:** `find` runs once per invocation. Scan shares the selected files
+  across AST, Text, and file-scoped annotations while still discovering rule
+  YAML from the original Scan roots. Scan and Direct AST pass selected files to
+  `ast-grep` via `xargs` batches; Direct Text searches in-process without
+  `xargs` or `ast-grep`. An empty selection skips search engines cleanly (`0`
+  findings). Any nonzero `find` exit, stderr output, or malformed NUL-delimited
+  stdout fails execution (exit `1`).
+- **Report hints and `.rules` exclusion:** Active `find` selection adds
+  `filters_hint.files` in JSON (and `Filtered: N files` in text), counting
+  selected files outside `.rules/` (including `0`). Matches inside `.rules/`
+  remain excluded from findings and counts.
+- **JSON settings and executables:** Repeated CLI `--find` replaces JSON
+  `find_opts` for that run (`null` disables `find`; `[]` or `{}` enables it
+  without extra predicates). GNU `find` is required (plus GNU `xargs` for Scan
+  and Direct AST). On Windows, `System32\find.exe` fails with
+  `FIND: Parameter format not correct`; set `find_bin_path` in `sag-config.json`
+  (or `PATH`) to GNU `find` (such as Git's `usr/bin/find.exe`). See
+  [Project configuration](configuration.md) for `find_opts` and executable path
+  resolution.
+- **Dry-run note:** `--dry-run` shows configured executable paths without
+  verifying or running them. For Direct Text, `find-command => sagrep --run text ...`
+  describes the in-process sequence rather than a runnable shell pipeline.

@@ -1,0 +1,12 @@
+base:
+  language: JavaScript
+  files: [./first.js, ./second.js]
+---
+dispatch:
+  items:
+    - fire: TOKEN
+    - fire(info): '/token/i'
+    - fire(regex, 1-2, warning): '(?i)FIRE_RANGE'
+    - fire(>=2, <=2, info): FIRE_EXACT
+    - fire(<2): FIRE_BELOW
+    - fire(=0, info): FIRE_ZERO

@@ -1,0 +1,5 @@
+dispatch:
+  language: Python
+  files: [./example.py]
+  items:
+    - require: validate

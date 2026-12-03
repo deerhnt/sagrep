@@ -1,0 +1,78 @@
+---
+id: languages-comment-html
+language: Html
+severity: error
+message: '"This is comment" is found.'
+rule:
+  all:
+  - kind: comment
+  - regex: This is comment
+files:
+- ../code/**/*
+metadata:
+  find: This is comment
+---
+id: languages-comment-css
+language: Css
+severity: error
+message: '"This is comment" is found.'
+rule:
+  all:
+  - kind: comment
+  - regex: This is comment
+files:
+- ../code/**/*
+metadata:
+  find: This is comment
+---
+id: languages-comment-js
+language: JavaScript
+severity: error
+message: '"This is comment" is found.'
+rule:
+  all:
+  - kind: comment
+  - regex: This is comment
+files:
+- ../code/**/*
+metadata:
+  find: This is comment
+---
+id: languages-comment-php
+language: Php
+severity: error
+message: '"This is comment" is found.'
+rule:
+  all:
+  - kind: comment
+  - regex: This is comment
+files:
+- ../code/**/*
+metadata:
+  find: This is comment
+---
+id: languages-comment-py
+language: Python
+severity: error
+message: '"This is comment" is found.'
+rule:
+  all:
+  - kind: comment
+  - regex: This is comment
+files:
+- ../code/**/*
+metadata:
+  find: This is comment
+---
+id: languages-comment-go
+language: Go
+severity: error
+message: '"This is comment" is found.'
+rule:
+  all:
+  - kind: comment
+  - regex: This is comment
+files:
+- ../code/**/*
+metadata:
+  find: This is comment

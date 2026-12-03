@@ -1,0 +1,5 @@
+id: draft-marker
+engine: text
+severity: warning
+message: Remove the draft marker before release.
+pattern: 'DRAFT:'

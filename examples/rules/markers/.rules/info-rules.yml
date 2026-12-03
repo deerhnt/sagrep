@@ -1,0 +1,45 @@
+---
+id: info-html-doc-marker
+language: Html
+severity: info
+message: Documentation marker found in an HTML comment.
+files:
+- '*.html'
+rule:
+  all:
+  - kind: comment
+  - regex: '@doc:\s*.+?'
+---
+id: info-program-doc-marker-php
+language: Php
+severity: info
+message: Documentation marker found in a program comment.
+files:
+- '*.php'
+rule:
+  all:
+  - kind: comment
+  - regex: '@doc:\s*\S[^\r\n]*'
+---
+id: info-program-doc-marker-python
+language: Python
+severity: info
+message: Documentation marker found in a program comment.
+files:
+- '*.py'
+rule:
+  all:
+  - kind: comment
+  - regex: '@doc:\s*\S[^\r\n]*'
+---
+id: info-program-doc-marker-js
+language: JavaScript
+severity: info
+message: Documentation marker found in a program comment.
+files:
+- '*.js'
+rule:
+  all:
+  - kind: comment
+  - regex: '@doc:\s*\S[^\r\n]*'
+

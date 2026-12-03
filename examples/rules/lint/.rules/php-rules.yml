@@ -1,0 +1,48 @@
+---
+id: php-debug-dump-left-in
+language: Php
+severity: warning
+message: A debug dump function (var_dump/print_r/var_export) was left in the code. Remove it, or route debug output through a proper logger.
+rule:
+  any:
+  - pattern: var_dump($$$ARGS)
+  - pattern: print_r($$$ARGS)
+  - pattern: var_export($$$ARGS)
+---
+id: php-dead-commented-code
+language: Php
+severity: warning
+message: A block of commented-out code was found. Dead code adds noise and should be deleted; rely on version control history instead of comments.
+rule:
+  all:
+  - kind: program
+  - regex: (?m)^(\s*//.*\n){3,}
+---
+id: php-too-many-parameters
+language: Php
+severity: warning
+message: This function takes more than 5 parameters, which is hard to read and call correctly. Group related parameters into a single array or object.
+rule:
+  all:
+  - kind: function_definition
+  - has:
+      field: parameters
+      regex: (,[^,()]*){5,}
+---
+id: php-deep-nesting
+language: Php
+severity: warning
+message: Three or more nested if statements make the function hard to follow. Consider early returns (guard clauses) or extracting a helper function.
+rule:
+  pattern: "if ($COND1) {\n  $$$BEFORE1\n  if ($COND2) {\n    $$$BEFORE2\n    if ($COND3) {\n      $$$BODY\n    }\n  }\n}\n"
+---
+id: php-redundant-boolean-comparison
+language: Php
+severity: warning
+message: Comparing a boolean expression to true/false is redundant. Use the expression directly (e.g. `if ($flag)` instead of `if ($flag === true)`).
+rule:
+  any:
+  - pattern: $X === true
+  - pattern: $X === false
+  - pattern: $X == true
+  - pattern: $X == false

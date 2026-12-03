@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Tailwind CSS Rule Fixtures</title>
+</head>
+<body>
+
+  <!-- [TAILWIND 1] Inline styles should be replaced with utility classes -->
+  <div style="margin-top: 12px; color: #334155;">Inline style example</div>
+  <p style="max-width: 42rem; line-height: 1.6;">Second inline style example</p>
+
+  <!-- [TAILWIND 2] Arbitrary values should use configured theme values -->
+  <section class="w-[37rem]">Arbitrary width example</section>
+  <section class="md:grid-cols-[repeat(auto-fit,minmax(16rem,1fr))]">Responsive arbitrary grid example</section>
+  <p class="text-[clamp(1rem,2vw,1.5rem)]">Arbitrary font size example</p>
+  <div class="bg-[#0f172a]">Arbitrary color example</div>
+
+  <!-- [TAILWIND 3] Repeated utility lists should become reusable classes -->
+  <button class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-800 shadow-sm transition-colors duration-200 hover:border-slate-400 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 sm:w-auto">Long utility list example</button>
+  <article class="mx-auto flex max-w-3xl flex-col gap-6 rounded-2xl border border-slate-200 bg-slate-50 p-6 text-slate-700 shadow-md sm:p-8 lg:p-10">Another long utility list example</article>
+
+</body>
+</html>

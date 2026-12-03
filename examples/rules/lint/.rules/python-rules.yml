@@ -1,0 +1,41 @@
+---
+id: python-debug-print
+language: Python
+severity: warning
+message: A print() call was left in the code. Remove debug output, or route it through the `logging` module so it can be controlled per environment.
+rule:
+  pattern: print($$$ARGS)
+---
+id: python-dead-commented-code
+language: Python
+severity: warning
+message: A block of commented-out code was found. Dead code adds noise and should be deleted; rely on version control history instead of comments.
+rule:
+  all:
+  - kind: module
+  - regex: (?m)^(\s*#.*\n){3,}
+---
+id: python-too-many-parameters
+language: Python
+severity: warning
+message: This function takes more than 5 parameters, which is hard to read and call correctly. Group related parameters into a dataclass or dict.
+rule:
+  pattern: "def $F($A, $B, $C, $D, $E, $F2, $$$REST):\n  $$$BODY\n"
+---
+id: python-deep-nesting
+language: Python
+severity: warning
+message: Three or more nested if statements make the function hard to follow. Consider early returns (guard clauses) or extracting a helper function.
+rule:
+  pattern: "if $COND1:\n  $$$BEFORE1\n  if $COND2:\n    $$$BEFORE2\n    if $COND3:\n      $$$BODY\n"
+---
+id: python-redundant-boolean-comparison
+language: Python
+severity: warning
+message: Comparing a boolean expression to True/False is redundant. Use the expression directly (e.g. `if flag:` instead of `if flag == True:`).
+rule:
+  any:
+  - pattern: $X == True
+  - pattern: $X == False
+  - pattern: $X is True
+  - pattern: $X is False

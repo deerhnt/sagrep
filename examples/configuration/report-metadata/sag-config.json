@@ -1,0 +1,8 @@
+{
+  "meta": {
+    "title": "Release checks"
+  },
+  "env_path": ".",
+  "scan_paths": ["source"],
+  "no_annotations": true
+}

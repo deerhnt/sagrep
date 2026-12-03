@@ -1,0 +1,300 @@
+# Permanent native AST declarations; copied unchanged by AST-only tests.
+id: ast-no-condition
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+metadata:
+  accepted_counts:
+  - 1
+  - 2
+  - 3
+  - 4
+---
+id: ast-null-condition
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs: null
+metadata:
+  accepted_counts:
+  - 1
+  - 2
+  - 3
+  - 4
+---
+id: ast-eq-zero
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  eq: 0
+metadata:
+  accepted_counts:
+  - 0
+---
+id: ast-eq-two
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  eq: 2
+metadata:
+  accepted_counts:
+  - 2
+---
+id: ast-ne-zero
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  ne: 0
+metadata:
+  accepted_counts:
+  - 1
+  - 2
+  - 3
+  - 4
+---
+id: ast-ne-two
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  ne: 2
+metadata:
+  accepted_counts:
+  - 0
+  - 1
+  - 3
+  - 4
+---
+id: ast-gt-zero
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  gt: 0
+metadata:
+  accepted_counts:
+  - 1
+  - 2
+  - 3
+  - 4
+---
+id: ast-gt-two
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  gt: 2
+metadata:
+  accepted_counts:
+  - 3
+  - 4
+---
+id: ast-gte-zero
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  gte: 0
+metadata:
+  accepted_counts:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+---
+id: ast-gte-two
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  gte: 2
+metadata:
+  accepted_counts:
+  - 2
+  - 3
+  - 4
+---
+id: ast-lt-zero
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  lt: 0
+metadata:
+  accepted_counts: []
+---
+id: ast-lt-two
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  lt: 2
+metadata:
+  accepted_counts:
+  - 0
+  - 1
+---
+id: ast-lte-zero
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  lte: 0
+metadata:
+  accepted_counts:
+  - 0
+---
+id: ast-lte-two
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  lte: 2
+metadata:
+  accepted_counts:
+  - 0
+  - 1
+  - 2
+---
+id: ast-implicit-and
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  gte: 1
+  lte: 3
+metadata:
+  accepted_counts:
+  - 1
+  - 2
+  - 3
+---
+id: ast-explicit-and
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  gte: 1
+  lte: 3
+  operator: and
+metadata:
+  accepted_counts:
+  - 1
+  - 2
+  - 3
+---
+id: ast-outside-range-or
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  lt: 1
+  gt: 3
+  operator: or
+metadata:
+  accepted_counts:
+  - 0
+  - 4
+---
+id: ast-uppercase-or
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  eq: 0
+  gte: 3
+  operator: OR
+metadata:
+  accepted_counts:
+  - 0
+  - 3
+  - 4
+---
+id: ast-contradictory-and
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  gt: 2
+  lt: 2
+metadata:
+  accepted_counts: []
+---
+id: ast-all-comparisons
+engine: ast
+language: JavaScript
+severity: warning
+message: AST occurrence check
+rule:
+  pattern: emit($A)
+occurs:
+  gt: 0
+  gte: 1
+  lt: 4
+  lte: 3
+  eq: 2
+  ne: 3
+metadata:
+  accepted_counts:
+  - 2

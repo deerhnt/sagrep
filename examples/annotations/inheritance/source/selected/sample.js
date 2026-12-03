@@ -1,0 +1,2 @@
+emit("TOKEN");
+other("TOKEN");

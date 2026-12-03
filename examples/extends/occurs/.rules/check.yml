@@ -1,0 +1,58 @@
+id: occurs-at-least-two
+language: JavaScript
+message: Two or more emit calls were found.
+rule:
+  pattern: emit($A)
+occurs:
+  gte: 2
+---
+id: occurs-more-than-two
+language: JavaScript
+message: More than two emit calls were found.
+rule:
+  pattern: emit($A)
+occurs:
+  gt: 2
+---
+id: occurs-at-most-two
+language: JavaScript
+message: At most two emit calls were found.
+rule:
+  pattern: emit($A)
+occurs:
+  lte: 2
+---
+id: occurs-exactly-three
+language: JavaScript
+message: Exactly three emit calls were found.
+rule:
+  pattern: emit($A)
+occurs:
+  eq: 3
+---
+id: occurs-range
+language: JavaScript
+message: Between two and five emit calls were found.
+rule:
+  pattern: emit($A)
+occurs:
+  gte: 2
+  lte: 5
+---
+id: occurs-either
+language: JavaScript
+message: The emit call count matched an alternative.
+rule:
+  pattern: emit($A)
+occurs:
+  operator: or
+  gt: 10
+  eq: 2
+---
+id: occurs-none
+language: JavaScript
+message: The required call to missing was not found.
+rule:
+  pattern: missing($A)
+occurs:
+  eq: 0

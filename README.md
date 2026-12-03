@@ -1,0 +1,448 @@
+# sagrep
+
+![sagrep logo](docs/assets/sagrep_logo.png)
+
+**sagrep is a lint tool for your team's own rules.** It supports `Python`, `JavaScript`, `PHP`, `Go`, and other languages. Use AST patterns, text searches, or annotations to find unwanted code, check for required code, and set limits on matches. For example:
+
+> "This method must call `validate()`."
+> "Don't leave `print("debug")` in the code."
+> "`emit()` may be called at most twice."
+
+Save the requirement as a YAML rule or declare it in an annotation, then run a Scan on every change. For a one-off search, pass an AST or text condition on the command line. sagrep shows **what it found and where**, in the terminal, in CI, or in a browser report.
+
+## Requirements and installation
+
+Install **Python 3.10 or later** and put the **[ast-grep](https://ast-grep.github.io/) executable** on `PATH`. sagrep also requires a compatible SCSS grammar wheel. See the [platform requirements](docs/getting-started.md#install).
+
+Install sagrep from the `sagrep` project directory of a source checkout, then check the version:
+
+```console
+$ python -m pip install .
+$ sagrep --version
+```
+
+Install ast-grep separately. One option is the Python CLI distribution:
+
+```console
+$ python -m pip install ast-grep-cli
+$ ast-grep --version
+```
+
+## Table of Contents
+
+- [sagrep](#sagrep)
+  - [Requirements and installation](#requirements-and-installation)
+  - [Table of Contents](#table-of-contents)
+  - [Supported languages](#supported-languages)
+  - [How is this different from ast-grep?](#how-is-this-different-from-ast-grep)
+  - [Try it](#try-it)
+  - [How sagrep works](#how-sagrep-works)
+  - [Run checks and search code](#run-checks-and-search-code)
+    - [Scan: run saved checks](#scan-run-saved-checks)
+    - [Direct Run: search from the command line](#direct-run-search-from-the-command-line)
+    - [Filter: choose which rules run](#filter-choose-which-rules-run)
+    - [Find: choose which source files are checked](#find-choose-which-source-files-are-checked)
+  - [Rules and annotations](#rules-and-annotations)
+  - [YAML rules](#yaml-rules)
+  - [Annotations](#annotations)
+    - [YAML Annotations](#yaml-annotations)
+    - [Comment Annotations](#comment-annotations)
+  - [YAML extensions](#yaml-extensions)
+  - [Result output](#result-output)
+    - [Save a text report](#save-a-text-report)
+    - [Colored text output](#colored-text-output)
+    - [JSON for automation](#json-for-automation)
+  - [HTML reports with `sagrep-report`](#html-reports-with-sagrep-report)
+  - [Verbose mode](#verbose-mode)
+  - [Documentation](#documentation)
+  - [Examples](#examples)
+  - [Skills](#skills)
+  - [Project layout](#project-layout)
+  - [License](#license)
+
+
+## Supported languages
+
+sagrep supports these languages:
+
+`Bash`, `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`.
+
+Check a mixed-language project in one Scan and review its findings in one report. When the same code pattern is valid in several languages, use `languages` to share an AST rule instead of writing separate rules. Use separate rules when syntax differs.
+
+Language support varies by feature. AST language support depends on the installed ast-grep, and text searches work on text files without selecting a language. See [language names, extensions, and scope](docs/languages.md) for details.
+
+## How is this different from ast-grep?
+
+- **Match code with ast-grep.** For example, `emit($A)` finds calls with one argument.
+- **Check counts with sagrep.** Set `gt: 2` under `occurs` to report three or more matches across the files selected by the rule.
+- **Reuse YAML rules and settings.** Use `base` to share settings. Mark an AST rule with `component: true` so a YAML or Comment Annotation can select it with `apply`.
+- **Check file text in the same Scan.** A YAML Text rule can flag a literal `TODO`.
+
+See [How sagrep uses ast-grep](docs/why-sagrep.md#how-sagrep-uses-ast-grep) for the workflow and [YAML extensions](#yaml-extensions) for the settings.
+
+## Try it
+
+Run the included Python example from the `sagrep` project directory. The sample already includes the settings and a YAML AST rule:
+
+```console
+$ cd examples/basics/ast/
+$ sagrep
+
+// or specifying config
+$ sagrep --config=examples/basics/ast/
+```
+
+![Sagrep AST scan passes with one no-debug-print warning at line 1 of the Python sample](docs/assets/sagrep-ast-scan.png)
+
+The complete source file is:
+
+```python
+print("debug")
+```
+
+The YAML rule matches `print($A)`, where `$A` stands for one argument. The Scan exits `0`:
+
+```text
+Result: PASSED (0 errors, 1 warning)
+
+Summary: 1 finding in 1 file
+  Error: 0 / Warning: 1 / Info: 0 / Hint: 0
+
+---
+[Warning] no-debug-print
+  Remove debug logging
+  at examples/basics/ast/source/example.py:1:1
+
+  1 | print("debug")
+
+
+Completed.
+```
+
+More examples: [Linting examples](docs/why-sagrep.md).
+
+## How sagrep works
+
+- **Scan** runs saved YAML AST and Text rules and evaluates YAML and Comment Annotations.
+- **Direct Run** takes one search condition from the command line. Use `--run=ast` for a code pattern or `--run=text` for a text search.
+
+Both modes use ast-grep for AST matching and sagrep's Text engine for file text. Annotations are evaluated during Scan.
+
+```mermaid
+flowchart LR
+    Scan["Scan"] -->|YAML AST rule| AST["AST engine (ast-grep)"]
+    Scan -->|YAML Text rule| Text["Text engine"]
+    Scan --> YamlAnn["YAML Annotation"]
+    Scan --> CommentAnn["Comment Annotation"]
+    YamlAnn --> Ann["Annotation evaluation"]
+    CommentAnn --> Ann
+    Direct["Direct Run"] -->|--run=ast| AST
+    Direct -->|--run=text| Text
+    AST --> Report["Findings report"]
+    Text --> Report
+    Ann --> Report
+
+    classDef evaluation fill:#DBEAFE,stroke:#2563EB,color:#172554
+    classDef result fill:#DCFCE7,stroke:#15803D,color:#14532D
+    classDef workflow fill:#F3E8FF,stroke:#9333EA,color:#3B0764
+    classDef annotation fill:#FEF3C7,stroke:#B45309,color:#451A03
+
+    class Ann,AST,Text evaluation
+    class Report result
+    class Scan,Direct workflow
+    class YamlAnn,CommentAnn annotation
+```
+
+See [Workflows and engines](docs/search/scan.md#workflows-and-engines) for what each check reads, how annotations choose a scope, and which workflow to start with.
+
+
+## Run checks and search code
+
+Run the examples from the `sagrep` project directory after [installing sagrep](#requirements-and-installation). Choose [Scan](#scan-run-saved-checks) to enforce saved checks or [Direct Run](#direct-run-search-from-the-command-line) to test a single condition.
+
+### Scan: run saved checks
+
+Run Scan for repeatable checks in code review or CI. Scan is the default workflow. It reads project settings, selects source files, runs the applicable YAML AST rules, YAML Text rules, and annotations, then combines their findings in one report.
+
+The [Comment Annotation example](examples/basics/comment/) includes this source file:
+
+```javascript
+// @todo: Handle errors
+function run() {
+  return 1;
+}
+```
+
+Run the saved project:
+
+```console
+$ sagrep --config=examples/basics/comment/
+```
+
+The scan exits `0` and reports one warning at the annotation's declaration:
+
+```text
+Result: PASSED (0 errors, 1 warning)
+
+Summary: 1 finding in 1 file
+  Error: 0 / Warning: 1 / Info: 0 / Hint: 0
+
+---
+[Warning] Message(@todo)
+  Handle errors
+  declared at examples/basics/comment/source/example.js:1:1
+
+
+Completed.
+```
+
+`--config` accepts a settings file or its directory.
+
+For project setup and scanning without JSON settings, see the [Scan guide](docs/search/scan.md).
+
+### Direct Run: search from the command line
+
+Use Direct Run to test a condition against one or more paths. For example, this command finds JavaScript calls to `emit` with one argument:
+
+```console
+$ sagrep --run=ast --run-lang=JavaScript --run-pattern='emit($A)' examples/engines/ast/source/calls.js
+```
+
+Use `--run=text` with a literal pattern or a regular expression to search file contents. The [Direct Run guide](docs/search/run.md) shows the inputs and full reports for both modes, including how to narrow AST matches with a regex.
+
+### Filter: choose which rules run
+
+Use `--rule-filter` to select saved rules by ID, filename, or annotation directive. The [rule filter guide](docs/search/filtering.md#run-a-filtered-scan) shows the command and complete report for selecting a single AST rule.
+
+### Find: choose which source files are checked
+
+Use `--find` to select source files by name, path, time, or size. The [file selection guide](docs/search/filtering.md#negation-combinations-and-complete-commands) shows how to include JavaScript files, exclude one by name, and read the resulting report.
+
+## Rules and annotations
+
+A rule defines a reusable check: what to match, where it applies, and what message and severity to report. Use a YAML AST rule when the shape of the code matters. Use a YAML Text rule when the characters themselves are the condition.
+
+An annotation declares a requirement for a particular source scope or set of files. It can check source content, opt in to a named AST rule, or add a note to the Scan report. For example, a rule can flag debug logging across a project, while an annotation can require a validation step in one method.
+
+| Feature | Where to define it | Use it for |
+| --- | --- | --- |
+| **YAML AST rule** `engine: ast` | A YAML rule with an ast-grep condition | Find function calls or check that a call is inside an `if`. [AST rules](docs/rules/ast.md) |
+| **YAML Text rule** `engine: text` | A YAML rule with a literal or regex | Match comment markers, config values, or text in logs and docs. [Text rules](docs/rules/text.md) |
+| **YAML Annotation** | A `dispatch` declaration in a source-local Scan rule file | Check selected files or add a report message. [YAML guide](docs/annotations/yaml.md) |
+| **Comment Annotation** | A source comment | Check the surrounding code scope or add a report message. [Comment guide](docs/annotations/comments.md) |
+
+## YAML rules
+
+Authored YAML files define your checks. The native YAML configuration, `sgconfig.yml`, tells ast-grep where to load generated rules. For example, the basic AST sample uses this setting:
+
+```yaml
+ruleDirs:
+  - .gen
+```
+
+The separate JSON file, `sag-config.json`, selects source paths and the rule environment. See [Scan setup](docs/search/scan.md) for the project layout.
+
+An ordinary rule defines a check that can run wherever the rule applies. For example, the [first Scan rule](examples/basics/ast/.rules/check.yml) searches Python code for a call to `print` with one argument and reports a warning:
+
+```yaml
+id: no-debug-print
+language: Python
+severity: warning
+message: Remove debug logging
+rule:
+  pattern: print($A)
+```
+
+AST is the default engine. The [basic Text rule](examples/basics/text/.rules/check.yml) sets `engine: text` and uses a literal `pattern`. Text rules also accept `regex`. Choose a guide to[write AST rules](docs/rules/ast.md) or [write Text rules](docs/rules/text.md). For directives that apply to selected files, see [YAML Annotations](#yaml-annotations).
+
+## Annotations
+
+Both annotation forms run during Scan. `require` and `deny` check for required or forbidden text in parsed source, `apply` selects an AST component, and `todo` and `warning` add messages. The [annotation overview](docs/annotations/overview.md) explains each directive.
+
+### YAML Annotations
+
+Declare a requirement centrally when it should apply to selected files without adding source comments. Put `dispatch` in a source-local Scan rule file. This [sample declaration](examples/basics/yaml/source/.checks/check.yml) checks all of `example.py` for `validate`:
+
+```yaml
+dispatch:
+  language: Python
+  files: [./example.py]
+  items:
+    - require: validate
+```
+
+```console
+$ sagrep --config=examples/basics/yaml/
+```
+
+The complete Python source selected by `files` is:
+
+```python
+def run():
+    return 1
+```
+
+The Scan exits `1` and points to the YAML declaration because `validate` is missing:
+
+```text
+Result: FAILED (1 error to fix)
+
+Summary: 1 finding in 1 file
+  Error: 1 / Warning: 0 / Info: 0 / Hint: 0
+
+---
+[Error] Annotation (@require / yaml)
+  Required text "validate" was not found in path "source/".
+  declared at examples/basics/yaml/source/.checks/check.yml:5:7
+
+  - | validate
+
+
+Completed.
+```
+
+The sample uses `"rules_dir": ".checks"` in `sag-config.json` so the report can show the declaration location. YAML Annotations still run when Comment Annotations are disabled. See [YAML Annotations](docs/annotations/yaml.md) for file selection and component reuse.
+
+### Comment Annotations
+
+Place a requirement in a source comment to check the surrounding method, class, or file. In the [sample file](examples/annotations/comments/common/source/sample.js), this block precedes `run()`:
+
+```javascript
+/*
+ * @fire: method-value
+ * @require: method-missing
+ * @deny: method-value
+ */
+run() {
+   emit("TOKEN");
+
+   return "method-value marker";
+}
+```
+
+Select the `require` directives to see the method and class findings:
+
+```console
+$ sagrep --config=examples/annotations/comments/common/ --rule-filter=@require
+```
+
+The Scan exits `1` because `run()` has no `method-missing` text. The separate class requirement produces an Info finding. See the [complete report](docs/why-sagrep.md#write-the-requirement-next-to-the-code) and [Comment Annotations](docs/annotations/comments.md) for scope and discovery.
+
+## YAML extensions
+
+[`occurs`](docs/rules/occurs.md) counts matches across the files a rule selects. To allow at most two matches, report a finding above two:
+
+```yaml
+occurs:
+  gt: 2
+```
+
+Use `base` to share settings, `languages` to reuse a pattern across languages, and `component: true` with annotation `apply` to run an AST rule where requested. The [shared YAML guide](docs/rules/yaml_extend.md) explains file selection and shared settings. See [AST components](docs/rules/ast.md#run-an-ast-rule-where-an-annotation-selects-it) for a reusable check.
+
+## Result output
+
+sagrep prints a text report by default. `Result` shows whether the check passed, `Summary` shows the finding counts, and each finding shows its message and any available location. Run this Direct Text search from the project directory:
+
+```console
+$ sagrep --run=text --run-pattern=TODO examples/basics/text/source/example.txt
+```
+
+```text
+Result: PASSED (0 errors)
+
+Summary: 1 finding in 1 file
+  Error: 0 / Warning: 0 / Info: 1 / Hint: 0
+
+---
+[Info]
+  Triggered - TODO
+  at examples/basics/text/source/example.txt:1:1
+
+  1 | TODO: handle errors
+
+
+Completed.
+```
+
+The search exits `0`. Warnings also pass. An error finding or an execution error produces exit status `1`. See [text report format and exit codes](docs/reports/output.md#text-presentation-and-limits).
+
+### Save a text report
+
+Use `--write=FILE` to save the report. This command saves the same report to `report.txt` in the current directory:
+
+```console
+$ sagrep --run=text --run-pattern=TODO examples/basics/text/source/example.txt --write=report.txt
+```
+
+### Colored text output
+
+Use `--color` to distinguish status and severity in the terminal. This Scan selects the JavaScript message annotations and requires GNU `find` on `PATH`:
+
+```console
+$ sagrep --config=examples/annotations/messages/ --find=name=javascript.js --color
+```
+
+![Colored Scan showing one Error, two Warnings, and two Info findings](docs/assets/sagrep-color-severities.png)
+
+The Scan exits `1` because it reports one error. See the [color guide](docs/reports/output.md#colored-text-output) for the severity colors.
+
+### JSON for automation
+
+For scripts and CI, use `--json`. See [JSON reports](docs/reports/output.md#json-report) for complete examples and field definitions.
+
+## HTML reports with `sagrep-report`
+
+`sagrep-report` turns a Scan report into an HTML file. In the browser, you can filter findings by severity or rule, group them by file, inspect source excerpts, and copy locations.
+
+From the sagrep project directory, pipe the sample Scan into the converter:
+
+```console
+$ sagrep --config=examples/configuration/report-metadata/ --json | sagrep-report
+```
+
+Open `report.html` in the current directory. The sample is titled **Release checks** and shows one warning for the `DRAFT` marker.
+
+![Release checks report with one draft-marker warning and the severity filters](docs/assets/sagrep-html-report.png)
+
+For a larger example, the [failed Scan walkthrough](docs/reports/html-reports.md#review-a-failed-scan) shows how to filter the report to `@deny` and `@require` findings and group them by rule. You can also open the [example report](docs/reports/example.html) or follow the [HTML report guide](docs/reports/html-reports.md#save-a-report-and-open-it-in-a-browser) to generate HTML from a saved report.
+
+## Verbose mode
+
+Use `--verbose` to see which files and rules ran. Diagnostics go to stderr. The [verbose guide](docs/configuration/verbose.md#read-the-report-and-diagnostics-together) shows how to read the normal report alongside the diagnostics and choose the right level.
+
+## Documentation
+
+See the [documentation index](docs/README.md) for a guide by task.
+
+| Area | Guides |
+| --- | --- |
+| Start here | [Linting examples](docs/why-sagrep.md), [Getting started](docs/getting-started.md) |
+| Configuration | [CLI options](docs/configuration/cli.md), [JSON settings and paths](docs/configuration/config.md), [verbose logging](docs/configuration/verbose.md) |
+| Search | [Configure a Scan project](docs/search/scan.md), [Direct Run](docs/search/run.md), [filter source files and rules](docs/search/filtering.md), [AST path compatibility](docs/search/ast-path-compatibility.md) |
+| Rules | [Write AST rules](docs/rules/ast.md), [write Text rules](docs/rules/text.md), [select rules and count matches](docs/rules/filters-and-counts.md) |
+| Annotations | [Concepts and directives](docs/annotations/overview.md), [YAML](docs/annotations/yaml.md), [Comment](docs/annotations/comments.md), [language names and extensions](docs/languages.md#annotation-language-names-and-extensions) |
+| Reports | [Report format and exit codes](docs/reports/output.md), [HTML reports](docs/reports/html-reports.md) |
+| Python integration | [Python runner](docs/python/runner.md), [Python string search](docs/python/string-search.md) |
+
+## Examples
+
+The [example catalog](examples/README.md) groups runnable projects by rules, annotations, configuration, and Python usage. Each sample explains its inputs, command, and expected result.
+
+## Skills
+
+sagrep includes two skills for AI coding assistants. The skills explain how to use the CLI and verify findings while working in a codebase.
+
+- [sagrep](skills/sagrep/SKILL.md) covers running scans, interpreting reports, and configuring projects.
+- [sagrep-rule](skills/sagrep-rule/SKILL.md) helps you write and validate YAML rules and annotations.
+
+See the [Skills guide](docs/skills.md) for example requests and when to use each skill.
+
+## Project layout
+
+- [src](src/) contains the `sagrep` and `sagrep_report` packages.
+- [docs](docs/README.md), [examples](examples/README.md), and [skills](skills/) cover usage.
+- [Testing guide](tests/TESTING.md) covers setup, verification commands, and runnable examples.
+
+## License
+
+Licensed under the [MIT License](LICENSE).

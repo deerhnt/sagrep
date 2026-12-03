@@ -1,0 +1,11 @@
+{
+  "sgconfig_path": "sgconfig.yml",
+  
+  "rules_dir": ".rules",
+  "rules_gen_dir": ".gen",
+  "append_rules_paths": [],
+  
+  "env_path": ".sag",
+  "scan_paths": ["./code/"],
+  "separate": true
+}

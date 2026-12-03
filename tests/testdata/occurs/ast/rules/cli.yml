@@ -1,0 +1,30 @@
+id: ast-cli-positive
+engine: ast
+language: JavaScript
+files: [source/more.js]
+rule: {pattern: emit($A)}
+occurs: {eq: 2}
+message: Check native AST
+severity: warning
+---
+id: ast-cli-zero
+engine: ast
+language: JavaScript
+files: [source/more.js]
+rule: {pattern: absent($A)}
+occurs: {eq: 0}
+message: Check native AST
+severity: warning
+---
+id: ast-cli-rejected
+engine: ast
+language: JavaScript
+files: [source/more.js]
+rule: {pattern: emit($A)}
+occurs: {eq: 0}
+---
+id: ast-cli-clean
+engine: ast
+language: JavaScript
+files: [source/more.js]
+rule: {pattern: absent($A)}

@@ -1,0 +1,39 @@
+---
+id: test-extends-extensions2-html
+severity: error
+message: This is test.
+rule:
+  all:
+  - kind: comment
+  - regex: test-extends-extensions
+language: Html
+files:
+- ../code/**/*.{html,js,php}
+metadata:
+  find: test-extends-extensions
+---
+id: test-extends-extensions2-js
+severity: error
+message: This is test.
+rule:
+  all:
+  - kind: comment
+  - regex: test-extends-extensions
+language: JavaScript
+files:
+- ../code/**/*.{html,js,php}
+metadata:
+  find: test-extends-extensions
+---
+id: test-extends-extensions2-php
+severity: error
+message: This is test.
+rule:
+  all:
+  - kind: comment
+  - regex: test-extends-extensions
+language: Php
+files:
+- ../code/**/*.{html,js,php}
+metadata:
+  find: test-extends-extensions

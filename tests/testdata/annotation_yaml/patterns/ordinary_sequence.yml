@@ -1,0 +1,9 @@
+---
+# Empty documents do not produce entries.
+---
+- id: first-ast
+  language: JavaScript
+  rule: {kind: string}
+- - id: second-ast
+    language: Python
+    rule: {kind: string}

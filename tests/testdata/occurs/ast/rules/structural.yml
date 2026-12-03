@@ -1,0 +1,116 @@
+# Each rule has a separate native shape and independently stated expected count.
+id: ast-call-pattern
+engine: ast
+language: JavaScript
+files: [source/calls.js]
+rule: {pattern: emit($A)}
+occurs: {eq: 3}
+metadata: {test_expected: 3}
+---
+id: ast-call-kind
+engine: ast
+language: JavaScript
+files: [source/calls.js]
+rule: {kind: call_expression}
+occurs: {eq: 4}
+metadata: {test_expected: 4}
+---
+id: ast-all
+engine: ast
+language: JavaScript
+files: [source/calls.js]
+rule:
+  all:
+    - kind: call_expression
+    - pattern: emit($A)
+occurs: {gte: 3, lte: 3}
+metadata: {test_expected: 3}
+---
+id: ast-any
+engine: ast
+language: JavaScript
+files: [source/calls.js]
+rule:
+  any:
+    - pattern: emit($A)
+    - pattern: other($A)
+occurs: {eq: 4}
+metadata: {test_expected: 4}
+---
+id: ast-not
+engine: ast
+language: JavaScript
+files: [source/calls.js]
+rule:
+  all:
+    - kind: call_expression
+    - not: {pattern: other($A)}
+occurs: {ne: 4}
+metadata: {test_expected: 3}
+---
+id: ast-inside
+engine: ast
+language: JavaScript
+files: [source/calls.js]
+rule:
+  all:
+    - pattern: emit($A)
+    - inside: {kind: if_statement, stopBy: end}
+occurs: {eq: 1}
+metadata: {test_expected: 1}
+---
+id: ast-multiline
+engine: ast
+language: JavaScript
+files: [source/multiline.js]
+rule: {pattern: emit($A)}
+occurs: {eq: 1}
+metadata: {test_expected: 1}
+---
+id: ast-cross-file
+engine: ast
+language: JavaScript
+files: [source/calls.js, source/more.js]
+rule: {pattern: emit($A)}
+occurs: {eq: 5}
+metadata: {test_expected: 5}
+---
+id: ast-ignored-file
+engine: ast
+language: JavaScript
+files: [source/calls.js, source/more.js]
+ignores: [source/more.js]
+rule: {pattern: emit($A)}
+occurs: {eq: 3}
+metadata: {test_expected: 3}
+---
+id: ast-rejected-positive
+engine: ast
+language: JavaScript
+files: [source/calls.js]
+rule: {pattern: emit($A)}
+occurs: {eq: 0}
+metadata: {test_expected: 0}
+---
+id: ast-required-missing
+engine: ast
+language: JavaScript
+files: [source/calls.js]
+rule: {pattern: absent($A)}
+occurs: {eq: 0}
+metadata: {test_expected: 1, locationless: true}
+---
+id: ast-clean-missing
+engine: ast
+language: JavaScript
+files: [source/calls.js]
+rule: {pattern: absent($A)}
+metadata: {test_expected: 0}
+---
+id: ast-no-targets
+engine: ast
+language: JavaScript
+files: [source/not-present/*.js]
+rule: {pattern: emit($A)}
+occurs: {lt: 1}
+metadata: {test_expected: 1, locationless: true}

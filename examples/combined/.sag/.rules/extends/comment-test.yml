@@ -1,0 +1,18 @@
+---
+# id: comment-test-1
+language: Html
+severity: error
+message: "comment test."
+rule:
+  all:
+    - kind: comment
+    - regex: comment-test
+---
+#id: comment-test-2
+language: Html
+severity: error
+message: "comment test."
+rule:
+  all:
+    - kind: comment
+    - regex: comment-test

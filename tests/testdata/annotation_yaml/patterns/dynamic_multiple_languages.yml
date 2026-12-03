@@ -1,0 +1,6 @@
+dispatch:
+  language: JavaScript
+  languages: [Python, JavaScript]
+  files: [./src/*.js, ./src/source.js]
+  fire: needle
+  fire: needle

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Sample Bloat Page</title>
+</head>
+<body>
+
+  <!-- [BLOAT 1] Deprecated/legacy tag instead of CSS -->
+  <center>
+    <font color="red" size="5">Welcome!</font>
+  </center>
+
+  <!-- [BLOAT 2] Repeated inline style instead of a shared CSS class -->
+  <p style="color: red; font-size: 14px; margin: 10px; padding: 5px;">First paragraph</p>
+  <p style="color: red; font-size: 14px; margin: 10px; padding: 5px;">Second paragraph</p>
+  <p style="color: red; font-size: 14px; margin: 10px; padding: 5px;">Third paragraph</p>
+
+  <!-- [BLOAT 3] Large block of dead, commented-out markup -->
+  <!--
+  <div class="old-banner">
+    <h2>Old Promotion</h2>
+    <p>This banner is no longer used.</p>
+  </div>
+  -->
+
+  <!-- [BLOAT 4] Multiple separate inline <script> blocks that could be merged -->
+  <script>
+    function showWelcome() { console.log("welcome"); }
+  </script>
+  <script>
+    function hideWelcome() { console.log("hide"); }
+  </script>
+
+  <!-- [BLOAT 5] Empty / placeholder elements left in the markup -->
+  <div></div>
+  <span></span>
+
+</body>
+</html>

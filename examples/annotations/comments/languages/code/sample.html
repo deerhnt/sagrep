@@ -1,0 +1,29 @@
+<!--
+	@fire: html-value
+	@require: html-missing
+	@deny: html-value
+	@apply: annotation-marker-html
+-->
+outside class-value
+<div class="normal">html-value marker</div>
+<div>inline-class-value</div> <!-- @fire: inline-class-value -->
+<div>inline-class-missing</div> <!-- @require: inline-class-missing -->
+<div>inline-class-value</div> <!-- @deny: inline-class-value -->
+<div>inline-method-value marker</div> <!-- @apply: annotation-marker-html -->
+<!-- @fire(regex): /RegexMatchTarget/i -->
+<div>RegexMatchTarget</div>
+<!-- @fire(info): InfoMatchTarget -->
+<div>InfoMatchTarget</div>
+<!-- @fire(1-2): RangeMatchTarget -->
+<div>RangeMatchTarget</div>
+<!-- @fire(>=2): BoundMatchTarget -->
+<div>BoundMatchTarget</div>
+<div>BoundMatchTarget</div>
+<!-- @fire(regex): /RegexNoMatchTarget/i -->
+<div>No regex target is declared in this document.</div>
+<!-- @fire(info): InfoNoMatchTarget -->
+<div>No info target is declared in this document.</div>
+<!-- @fire(1-2): RangeNoMatchTarget -->
+<div>No range target is declared in this document.</div>
+<!-- @fire(>=2): BoundNoMatchTarget -->
+<div>No bound target is declared in this document.</div>

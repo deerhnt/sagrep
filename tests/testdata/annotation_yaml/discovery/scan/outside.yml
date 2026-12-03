@@ -1,0 +1,3 @@
+id: outside
+language: JavaScript
+rule: {kind: string}

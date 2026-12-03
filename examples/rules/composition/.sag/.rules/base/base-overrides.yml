@@ -1,0 +1,112 @@
+# Base override fixture: explicit rule fields replace inherited values.
+
+# B06: an explicit singular language overrides the inherited language source.
+---
+base:
+  language: Php
+  files:
+    - "code/**/*.js"
+---
+id: base-rule-language-override
+language: JavaScript
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: property_identifier
+    - regex: "exampleMethod"
+
+# B07: an explicit plural language source overrides the inherited pair.
+---
+base:
+  languages:
+    - Php
+    - JavaScript
+  files:
+    - "code/**/*.php"
+    - "code/**/*.py"
+---
+id: base-rule-languages-override
+languages:
+  - Python
+  - Php
+rule:
+  all:
+    - kind: string
+    - regex: "override-shared-target"
+
+# B08: an explicit files value replaces, rather than appends to, the base.
+---
+base:
+  language: Php
+  files:
+    - "code/"
+---
+id: base-rule-files-override
+files:
+  - "code/**/*.php"
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "block-method-value marker"
+
+# B09: an explicit file_extensions value replaces the inherited value.
+---
+base:
+  language: Php
+  files:
+    - "code/**/*.php"
+  file_extensions:
+    - inc
+---
+id: base-rule-extensions-override
+file_extensions:
+  - php
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "inline-method-value marker"
+
+# B13: explicit language and languages together override the inherited pair.
+---
+base:
+  language: Php
+  languages:
+    - Python
+  files:
+    - "code/"
+---
+id: base-rule-combines-explicit-language-sources
+language: JavaScript
+languages:
+  - Python
+  - JavaScript
+files:
+  - "code/**/*.js"
+  - "code/**/*.py"
+rule:
+  all:
+    - kind: string
+    - regex: "inline-class-value"
+
+# B14: component rules inherit the same base fields as ordinary rules.
+---
+base:
+  language: JavaScript
+  files:
+    - "code/**/*.js"
+  file_extensions:
+    - js
+---
+id: base-component-inherits-defaults
+component: true
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: property_identifier
+    - regex: "optionMethod"

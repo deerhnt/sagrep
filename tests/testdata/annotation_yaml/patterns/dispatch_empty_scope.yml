@@ -1,0 +1,6 @@
+base: {language: JavaScript, files: [absent], file_extensions: [js]}
+---
+dispatch:
+  files: []
+  apply: first
+  fire: needle

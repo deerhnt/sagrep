@@ -1,0 +1,16 @@
+---
+id: comment-1
+languages: 
+  - Html
+  - Css
+  - JavaScript
+  - Php
+  - Python
+  - Go
+severity: error
+message: "\"This is comment\" is found."
+rule:
+  all:
+  - kind: comment
+  - regex: "This is comment"
+

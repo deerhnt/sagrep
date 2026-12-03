@@ -1,0 +1,17 @@
+id: retained
+language: JavaScript
+files: [./src/*.js]
+rule: {kind: string}
+---
+id: text
+engine: text
+files: [./src/*.js]
+pattern: needle
+---
+dispatch:
+  language: JavaScript
+  files: [./src/*.js]
+  apply: first
+  fire: needle
+  require: missing
+  deny: needle

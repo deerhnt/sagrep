@@ -1,0 +1,6 @@
+id: ast-invalid-empty
+engine: ast
+language: JavaScript
+rule:
+  pattern: emit($A)
+occurs: {}

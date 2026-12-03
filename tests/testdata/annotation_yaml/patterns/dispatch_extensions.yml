@@ -1,0 +1,4 @@
+dispatch:
+  language: JavaScript
+  file_extensions: [js]
+  fire: needle

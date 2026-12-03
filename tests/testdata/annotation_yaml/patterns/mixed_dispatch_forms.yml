@@ -1,0 +1,5 @@
+dispatch:
+  language: JavaScript
+  fire: needle
+  items:
+    - require: missing

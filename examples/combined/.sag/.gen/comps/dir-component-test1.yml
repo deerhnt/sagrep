@@ -1,0 +1,14 @@
+---
+id: dir-component-test1-1
+language: Html
+severity: error
+message: component test.
+rule:
+  all:
+  - kind: comment
+  - regex: component-test1-1
+files:
+- '*.php'
+- ../code/example/*
+metadata:
+  find: component-test1-1

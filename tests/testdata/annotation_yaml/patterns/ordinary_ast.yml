@@ -1,0 +1,12 @@
+id: retained
+language: JavaScript
+severity: warning
+message: Retained AST rule
+files: [./src/*.js]
+ignores: [./src/ignored.js]
+occurs: {gte: 1, lte: 3}
+metadata: {custom: preserved}
+rule:
+  all:
+    - kind: string
+    - regex: needle

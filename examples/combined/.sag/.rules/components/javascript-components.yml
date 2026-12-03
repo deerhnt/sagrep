@@ -1,0 +1,7 @@
+id: annotation-javascript-string
+component: true
+language: JavaScript
+severity: info
+message: "JavaScript string found."
+rule:
+  kind: string

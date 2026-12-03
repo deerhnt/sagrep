@@ -1,0 +1,4 @@
+id: control
+engine: ast
+language: JavaScript
+rule: {kind: string, regex: absent-control-token}

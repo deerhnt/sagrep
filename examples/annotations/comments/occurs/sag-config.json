@@ -1,0 +1,4 @@
+{
+  "env_path": ".",
+  "scan_paths": ["source"]
+}

@@ -1,0 +1,15 @@
+base:
+  languages: [JavaScript, Python, JavaScript]
+  files: [./src]
+  file_extensions: [js, .txt, js]
+---
+id: inherited-ast
+rule: {kind: string}
+---
+id: text
+engine: text
+pattern: needle
+---
+dispatch:
+  apply: first
+  fire: needle

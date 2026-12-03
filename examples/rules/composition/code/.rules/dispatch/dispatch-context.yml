@@ -1,0 +1,171 @@
+# Dispatch context fixture: inheritance and explicit context precedence.
+
+# D01: explicit context works without an active base.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "dispatch-fixture.js"
+  apply: dispatch-component-scalar
+
+# D02: inherit language, files, and file_extensions from base.
+---
+base:
+  language: Php
+  files:
+    - "fixtures/"
+  file_extensions:
+    - php
+---
+dispatch:
+  apply: dispatch-component-scalar
+
+# D03: explicit singular language overrides the inherited language source.
+---
+base:
+  language: Php
+  files:
+    - "fixtures/"
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "scripts/"
+  apply: dispatch-component-items
+
+# D04: explicit plural languages override the inherited language source.
+---
+base:
+  languages:
+    - Php
+    - JavaScript
+  files:
+    - "fixtures/"
+---
+dispatch:
+  languages:
+    - Python
+    - Php
+  files:
+    - "scripts/"
+  apply: dispatch-component-list
+
+# D05: language and languages combine in order and remove duplicates.
+---
+dispatch:
+  language: Php
+  languages:
+    - Php
+    - JavaScript
+  files:
+    - "scripts/"
+  apply: dispatch-component-extra
+
+# D06: explicit files replace the inherited files instead of appending.
+---
+base:
+  language: Php
+  files:
+    - "src/"
+---
+dispatch:
+  files:
+    - "tests/"
+  apply: dispatch-component-scalar
+
+# D07: multiple explicit file scopes remain ordered.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "src/"
+    - "tests/"
+  apply: dispatch-component-items
+
+# D08: inherited file_extensions narrow an explicit dispatch files scope.
+---
+base:
+  language: Php
+  files:
+    - "templates/"
+  file_extensions:
+    - php
+    - inc
+---
+dispatch:
+  files:
+    - "pages/"
+  apply: dispatch-component-member
+
+# D09: a later base replaces language, files, and extensions together.
+---
+base:
+  languages:
+    - Python
+    - JavaScript
+  files:
+    - "scripts/"
+  file_extensions:
+    - py
+---
+base:
+  language: Php
+  files:
+    - "legacy/"
+  file_extensions:
+    - php
+---
+dispatch:
+  apply: dispatch-component-object
+
+# D10: a later base without extensions clears the previous extension value.
+---
+base:
+  language: Php
+  files:
+    - "src/"
+  file_extensions:
+    - php
+---
+base:
+  language: JavaScript
+  files:
+    - "scripts/"
+---
+dispatch:
+  apply: dispatch-component-extra
+
+# D11: two dispatch statements inherit the same active base independently.
+---
+base:
+  language: JavaScript
+  files:
+    - "dispatch-fixture.js"
+---
+dispatch:
+  apply: dispatch-component-scalar
+---
+dispatch:
+  apply: dispatch-component-items
+
+# D12: an explicit language pair can be used with inherited files.
+---
+base:
+  language: Php
+  files:
+    - "shared/"
+---
+dispatch:
+  language: JavaScript
+  languages:
+    - Python
+    - JavaScript
+  apply: dispatch-component-list
+
+# D35: apply the Base component so its inherited search rule is executable.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "./**/*.js"
+  apply: base-component-inherits-defaults

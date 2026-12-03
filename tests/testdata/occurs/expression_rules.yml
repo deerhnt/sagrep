@@ -1,0 +1,73 @@
+id: literal-total
+engine: text
+pattern: TOKEN
+files: [source/*.js]
+occurs: {eq: 3}
+---
+# Literal and regex condition slots both count the same three spans.
+id: regex-double
+engine: text
+regex: TOKEN
+files: [source/*.js]
+occurs: {eq: 6}
+---
+# The literal metacharacter expression is absent; only its regex matches.
+id: regex-metacharacters
+engine: text
+regex: T.KEN
+files: [source/*.js]
+occurs: {eq: 3}
+---
+id: combined-conditions
+engine: text
+pattern: TOKEN
+regex: T.KEN
+files: [source/*.js]
+occurs: {eq: 6}
+---
+id: overlapping-scopes
+engine: text
+pattern: TOKEN
+files: [source/*.js, source/first.js]
+occurs: {eq: 3}
+---
+id: empty-targets
+engine: text
+pattern: TOKEN
+files: [source/missing/*.js]
+occurs: {eq: 0}
+---
+id: clean-file
+engine: text
+pattern: TOKEN
+files: [source/clean.js]
+occurs: {lt: 1}
+---
+id: absent-pattern
+engine: text
+pattern: ABSENT
+files: [source/*.js]
+occurs: {ne: 1}
+---
+id: positive-rejected
+engine: text
+pattern: TOKEN
+files: [source/*.js]
+occurs: {eq: 0}
+---
+id: below-minimum
+engine: text
+pattern: TOKEN
+files: [source/*.js]
+occurs: {gte: 4}
+---
+id: absent-without-condition
+engine: text
+pattern: ABSENT
+files: [source/*.js]
+---
+id: independent-rule
+engine: text
+pattern: TOKEN
+files: [source/second.js]
+occurs: {eq: 1}

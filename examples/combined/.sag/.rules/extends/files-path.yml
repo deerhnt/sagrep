@@ -1,0 +1,12 @@
+---
+id: test-files-path1
+severity: error
+message: This is test.
+rule:
+  all:
+  - kind: comment
+  - regex: test-files-path
+language: Html
+files:
+  - "*.html"
+  - "../code/example/sample/"

@@ -1,0 +1,4 @@
+id: invalid-string-language
+engine: text
+language: JavaScript
+pattern: TOKEN

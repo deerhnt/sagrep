@@ -1,0 +1,14 @@
+base:
+  language: JavaScript
+  files: [./sample.txt]
+---
+dispatch:
+  items:
+    - fire: TOKEN
+    - fire(warning): '/token/i'
+    - require(info): MISSING
+    - deny: TOKEN
+---
+dispatch:
+  files: [./calls.js]
+  apply: sample-emit

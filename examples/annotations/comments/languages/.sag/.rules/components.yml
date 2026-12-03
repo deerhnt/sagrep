@@ -1,0 +1,103 @@
+---
+id: annotation-marker
+component: true
+language: Php
+severity: info
+message: "Applied component matched."
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "marker"
+---
+id: annotation-marker-javascript
+component: true
+language: JavaScript
+severity: info
+message: "Applied JavaScript component matched."
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: template_string
+    - regex: "marker"
+---
+id: annotation-marker-python
+component: true
+language: Python
+severity: info
+message: "Applied Python component matched."
+rule:
+  all:
+    - kind: string
+    - regex: "marker"
+---
+id: annotation-marker-java
+component: true
+language: Java
+severity: info
+message: "Applied Java component matched."
+rule:
+  all:
+    - kind: string_literal
+    - regex: "marker"
+---
+id: annotation-marker-go
+component: true
+language: Go
+severity: info
+message: "Applied Go component matched."
+rule:
+  all:
+    - any:
+        - kind: interpreted_string_literal
+        - kind: raw_string_literal
+    - regex: "marker"
+---
+id: annotation-marker-ruby
+component: true
+language: Ruby
+severity: info
+message: "Applied Ruby component matched."
+rule:
+  all:
+    - kind: string
+    - regex: "marker"
+---
+id: annotation-marker-html
+component: true
+language: Html
+severity: info
+message: "Applied HTML component matched."
+rule:
+  all:
+    - any:
+        - kind: text
+        - kind: quoted_attribute_value
+    - regex: "marker"
+---
+id: annotation-marker-typescript
+component: true
+language: TypeScript
+severity: info
+message: "Applied TypeScript component matched."
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: template_string
+    - regex: "marker"
+---
+id: annotation-marker-csharp
+component: true
+language: CSharp
+severity: info
+message: "Applied C# component matched."
+rule:
+  all:
+    - any:
+        - kind: string_literal
+        - kind: verbatim_string_literal
+        - kind: interpolated_string_expression
+    - regex: "marker"

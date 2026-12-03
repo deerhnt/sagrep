@@ -1,0 +1,182 @@
+id: path-scan-ast-child
+engine: ast
+files:
+- ./src/source.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-dot
+engine: ast
+files:
+- ././src/source.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-parent
+message: Check parent scope.
+engine: ast
+files:
+- ./other/../src/source.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-keep
+engine: ast
+files:
+- =../target/src/source.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-shallow
+message: Check call scope.
+engine: ast
+files:
+- ./src/*.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-recursive
+engine: ast
+files:
+- ./src/**/*.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-space
+engine: ast
+files:
+- ./space dir/*.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-bare
+engine: ast
+files:
+- anchor.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-missing
+engine: ast
+files:
+- ./absent/*.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-omitted
+engine: ast
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-empty
+message: Check scan root.
+engine: ast
+language: JavaScript
+rule:
+  pattern: emit($A)
+files: []
+---
+id: path-scan-string-child
+message: Check selected text.
+engine: text
+files:
+- ./src/source.js
+pattern: needle
+---
+id: path-scan-string-dot
+engine: text
+files:
+- ././src/source.js
+pattern: needle
+---
+id: path-scan-string-parent
+engine: text
+files:
+- ./other/../src/source.js
+pattern: needle
+---
+id: path-scan-string-keep
+engine: text
+files:
+- =../target/src/source.js
+pattern: needle
+---
+id: path-scan-string-shallow
+engine: text
+files:
+- ./src/*.js
+pattern: needle
+---
+id: path-scan-string-recursive
+message: Check nested text.
+engine: text
+files:
+- ./src/**/*.js
+pattern: needle
+---
+id: path-scan-string-space
+engine: text
+files:
+- ./space dir/*.js
+pattern: needle
+---
+id: path-scan-string-bare
+message: Check native base.
+engine: text
+files:
+- anchor.js
+pattern: needle
+---
+id: path-scan-string-missing
+message: Check missing target.
+engine: text
+files:
+- ./absent/*.js
+pattern: needle
+---
+id: path-scan-string-omitted
+engine: text
+pattern: needle
+file_extensions:
+- js
+---
+id: path-scan-string-empty
+engine: text
+pattern: needle
+file_extensions:
+- js
+files: []
+---
+id: path-scan-ast-ignore
+engine: ast
+language: JavaScript
+files:
+- ./src/*.js
+ignores:
+- ./src/ignored.js
+rule:
+  pattern: emit($A)
+---
+id: path-scan-ast-bare-glob
+engine: ast
+files:
+- '*.js'
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-scan-string-bare-glob
+engine: text
+files:
+- '*.js'
+pattern: needle

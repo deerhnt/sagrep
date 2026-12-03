@@ -1,0 +1,5 @@
+id: invalid
+language: JavaScript
+rule:
+  kind: string
+  kind: identifier

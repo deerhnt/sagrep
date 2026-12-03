@@ -1,0 +1,26 @@
+---
+id: test-1
+language: Html
+severity: error
+message: occurs test.
+files:
+- ../code/example/*.html
+rule:
+  all:
+  - kind: comment
+  - regex: occurs-max-test
+metadata:
+  find: occurs-max-test
+---
+id: test-2
+language: Html
+severity: error
+message: occurs test.
+files:
+- ../code/example/*.html
+rule:
+  all:
+  - kind: text
+  - regex: HTML
+metadata:
+  find: HTML

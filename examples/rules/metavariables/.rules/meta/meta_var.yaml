@@ -1,0 +1,15 @@
+id: meta-var-test
+language: php
+severity: warning
+message: "$VAR is assigned from fetchInput() and later echoed elsewhere without sanitization"
+
+rule:
+  kind: assignment_expression
+  pattern: $VAR = fetchInput()
+  inside:
+    kind: program
+    stopBy: end
+    has:
+      pattern: echo $VAR;
+      stopBy: end
+  

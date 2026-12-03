@@ -1,0 +1,168 @@
+id: path-common-ast-child
+message: Check selected file.
+engine: ast
+files:
+- ../target/src/source.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-ast-dot
+engine: ast
+files:
+- ./../target/src/source.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-ast-parent
+engine: ast
+files:
+- ../target/other/../src/source.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-ast-keep
+message: Check relative scope.
+engine: ast
+files:
+- =../target/src/source.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-ast-shallow
+engine: ast
+files:
+- ../target/src/*.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-ast-recursive
+message: Check nested calls.
+engine: ast
+files:
+- ../target/src/**/*.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-ast-space
+engine: ast
+files:
+- ../target/space dir/*.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-ast-bare
+engine: ast
+files:
+- anchor.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-ast-missing
+engine: ast
+files:
+- ../target/absent/*.js
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-ast-omitted
+engine: ast
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-string-child
+engine: text
+files:
+- ../target/src/source.js
+pattern: needle
+---
+id: path-common-string-dot
+message: Check selected text.
+engine: text
+files:
+- ./../target/src/source.js
+pattern: needle
+---
+id: path-common-string-parent
+engine: text
+files:
+- ../target/other/../src/source.js
+pattern: needle
+---
+id: path-common-string-keep
+engine: text
+files:
+- =../target/src/source.js
+pattern: needle
+---
+id: path-common-string-shallow
+engine: text
+files:
+- ../target/src/*.js
+pattern: needle
+---
+id: path-common-string-recursive
+engine: text
+files:
+- ../target/src/**/*.js
+pattern: needle
+---
+id: path-common-string-space
+message: Check special filename.
+engine: text
+files:
+- ../target/space dir/*.js
+pattern: needle
+---
+id: path-common-string-bare
+engine: text
+files:
+- anchor.js
+pattern: needle
+---
+id: path-common-string-missing
+engine: text
+files:
+- ../target/absent/*.js
+pattern: needle
+---
+id: path-common-string-omitted
+message: Check source roots.
+engine: text
+pattern: needle
+file_extensions:
+- js
+---
+id: path-common-ast-ignore
+message: Check allowed calls.
+engine: ast
+language: JavaScript
+files:
+- ../target/src/*.js
+ignores:
+- ../target/src/ignored.js
+rule:
+  pattern: emit($A)
+---
+id: path-common-ast-bare-glob
+engine: ast
+files:
+- '*.js'
+language: JavaScript
+rule:
+  pattern: emit($A)
+---
+id: path-common-string-bare-glob
+engine: text
+files:
+- '*.js'
+pattern: needle

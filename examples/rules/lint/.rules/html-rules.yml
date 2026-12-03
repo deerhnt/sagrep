@@ -1,0 +1,55 @@
+---
+id: html-deprecated-tag
+language: Html
+severity: warning
+message: A deprecated presentational tag (<font>/<center>) was used. Replace it with semantic HTML and CSS instead.
+files:
+- '*.html'
+rule:
+  any:
+  - pattern: <font $$$>$$$CHILDREN</font>
+  - pattern: <center>$$$CHILDREN</center>
+---
+id: html-repeated-inline-style
+language: Html
+severity: warning
+message: The same inline style attribute is repeated across multiple elements (Rust's regex engine has no backreferences, so this flags any two inline style attributes in the file rather than exact duplicates). Move the shared styling into a CSS class to avoid duplication.
+files:
+- '*.html'
+rule:
+  all:
+  - kind: document
+  - regex: (?:style="[^"]{10,}")[\s\S]*?(?:style="[^"]{10,}")
+---
+id: html-dead-commented-markup
+language: Html
+severity: warning
+message: A large block of commented-out markup was found. Dead markup adds noise and should be deleted; rely on version control history instead.
+files:
+- '*.html'
+rule:
+  all:
+  - kind: document
+  - regex: <!--[\s\S]{60,}?-->
+---
+id: html-multiple-inline-script-blocks
+language: Html
+severity: warning
+message: Multiple separate inline <script> blocks were found. Consolidate them into a single external or inline script to reduce duplication and parsing overhead.
+files:
+- '*.html'
+rule:
+  all:
+  - kind: document
+  - regex: (?s)<script>[\s\S]*?</script>[\s\S]*?<script>[\s\S]*?</script>
+---
+id: html-empty-element
+language: Html
+severity: warning
+message: An empty placeholder element was found. Remove unused elements or fill them in; empty tags left over from prototyping add clutter to the markup.
+files:
+- '*.html'
+rule:
+  any:
+  - pattern: <div></div>
+  - pattern: <span></span>

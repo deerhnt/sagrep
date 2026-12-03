@@ -1,0 +1,11 @@
+base:
+  language: JavaScript
+---
+id: extend-emit
+message: Emit call found.
+component: true
+rule: {pattern: emit($A)}
+---
+id: extend-other
+component: true
+rule: {pattern: other($A)}

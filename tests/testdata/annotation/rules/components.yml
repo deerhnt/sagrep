@@ -1,0 +1,10 @@
+id: component-1
+component: true
+language: Html
+rule: {pattern: component-1}
+files: ["*.html"]
+---
+id: component-2
+component: true
+language: Html
+rule: {pattern: component-2}

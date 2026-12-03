@@ -1,0 +1,8 @@
+{
+  "env_path": "../environment",
+  "sgconfig_path": "../config/sgconfig.yml",
+  "scan_paths": [
+    "../target"
+  ],
+  "no_annotations": true
+}

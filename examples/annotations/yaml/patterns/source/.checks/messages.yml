@@ -1,0 +1,6 @@
+dispatch:
+  doc: Sample configuration notes.
+  info: Confirm the deployment checklist.
+  warning: Review the output manually.
+  todo: Record the review result.
+  error: Add release approval.

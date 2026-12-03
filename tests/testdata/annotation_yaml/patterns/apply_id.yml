@@ -1,0 +1,4 @@
+dispatch:
+  language: Python
+  files: [./src/*.js]
+  apply: first

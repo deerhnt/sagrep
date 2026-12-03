@@ -1,0 +1,7 @@
+id: ast-invalid-negative
+engine: ast
+language: JavaScript
+rule:
+  pattern: emit($A)
+occurs:
+  gte: -1

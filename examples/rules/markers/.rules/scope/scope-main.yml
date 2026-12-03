@@ -1,0 +1,106 @@
+---
+id: php-sample-file
+language: Php
+severity: hint
+message: "'sample' was found."
+rule:
+  all:
+    - pattern: '"sample"'
+    - not:
+        inside:
+          kind: class_declaration
+          stopBy: end
+
+---
+id: php-sample-class-User
+language: Php
+severity: hint
+message: "'sample' was found."
+rule:
+  all:
+    - pattern: '"sample"'
+    - inside:
+        kind: class_declaration
+        stopBy: end
+        has:
+          field: name
+          regex: '^User$'
+
+---
+id: php-sample-method-User-save
+language: Php
+severity: hint
+message: "'sample' was found."
+rule:
+  all:
+    - pattern: '"sample"'
+    - inside:
+        kind: class_declaration
+        stopBy: end
+        has:
+          field: name
+          regex: '^User$'
+    - inside:
+        kind: method_declaration
+        stopBy: end
+        has:
+          field: name
+          regex: '^save$'
+
+---
+id: php-sample-method-User-load
+language: Php
+severity: hint
+message: "'sample' was found."
+rule:
+  all:
+    - pattern: '"sample"'
+    - inside:
+        kind: class_declaration
+        stopBy: end
+        has:
+          field: name
+          regex: '^User$'
+    - inside:
+        kind: method_declaration
+        stopBy: end
+        has:
+          field: name
+          regex: '^load$'
+
+---
+id: php-sample-property-User
+language: Php
+severity: hint
+message: 'sample was found.'
+rule:
+  all:
+    - pattern: '"sample"'
+    - inside:
+        kind: class_declaration
+        stopBy: end
+        has:
+          field: name
+          regex: '^User$'
+    - inside:
+        kind: property_declaration
+        stopBy: end
+        has:
+          kind: variable_name
+          stopBy: end
+          regex: '\$title'
+
+---
+id: php-sample-class-Admin
+language: Php
+severity: hint
+message: "'sample' was found."
+rule:
+  all:
+    - pattern: '"sample"'
+    - inside:
+        kind: class_declaration
+        stopBy: end
+        has:
+          field: name
+          regex: '^Admin$'

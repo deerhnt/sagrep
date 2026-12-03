@@ -1,0 +1,12 @@
+base:
+  language: JavaScript
+  files: [./first.js, ./second.js]
+---
+dispatch:
+  items:
+    - require: TOKEN
+    - require: ABSENT
+    - require(<3, warning): REQUIRE_SHORT
+    - require(<2): REQUIRE_LIMIT
+    - require(regex, info): '^never$'
+    - require(=1, info): REQUIRE_ONE

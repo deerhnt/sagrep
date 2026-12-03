@@ -1,0 +1,34 @@
+---
+id: annotation-sample-string
+component: true
+language: Php
+severity: warning
+message: "Sample string found."
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "sample"
+---
+id: annotation-marker-string
+component: true
+language: Php
+severity: info
+message: "Marker string found."
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "marker"
+---
+id: annotation-literal-value
+component: true
+language: Php
+severity: info
+message: "Literal value found."
+rule:
+  any:
+    - kind: string
+    - kind: integer

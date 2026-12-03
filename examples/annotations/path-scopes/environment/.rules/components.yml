@@ -1,0 +1,5 @@
+id: path-component
+message: Call found.
+component: true
+language: JavaScript
+rule: {pattern: emit($A)}

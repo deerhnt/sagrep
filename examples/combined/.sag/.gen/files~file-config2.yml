@@ -1,0 +1,24 @@
+---
+id: test-2-1
+language: Html
+severity: error
+message: Test 1.
+files:
+- ../code/example/*.html
+rule:
+  all:
+  - kind: document
+  - regex: .*html.*
+metadata:
+  find: .*html.*
+---
+id: test-2-2
+language: Html
+severity: error
+message: Test 2.
+rule:
+  all:
+  - kind: document
+  - regex: '@require: .+'
+metadata:
+  find: '@require: .+'

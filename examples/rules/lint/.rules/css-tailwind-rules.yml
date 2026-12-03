@@ -1,0 +1,108 @@
+---
+id: tailwind-inline-style-attribute-html
+language: Html
+severity: error
+message: An inline style attribute was found. Use Tailwind utility classes or a reusable stylesheet instead.
+rule:
+  all:
+  - kind: attribute
+  - regex: (?i)\bstyle\s*=
+---
+id: tailwind-inline-style-attribute-js
+language: JavaScript
+severity: warning
+message: An inline style attribute was found. Use Tailwind utility classes or a reusable stylesheet instead.
+rule:
+  all:
+  - kind: program
+  - regex: (?i)\bstyle\s*=
+---
+id: tailwind-inline-style-attribute-ts
+language: TypeScript
+severity: warning
+message: An inline style attribute was found. Use Tailwind utility classes or a reusable stylesheet instead.
+rule:
+  all:
+  - kind: program
+  - regex: (?i)\bstyle\s*=
+---
+id: tailwind-inline-style-attribute-tsx
+language: Tsx
+severity: warning
+message: An inline style attribute was found. Use Tailwind utility classes or a reusable stylesheet instead.
+rule:
+  all:
+  - kind: program
+  - regex: (?i)\bstyle\s*=
+---
+id: tailwind-arbitrary-value-html
+language: Html
+severity: warning
+message: An arbitrary Tailwind value was found. Prefer a configured theme value or a named utility class instead of using square-bracket notation.
+rule:
+  all:
+  - kind: document
+  - regex: (?i)\b(?:class|className)\s*=\s*["'][^"']*[a-z][a-z0-9:/.-]*-\[[^\]]+\][^"']*["']
+---
+id: tailwind-arbitrary-value-js
+language: JavaScript
+severity: warning
+message: An arbitrary Tailwind value was found. Prefer a configured theme value or a named utility class instead of using square-bracket notation.
+rule:
+  all:
+  - kind: program
+  - regex: (?i)\b(?:class|className)\s*=\s*["'][^"']*[a-z][a-z0-9:/.-]*-\[[^\]]+\][^"']*["']
+---
+id: tailwind-arbitrary-value-ts
+language: TypeScript
+severity: warning
+message: An arbitrary Tailwind value was found. Prefer a configured theme value or a named utility class instead of using square-bracket notation.
+rule:
+  all:
+  - kind: program
+  - regex: (?i)\b(?:class|className)\s*=\s*["'][^"']*[a-z][a-z0-9:/.-]*-\[[^\]]+\][^"']*["']
+---
+id: tailwind-arbitrary-value-tsx
+language: Tsx
+severity: warning
+message: An arbitrary Tailwind value was found. Prefer a configured theme value or a named utility class instead of using square-bracket notation.
+rule:
+  all:
+  - kind: program
+  - regex: (?i)\b(?:class|className)\s*=\s*["'][^"']*[a-z][a-z0-9:/.-]*-\[[^\]]+\][^"']*["']
+---
+id: tailwind-long-class-attribute-html
+language: Html
+severity: warning
+message: This class attribute is longer than 120 characters. Extract repeated utilities into a component or reusable class to keep markup readable.
+rule:
+  all:
+  - kind: document
+  - regex: (?i)\b(?:class|className)\s*=\s*["'][^"']{120,}["']
+---
+id: tailwind-long-class-attribute-js
+language: JavaScript
+severity: warning
+message: This class attribute is longer than 120 characters. Extract repeated utilities into a component or reusable class to keep markup readable.
+rule:
+  all:
+  - kind: program
+  - regex: (?i)\b(?:class|className)\s*=\s*["'][^"']{120,}["']
+---
+id: tailwind-long-class-attribute-ts
+language: TypeScript
+severity: warning
+message: This class attribute is longer than 120 characters. Extract repeated utilities into a component or reusable class to keep markup readable.
+rule:
+  all:
+  - kind: program
+  - regex: (?i)\b(?:class|className)\s*=\s*["'][^"']{120,}["']
+---
+id: tailwind-long-class-attribute-tsx
+language: Tsx
+severity: warning
+message: This class attribute is longer than 120 characters. Extract repeated utilities into a component or reusable class to keep markup readable.
+rule:
+  all:
+  - kind: program
+  - regex: (?i)\b(?:class|className)\s*=\s*["'][^"']{120,}["']

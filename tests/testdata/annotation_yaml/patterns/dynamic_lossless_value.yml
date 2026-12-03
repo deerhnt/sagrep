@@ -1,0 +1,4 @@
+dispatch:
+  language: JavaScript
+  files: [./src/*.js]
+  fire: '  literal // @apply: first /* tail */  '

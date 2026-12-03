@@ -1,0 +1,110 @@
+# Base inheritance fixture: independent snapshots cover ordinary inheritance.
+
+# B01: inherit a scalar language and one file scope.
+---
+base:
+  language: Php
+  files:
+    - "./*/base-fixture.php"
+---
+id: base-inherits-scalar-language
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "base-fixture"
+
+# B02: inherit a plural language source.
+---
+base:
+  languages:
+    - JavaScript
+    - Python
+  files:
+    - "code/**/*.js"
+    - "code/**/*.py"
+---
+id: base-inherits-plural-languages
+rule:
+  all:
+    - kind: string
+    - regex: "class-value"
+
+# B03: combine language and languages, removing the duplicate Php value.
+---
+base:
+  language: Php
+  languages:
+    - Php
+    - Python
+  files:
+    - "code/**/*.php"
+    - "code/**/*.py"
+---
+id: base-combines-language-sources
+rule:
+  all:
+    - kind: string
+    - regex: "base-shared-target"
+
+# B04: inherit normalized and deduplicated file extensions.
+---
+base:
+  language: Python
+  files:
+    - "code/"
+  file_extensions:
+    - php
+    - .py
+    - php
+---
+id: base-inherits-file-extensions
+rule:
+  all:
+    - kind: string
+    - regex: "block-method-value marker"
+
+# B05: preserve multiple inherited file scopes in declaration order.
+---
+base:
+  language: JavaScript
+  files:
+    - "code/**/*.js"
+    - "code/**/*.js"
+---
+id: base-inherits-multiple-file-scopes
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: property_identifier
+    - regex: "classValue"
+
+# B10: inherit the complete active snapshot without explicit fields.
+---
+base:
+  language: Python
+  files:
+    - "code/"
+  file_extensions:
+    - py
+---
+id: base-inherits-complete-snapshot
+rule:
+  all:
+    - kind: string
+    - regex: "method-value marker"
+
+# B15: a base may provide only a language while the rule supplies its files.
+---
+base:
+  language: Python
+---
+id: base-partial-default
+files:
+  - "code/**/*.py"
+rule:
+  all:
+    - kind: identifier
+    - regex: "class_value"

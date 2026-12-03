@@ -1,0 +1,23 @@
+id: pattern-emit
+component: true
+language: JavaScript
+message: Emit call selected
+severity: hint
+rule: {pattern: emit($A)}
+---
+id: pattern-save
+component: true
+language: JavaScript
+message: Save call selected
+severity: hint
+rule: {pattern: save($A)}
+---
+dispatch:
+  language: JavaScript
+  files: [./first.js]
+  apply: pattern-emit
+---
+dispatch:
+  language: JavaScript
+  files: [./second.js]
+  apply: '{apply}'

@@ -1,0 +1,3 @@
+dispatch:
+  language: JavaScript
+  fire(unknown): needle

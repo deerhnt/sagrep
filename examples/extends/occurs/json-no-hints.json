@@ -1,0 +1,9 @@
+{
+  "env_path": ".",
+  "scan_paths": ["source"],
+  "no_annotations": true,
+  "json_output": {
+    "search_hint": false,
+    "found_hint": false
+  }
+}

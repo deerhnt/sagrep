@@ -1,0 +1,6 @@
+id: sample-emit
+component: true
+language: JavaScript
+message: Emit call selected by apply
+severity: warning
+rule: {pattern: emit($A)}

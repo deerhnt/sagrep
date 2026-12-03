@@ -1,0 +1,38 @@
+id: ast-meta-null
+engine: ast
+language: JavaScript
+files: [source/more.js]
+rule: {pattern: emit($A)}
+occurs: null
+metadata: {sagrep_occurs: {eq: 0}, label: preserved}
+---
+id: ast-meta-explicit
+engine: ast
+language: JavaScript
+files: [source/more.js]
+rule: {pattern: emit($A)}
+occurs: {eq: 2}
+metadata: {sagrep_occurs: {eq: 0}, label: preserved}
+---
+id: ast-meta-fallback
+engine: ast
+language: JavaScript
+files: [source/more.js]
+rule: {pattern: emit($A)}
+metadata: {sagrep_occurs: {eq: 2}, label: preserved}
+---
+id: ast-meta-zero
+engine: ast
+language: JavaScript
+files: [source/more.js]
+rule: {pattern: absent($A)}
+occurs: {eq: 0}
+metadata: {label: preserved}
+---
+id: ast-meta-disabled-zero
+engine: ast
+language: JavaScript
+files: [source/more.js]
+rule: {pattern: absent($A)}
+occurs: null
+metadata: {sagrep_occurs: {eq: 0}, label: preserved}

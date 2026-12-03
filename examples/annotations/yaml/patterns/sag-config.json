@@ -1,0 +1,6 @@
+{
+  "env_path": ".",
+  "rules_dir": ".checks",
+  "scan_paths": ["source"],
+  "no_annotations": true
+}

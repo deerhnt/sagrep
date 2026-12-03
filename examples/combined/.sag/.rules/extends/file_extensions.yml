@@ -1,0 +1,18 @@
+---
+id: test-extends-extensions2
+severity: error
+message: This is test.
+rule:
+  all:
+  - kind: comment
+  - regex: test-extends-extensions
+languages:
+  - Html
+  - JavaScript
+  - Php
+file_extensions:
+  - html
+  - js
+  - php
+files:
+  - ../code/**/*

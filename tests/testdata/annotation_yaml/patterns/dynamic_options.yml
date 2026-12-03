@@ -1,0 +1,6 @@
+dispatch:
+  language: JavaScript
+  files: [./src/*.js]
+  fire(regex, 1-3, warning): 'a.b'
+  require(=0, info): missing
+  deny(>=1): needle

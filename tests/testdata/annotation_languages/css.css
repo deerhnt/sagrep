@@ -1,0 +1,2 @@
+/* @fire: needle */
+.example { content: "é needle"; --marker: "@fire: ghost"; }

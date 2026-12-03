@@ -1,0 +1,7 @@
+token TOKEN
+item-9
+foo
+bar
+BEGIN
+second
+END

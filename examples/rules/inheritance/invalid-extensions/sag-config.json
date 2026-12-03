@@ -1,0 +1,9 @@
+{
+  "env_path": "..",
+  "scan_paths": [
+    "../source"
+  ],
+  "no_annotations": true,
+  "rules_dir": "invalid-extensions",
+  "sgconfig_path": "../sgconfig.yml"
+}

@@ -1,0 +1,43 @@
+---
+id: js-debug-console-log
+language: JavaScript
+severity: warning
+message: A console.log() call was left in the code. Remove debug logging before shipping, or route it through a proper logger that can be disabled in production.
+rule:
+  any:
+  - pattern: console.log($$$ARGS)
+  - pattern: console.debug($$$ARGS)
+---
+id: js-dead-commented-code
+language: JavaScript
+severity: warning
+message: A block of commented-out code was found. Dead code adds noise and should be deleted; rely on version control history instead of comments.
+rule:
+  all:
+  - kind: program
+  - regex: (?m)^(\s*//.*\n){3,}
+---
+id: js-too-many-parameters
+language: JavaScript
+severity: warning
+message: This function takes more than 5 parameters, which is hard to read and call correctly. Group related parameters into a single options object.
+rule:
+  pattern: function $F($A, $B, $C, $D, $E, $F2, $$$REST) { $$$BODY }
+---
+id: js-deep-nesting
+language: JavaScript
+severity: warning
+message: Three or more nested if statements make the function hard to follow. Consider early returns (guard clauses) or extracting a helper function.
+rule:
+  pattern: "if ($COND1) {\n  $$$BEFORE1\n  if ($COND2) {\n    $$$BEFORE2\n    if ($COND3) {\n      $$$BODY\n    }\n  }\n}\n"
+---
+id: js-redundant-boolean-comparison
+language: JavaScript
+severity: warning
+message: Comparing a boolean expression to true/false is redundant. Use the expression directly (e.g. `if (flag)` instead of `if (flag === true)`).
+rule:
+  any:
+  - pattern: $X === true
+  - pattern: $X === false
+  - pattern: $X == true
+  - pattern: $X == false

@@ -1,0 +1,62 @@
+---
+id: scope-comment-php-file
+language: Php
+severity: hint
+message: "Scope test: file"
+files:
+  - "*.php"
+rule:
+  kind: comment
+  regex: '@scope:\s*.+\b'
+  not:
+    inside:
+      kind: class_declaration
+      stopBy: end
+
+---
+id: scope-comment-php-class
+language: Php
+severity: hint
+message: "Scope test: class"
+files:
+  - "*.php"
+rule:
+  kind: comment
+  regex: '@scope:\s*.+\b'
+  precedes:
+    kind: class_declaration
+    stopBy:
+      not:
+        kind: comment
+
+---
+id: scope-comment-php-method
+language: Php
+severity: hint
+message: "Scope test: method"
+files:
+  - "*.php"
+rule:
+  kind: comment
+  regex: '@scope:\s*.+\b'
+  precedes:
+    kind: method_declaration
+    stopBy:
+      not:
+        kind: comment
+
+---
+id: scope-comment-php-property
+language: Php
+severity: hint
+message: "Scope test: property"
+files:
+  - "*.php"
+rule:
+  kind: comment
+  regex: '@scope:\s*.+\b'
+  precedes:
+    kind: property_declaration
+    stopBy:
+      not:
+        kind: comment

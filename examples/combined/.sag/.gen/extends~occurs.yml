@@ -1,0 +1,11 @@
+---
+id: occurs-1
+language: Html
+severity: error
+message: occurs test.
+rule:
+  all:
+  - kind: comment
+  - regex: occurs-test1
+metadata:
+  find: occurs-test1

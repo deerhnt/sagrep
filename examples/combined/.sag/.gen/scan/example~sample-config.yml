@@ -1,0 +1,39 @@
+---
+id: example-1
+language: Html
+severity: error
+message: Test 1.
+rule:
+  all:
+  - kind: document
+  - regex: .*html.*
+files:
+- ../code/example/**
+metadata:
+  find: .*html.*
+---
+id: example-2-php
+language: php
+severity: error
+message: Test 2.
+rule:
+  all:
+  - kind: program
+  - regex: test2
+files:
+- ../code/example/**
+metadata:
+  find: test2
+---
+id: example-2-js
+language: javascript
+severity: error
+message: Test 2.
+rule:
+  all:
+  - kind: program
+  - regex: test2
+files:
+- ../code/example/**
+metadata:
+  find: test2

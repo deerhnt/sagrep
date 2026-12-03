@@ -1,0 +1,7 @@
+dispatch:
+  items:
+    - doc: YAML documentation.
+    - info: YAML information.
+    - warning: YAML warning.
+    - error: YAML error.
+    - todo: YAML task.

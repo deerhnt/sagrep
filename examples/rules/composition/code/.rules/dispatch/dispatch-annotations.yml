@@ -1,0 +1,118 @@
+# Dispatch annotation fixture: normalized annotation directive forms.
+
+# D24: direct form accepts apply and the basic annotation families.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  apply: dispatch-component-scalar
+  require: dispatch-marker
+  deny: dispatch-missing
+  fire: dispatch-marker
+
+# D25: direct form accepts regex-bearing require and fire keys.
+---
+dispatch:
+  language: Python
+  files:
+    - "*.py"
+  "require(regex)": "dispatch-marker"
+  "fire(regex)": "dispatch-marker"
+
+# D26: direct form accepts severity-bearing fire keys.
+---
+dispatch:
+  language: Python
+  files:
+    - "*.py"
+  "fire(info)": dispatch-marker
+  "fire(warning)": dispatch-marker
+
+# D27: direct form accepts occurrence-bearing fire keys.
+---
+dispatch:
+  language: Python
+  files:
+    - "*.py"
+  "fire(<5)": dispatch-marker
+  "fire(1-5)": dispatch-marker
+  "fire(5-)": dispatch-marker
+
+# D28: direct form accepts combined fire options.
+---
+dispatch:
+  language: Python
+  files:
+    - "*.py"
+  "fire(1-5, info)": dispatch-marker
+  "fire(1=>, <=5)": dispatch-marker
+
+# D29: items form preserves annotation directive order.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  items:
+    - apply: dispatch-component-items
+    - require: dispatch-marker
+    - deny: dispatch-missing
+    - fire: dispatch-marker
+    - "fire(regex)": "dispatch-marker"
+
+# D30: items form supports all annotation families with options.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  items:
+    - require(regex): dispatch-marker
+    - fire(info): dispatch-marker
+    - fire(<5): dispatch-marker
+    - fire(1-5, info): dispatch-marker
+
+# D31: repeated annotation keys remain distinct in direct form.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  require: first-require
+  require: second-require
+  fire: first-fire
+  fire: second-fire
+
+# D32: annotation values retain regex and slash-delimited forms.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  fire: "(?i)dispatch-marker"
+  fire: "/dispatch-marker/i"
+
+# D33: annotation directives can use inherited context.
+---
+base:
+  language: JavaScript
+  files:
+    - "dispatch-fixture.js"
+---
+dispatch:
+  require: dispatch-marker
+  fire(info): dispatch-marker
+
+# D34: an apply directive and annotation items can be kept in one order.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  items:
+    - apply: dispatch-component-object
+    - fire: before-marker
+    - require: dispatch-marker
+    - apply: {components-dispatch}
+    - deny: dispatch-missing

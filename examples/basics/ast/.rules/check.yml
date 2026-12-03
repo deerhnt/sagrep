@@ -1,0 +1,6 @@
+id: no-debug-print
+language: Python
+severity: warning
+message: Remove debug logging
+rule:
+  pattern: print($A)

@@ -1,0 +1,12 @@
+base:
+  language: JavaScript
+  files: [./first.js, ./second.js]
+---
+dispatch:
+  items:
+    - deny: TOKEN
+    - deny: ABSENT
+    - deny(warning): '/token/i'
+    - deny(>=3): DENY_LIMIT
+    - deny(=2, info): DENY_EXACT
+    - deny(=0, info): DENY_ZERO

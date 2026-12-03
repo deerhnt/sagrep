@@ -1,0 +1,64 @@
+# Base position fixture: defaults are local to the physical file position.
+
+# B16: an explicit rule before any base has no inherited values.
+---
+id: base-without-active-base
+language: Php
+files:
+  - "code/base-fixture.php"
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "normal"
+
+# B11a: this rule keeps the first positional base snapshot.
+---
+base:
+  language: Php
+  files:
+    - "code/base-fixture.php"
+---
+id: base-before-positional-replacement
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "class-value"
+
+# B11b: a later base starts a new snapshot for following rules.
+---
+base:
+  language: Python
+  files:
+    - "code/**/*.py"
+---
+id: base-after-positional-replacement
+rule:
+  all:
+    - kind: identifier
+    - regex: "block_comment_method"
+
+# B12: an omitted field in a later base clears the old snapshot value.
+---
+base:
+  language: Php
+  files:
+    - "code/**/*.php"
+  file_extensions:
+    - php
+---
+base:
+  language: Php
+  files:
+    - "code/**/*.php"
+---
+id: base-later-snapshot-clears-extensions
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "inline-method-value marker"

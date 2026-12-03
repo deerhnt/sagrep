@@ -1,0 +1,3 @@
+# Keep the source distribution usable for builds. The complete suite lives in Git.
+prune tests
+include docs/assets/*.png

@@ -1,0 +1,7 @@
+id: ast-invalid-boolean
+engine: ast
+language: JavaScript
+rule:
+  pattern: emit($A)
+occurs:
+  eq: true

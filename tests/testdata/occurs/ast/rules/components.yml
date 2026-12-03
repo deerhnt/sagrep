@@ -1,0 +1,29 @@
+id: cmp-positive
+engine: ast
+component: true
+language: JavaScript
+rule: {pattern: emit($A)}
+occurs: {eq: 3}
+message: Selected component
+---
+id: cmp-zero
+engine: ast
+component: true
+language: JavaScript
+rule: {pattern: absent($A)}
+occurs: {eq: 0}
+message: Required component
+---
+id: cmp-rejected
+engine: ast
+component: true
+language: JavaScript
+rule: {pattern: emit($A)}
+occurs: {eq: 0}
+---
+id: cmp-unselected
+engine: ast
+component: true
+language: JavaScript
+rule: {pattern: absent($A)}
+occurs: {eq: 0}

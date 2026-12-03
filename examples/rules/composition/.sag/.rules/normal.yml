@@ -1,0 +1,94 @@
+---
+id: normal-string
+language: Php
+severity: info
+message: "Normal rule matched."
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "normal"
+---
+id: normal-string-javascript
+language: JavaScript
+severity: info
+message: "Normal JavaScript rule matched."
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: template_string
+    - regex: "normal"
+---
+id: normal-string-python
+language: Python
+severity: info
+message: "Normal Python rule matched."
+rule:
+  all:
+    - kind: string
+    - regex: "normal"
+---
+id: normal-string-java
+language: Java
+severity: info
+message: "Normal Java rule matched."
+rule:
+  all:
+    - kind: string_literal
+    - regex: "normal"
+---
+id: normal-string-go
+language: Go
+severity: info
+message: "Normal Go rule matched."
+rule:
+  all:
+    - any:
+        - kind: interpreted_string_literal
+        - kind: raw_string_literal
+    - regex: "normal"
+---
+id: normal-string-ruby
+language: Ruby
+severity: info
+message: "Normal Ruby rule matched."
+rule:
+  all:
+    - kind: string
+    - regex: "normal"
+---
+id: normal-string-html
+language: Html
+severity: info
+message: "Normal HTML rule matched."
+rule:
+  all:
+    - any:
+        - kind: text
+        - kind: quoted_attribute_value
+    - regex: "normal"
+---
+id: normal-string-typescript
+language: TypeScript
+severity: info
+message: "Normal TypeScript rule matched."
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: template_string
+    - regex: "normal"
+---
+id: normal-string-csharp
+language: CSharp
+severity: info
+message: "Normal C# rule matched."
+rule:
+  all:
+    - any:
+        - kind: string_literal
+        - kind: verbatim_string_literal
+        - kind: interpolated_string_expression
+    - regex: "normal"

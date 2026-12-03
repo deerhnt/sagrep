@@ -1,0 +1,8 @@
+id: comments
+languages: [JavaScript, Python]
+severity: error
+message: Review the marker.
+rule:
+  all:
+    - kind: comment
+    - regex: REVIEW

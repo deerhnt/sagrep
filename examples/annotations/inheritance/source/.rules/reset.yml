@@ -1,0 +1,11 @@
+base:
+  language: JavaScript
+  files: [./absent/]
+  file_extensions: [js]
+---
+base: {}
+---
+dispatch:
+  language: JavaScript
+  files: [./selected/**/*]
+  fire: TOKEN

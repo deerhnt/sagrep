@@ -1,0 +1,11 @@
+base: {languages: [JavaScript, Python], files: [./src], file_extensions: [js]}
+---
+id: text
+engine: text
+files: [./other]
+pattern: needle
+---
+dispatch:
+  language: Python
+  files: [./other/*.js]
+  fire: needle

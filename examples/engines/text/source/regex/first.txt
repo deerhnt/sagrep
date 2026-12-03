@@ -1,0 +1,11 @@
+TOKEN token TOKEN42
+item-12 item-345
+foo bar baz
+a.b aXb
+BEGIN
+middle line
+END
+color colour
+price=12.50 price=7.00
+prefix_TOKEN_suffix
+café=42

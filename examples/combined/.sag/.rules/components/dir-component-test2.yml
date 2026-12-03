@@ -1,0 +1,20 @@
+---
+id: dir-component-test2-1
+component: true
+language: Html
+severity: error
+message: "component test."
+rule:
+  all:
+    - kind: comment
+    - regex: "component-test2-1"
+---
+id: dir-component-test2-2
+component: true
+language: Html
+severity: error
+message: "component test."
+rule:
+  all:
+    - kind: comment
+    - regex: "component-test2-2"

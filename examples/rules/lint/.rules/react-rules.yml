@@ -1,0 +1,42 @@
+---
+id: react-debug-console-log
+language: Tsx
+severity: warning
+message: A console.log() call was left inside a component. Remove debug logging before shipping, or route it through a proper logger.
+rule:
+  any:
+  - pattern: console.log($$$ARGS)
+  - pattern: console.debug($$$ARGS)
+---
+id: react-dead-commented-jsx
+language: Tsx
+severity: warning
+message: Commented-out JSX was left in the render tree. Delete dead markup and rely on version control history instead.
+rule:
+  all:
+  - kind: program
+  - regex: \{/\*[\s\S]*?<[a-zA-Z][\s\S]*?\*/\}
+---
+id: react-too-many-props
+language: Tsx
+severity: warning
+message: This component accepts more than 5 individual parameters. Group related data into a single props object instead of listing each field separately.
+rule:
+  pattern: function $COMPONENT($A, $B, $C, $D, $E, $F, $$$REST) { $$$BODY }
+---
+id: react-inline-function-in-jsx-prop
+language: Tsx
+severity: warning
+message: An inline arrow function is created on every render inside a JSX prop. Define the handler with useCallback (or outside the render path) to avoid unnecessary re-creation and re-renders.
+rule:
+  pattern: <$EL $PROP={() => $BODY} $$$REST />
+---
+id: react-redundant-boolean-comparison
+language: Tsx
+severity: warning
+message: Comparing a boolean expression to true/false is redundant. Use the expression directly instead of writing a ternary or === comparison.
+rule:
+  any:
+  - pattern: $X === true
+  - pattern: $X === false
+  - pattern: '$X === true ? true : false'

@@ -1,0 +1,3 @@
+emit("TOKEN");
+const label = "token";
+// TOKEN in a comment is excluded from dynamics.

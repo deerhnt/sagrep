@@ -1,0 +1,6 @@
+# Defaults in a_inheritance.yml must not reach this file.
+id: base-file-local
+message: Check local defaults.
+engine: text
+files: [./source/selected/**/*]
+pattern: TOKEN

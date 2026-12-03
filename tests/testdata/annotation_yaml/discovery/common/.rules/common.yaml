@@ -1,0 +1,3 @@
+id: common
+language: JavaScript
+rule: {kind: string}

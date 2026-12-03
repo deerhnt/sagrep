@@ -1,0 +1,2 @@
+emit("first");
+emit("second");

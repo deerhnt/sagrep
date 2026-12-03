@@ -1,0 +1,8 @@
+{
+  "env_path": "../environment",
+  "sgconfig_path": "../config/sgconfig.yml",
+  "scan_paths": [
+    "../comment-source/space dir"
+  ],
+  "no_annotations": false
+}

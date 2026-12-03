@@ -1,0 +1,22 @@
+---
+id: html-annotation-test
+component: true
+language: Html
+severity: info
+message: "Annotation HTML text found."
+rule:
+  all:
+    - kind: text
+    - regex: "Hello"
+---
+id: rule1
+component: true
+language: Php
+severity: info
+message: "Annotation PHP string found."
+rule:
+  all:
+    - any:
+        - kind: string
+        - kind: encapsed_string
+    - regex: "Hello"

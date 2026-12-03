@@ -1,0 +1,7 @@
+id: ast-invalid-string-bound
+engine: ast
+language: JavaScript
+rule:
+  pattern: emit($A)
+occurs:
+  lte: '2'

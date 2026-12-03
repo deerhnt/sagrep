@@ -1,0 +1,296 @@
+# Native rules with real source fixtures for four languages.
+id: ast-javascript-positive
+engine: ast
+language: JavaScript
+files:
+- source/more.js
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 2
+  locationless: false
+occurs:
+  eq: 2
+---
+id: ast-javascript-zero
+engine: ast
+language: JavaScript
+files:
+- source/more.js
+message: Native AST check
+severity: warning
+rule:
+  pattern: absent($A)
+metadata:
+  test_expected: 1
+  locationless: true
+occurs:
+  eq: 0
+---
+id: ast-javascript-rejected
+engine: ast
+language: JavaScript
+files:
+- source/more.js
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 0
+  locationless: false
+occurs:
+  eq: 1
+---
+id: ast-javascript-range
+engine: ast
+language: JavaScript
+files:
+- source/more.js
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 2
+  locationless: false
+occurs:
+  gte: 1
+  lte: 2
+---
+id: ast-javascript-clean
+engine: ast
+language: JavaScript
+files:
+- source/more.js
+message: Native AST check
+severity: warning
+rule:
+  pattern: absent($A)
+metadata:
+  test_expected: 0
+  locationless: false
+---
+id: ast-python-positive
+engine: ast
+language: Python
+files:
+- source/calls.py
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 2
+  locationless: false
+occurs:
+  eq: 2
+---
+id: ast-python-zero
+engine: ast
+language: Python
+files:
+- source/calls.py
+message: Native AST check
+severity: warning
+rule:
+  pattern: absent($A)
+metadata:
+  test_expected: 1
+  locationless: true
+occurs:
+  eq: 0
+---
+id: ast-python-rejected
+engine: ast
+language: Python
+files:
+- source/calls.py
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 0
+  locationless: false
+occurs:
+  eq: 1
+---
+id: ast-python-range
+engine: ast
+language: Python
+files:
+- source/calls.py
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 2
+  locationless: false
+occurs:
+  gte: 1
+  lte: 2
+---
+id: ast-python-clean
+engine: ast
+language: Python
+files:
+- source/calls.py
+message: Native AST check
+severity: warning
+rule:
+  pattern: absent($A)
+metadata:
+  test_expected: 0
+  locationless: false
+---
+id: ast-java-positive
+engine: ast
+language: Java
+files:
+- source/calls.java
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 2
+  locationless: false
+occurs:
+  eq: 2
+---
+id: ast-java-zero
+engine: ast
+language: Java
+files:
+- source/calls.java
+message: Native AST check
+severity: warning
+rule:
+  pattern: absent($A)
+metadata:
+  test_expected: 1
+  locationless: true
+occurs:
+  eq: 0
+---
+id: ast-java-rejected
+engine: ast
+language: Java
+files:
+- source/calls.java
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 0
+  locationless: false
+occurs:
+  eq: 1
+---
+id: ast-java-range
+engine: ast
+language: Java
+files:
+- source/calls.java
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 2
+  locationless: false
+occurs:
+  gte: 1
+  lte: 2
+---
+id: ast-java-clean
+engine: ast
+language: Java
+files:
+- source/calls.java
+message: Native AST check
+severity: warning
+rule:
+  pattern: absent($A)
+metadata:
+  test_expected: 0
+  locationless: false
+---
+id: ast-php-positive
+engine: ast
+language: Php
+files:
+- source/calls.php
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 2
+  locationless: false
+occurs:
+  eq: 2
+---
+id: ast-php-zero
+engine: ast
+language: Php
+files:
+- source/calls.php
+message: Native AST check
+severity: warning
+rule:
+  pattern: absent($A)
+metadata:
+  test_expected: 1
+  locationless: true
+occurs:
+  eq: 0
+---
+id: ast-php-rejected
+engine: ast
+language: Php
+files:
+- source/calls.php
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 0
+  locationless: false
+occurs:
+  eq: 1
+---
+id: ast-php-range
+engine: ast
+language: Php
+files:
+- source/calls.php
+message: Native AST check
+severity: warning
+rule:
+  pattern: emit($A)
+metadata:
+  test_expected: 2
+  locationless: false
+occurs:
+  gte: 1
+  lte: 2
+---
+id: ast-php-clean
+engine: ast
+language: Php
+files:
+- source/calls.php
+message: Native AST check
+severity: warning
+rule:
+  pattern: absent($A)
+metadata:
+  test_expected: 0
+  locationless: false

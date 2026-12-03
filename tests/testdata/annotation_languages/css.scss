@@ -1,0 +1,3 @@
+// @fire: needle
+$value: "é needle";
+.example { content: $value; --marker: "@fire: ghost"; &:hover { color: red; } }

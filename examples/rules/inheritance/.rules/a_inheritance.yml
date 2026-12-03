@@ -1,0 +1,63 @@
+# Base supplies defaults only to following documents in this file.
+base:
+  languages: [JavaScript, Python, JavaScript]
+  files: [./source/selected/]
+  file_extensions: [js, .py, js]
+---
+id: base-shared-ast
+message: Check inherited call.
+rule: {pattern: emit($A)}
+---
+id: base-shared-string
+engine: text
+pattern: TOKEN
+---
+id: base-string-extensions
+message: Check text files.
+engine: text
+file_extensions: [txt]
+pattern: TOKEN
+---
+id: base-string-files
+engine: text
+files: [./source/other/]
+pattern: TOKEN
+---
+id: base-language-override
+language: Python
+rule: {pattern: emit($A)}
+---
+id: base-languages-override
+languages: [JavaScript]
+rule: {pattern: emit($A)}
+---
+id: base-string-empty
+engine: text
+files: []
+pattern: TOKEN
+---
+# A later Base replaces the complete defaults snapshot.
+base:
+  files: [./source/replacement/**/*]
+---
+id: base-replacement
+message: Check replacement scope.
+engine: text
+pattern: TOKEN
+---
+base: {}
+---
+id: base-reset
+engine: text
+files: [./source/selected/**/*]
+pattern: TOKEN
+---
+# Leave restrictive defaults active to check that the next physical file is independent.
+base:
+  language: JavaScript
+  files: [./source/other/]
+  file_extensions: [js]
+---
+id: base-last-string
+engine: text
+pattern: TOKEN

@@ -1,0 +1,8 @@
+Needle
+needle
+a.b axb
+start
+middle
+end
+foo(99)
+-flag

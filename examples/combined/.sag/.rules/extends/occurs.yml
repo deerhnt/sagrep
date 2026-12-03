@@ -1,0 +1,12 @@
+---
+id: occurs-1
+language: Html
+severity: error
+message: "occurs test."
+rule:
+  all:
+    - kind: comment
+    - regex: "occurs-test1"
+
+occurs:
+  gte: 2

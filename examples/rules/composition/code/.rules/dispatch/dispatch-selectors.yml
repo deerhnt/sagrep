@@ -1,0 +1,107 @@
+# Dispatch selector fixture: selector shapes and directive ordering.
+
+# D13: repeated direct apply keys preserve source order.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  apply: dispatch-component-scalar
+  apply: {components-dispatch}
+  apply: dispatch-component-extra
+
+# D14: items preserves one directive per sequence position.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  items:
+    - apply: dispatch-component-items
+    - apply: dispatch-component-scalar
+    - apply: {components-dispatch}
+
+# D15: a one-entry mapping selects the whole component group.
+---
+dispatch:
+  apply: {components-dispatch}
+  language: JavaScript
+  files:
+    - "*.js"
+
+# D16: one apply directive combines scalar, group, and scalar selectors.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  apply:
+    - dispatch-component-list
+    - {components-dispatch: null}
+    - dispatch-component-extra
+
+# D17: a selector list can contain several component IDs.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  apply:
+    - dispatch-component-scalar
+    - dispatch-component-items
+    - dispatch-component-member
+
+# D18: items can interleave apply selectors with distinct directive positions.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  items:
+    - apply: dispatch-component-scalar
+    - apply: {components-dispatch}
+    - apply: dispatch-component-object
+
+# D19: multiple items may target one group in separate ordered directives.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  items:
+    - apply: {components-dispatch}
+    - apply: dispatch-component-extra
+    - apply: {components-dispatch}
+
+# D20: direct apply can appear after explicit context keys.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  apply: dispatch-component-member
+
+# D21: direct apply can appear before explicit context keys.
+---
+dispatch:
+  apply: dispatch-component-object
+  language: JavaScript
+  files:
+    - "*.js"
+
+# D22: an explicit group selector is normalized from a null mapping value.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  apply: {components-dispatch: null}
+
+# D23: two scalar apply directives remain distinct after normalization.
+---
+dispatch:
+  language: JavaScript
+  files:
+    - "*.js"
+  apply: dispatch-component-scalar
+  apply: dispatch-component-scalar

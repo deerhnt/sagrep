@@ -1,0 +1,9 @@
+dispatch:
+  languages:
+    - Php
+  files:
+    - "*.php"
+  
+  apply: {dir-component-test2}
+  apply: dir-component-test1-1
+  # apply: component-unknown

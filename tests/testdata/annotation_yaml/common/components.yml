@@ -1,0 +1,14 @@
+id: first
+component: true
+language: JavaScript
+files: [../target/src/*.js]
+rule: {kind: string, regex: needle}
+---
+id: second
+component: true
+language: JavaScript
+rule: {kind: string, regex: other}
+---
+id: helper
+language: JavaScript
+rule: {kind: identifier}

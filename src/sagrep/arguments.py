@@ -1,0 +1,270 @@
+"""Define and parse sagrep command-line arguments."""
+
+import argparse
+from collections.abc import Iterable
+from pathlib import Path
+import shlex
+
+import regex
+
+from .constant import CONFIG_DEFAULTS, LOG_LEVEL_CHOICES, VERBOSE_LEVEL_CHOICES, VERBOSE_LEVEL_COMPACT, VERSION
+from .shared.types import JsonObject
+from .string_search.matching import RuleCompiler
+from .string_search.models import SearchRule
+
+_TRUE_VALUES = frozenset({"1", "true", "t", "yes", "y", "on"})
+_FALSE_VALUES = frozenset({"0", "false", "f", "no", "n", "off"})
+
+
+def _parse_bool(value: str) -> bool:
+    """Parse case-insensitive CLI boolean spellings."""
+    normalized = value.lower()
+    if normalized in _TRUE_VALUES:
+        return True
+    if normalized in _FALSE_VALUES:
+        return False
+    raise argparse.ArgumentTypeError(f"invalid truth value {value!r}")
+
+
+class AstGrepArgs:
+    """Own the policies for accepting forwarded ast-grep Scan arguments."""
+
+    SCAN = ("--strictness", "--no-ignore")
+
+    def allowed(self) -> set[str]:
+        return set(self.SCAN)
+
+    def validate_forwarded(self, arguments: list[str]) -> None:
+        """Reject options outside the Scan forwarding allow-list."""
+        options = {argument.partition("=")[0] for argument in arguments if argument.startswith("-")}
+        invalid = options - self.allowed()
+        if invalid:
+            raise ValueError(f"unsupported ast-grep arguments: {', '.join(sorted(invalid))}")
+
+    def validate_managed_scan(self, arguments: list[str]) -> None:
+        """Prevent options from replacing the managed config or rule source."""
+        for argument in arguments:
+            if argument == "--":
+                break
+            option = argument.partition("=")[0]
+            if option in {"--rule", "--inline-rules", "--config"} or argument.startswith(("-r", "-c")):
+                raise ValueError(f"Managed Scan does not support native override: {option}")
+
+
+class CliConfigOverrides:
+    def extract(self, args: argparse.Namespace | None) -> JsonObject:
+        """Select explicit values for keys supported by Scan configuration."""
+        if args is None:
+            return {}
+        values = vars(args)
+        return {key: values[key] for key in CONFIG_DEFAULTS if values.get(key) is not None}
+
+
+class DirectTextArguments:
+    """Translate between a Direct Text rule and its command-line condition."""
+
+    def to_rule(self, pattern: str | None, regex_pattern: str | None) -> SearchRule:
+        """Build a rule after the parser has required exactly one condition."""
+        if regex_pattern is not None:
+            return SearchRule(regex_pattern, is_regex=True)
+        assert pattern is not None
+        return SearchRule(pattern, is_regex=False)
+
+    def preview(self, rule: SearchRule, paths: Iterable[Path], *, use_gitignore: bool) -> str:
+        """Describe a Direct Text invocation without accessing its targets."""
+        condition = "--run-regex" if rule.is_regex else "--run-pattern"
+        return shlex.join([
+            "sagrep", "--run", "text", f"{condition}={rule.search_value}",
+            f"--gitignore={int(use_gitignore)}", "--", *(path.as_posix() for path in paths),
+        ])
+
+
+class ArgumentParserBuilder:
+    """Own sagrep's CLI option schema independently of argument validation."""
+
+    def build(self) -> argparse.ArgumentParser:
+        parser = argparse.ArgumentParser(
+            prog="sagrep",
+            allow_abbrev=False,
+            description="Lint and validate source code with AST rules, text-search rules, and annotations.",
+        )
+        parser.add_argument("--version", "-v", action="version", version=f"%(prog)s {VERSION}", help="Show sagrep version and exit.")
+        self._add_configuration_arguments(parser)
+        self._add_search_arguments(parser)
+        self._add_output_arguments(parser)
+        self._add_diagnostic_arguments(parser)
+        return parser
+
+    def _add_configuration_arguments(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument(
+            "--config",
+            "-c",
+            default=None,
+            help="Settings file/directory (Scan default: sag-config.json; Run: explicit only).",
+        )
+        parser.add_argument(
+            "--ignore-config", action="store_true",
+            help="Scan with defaults and CLI overrides without reading or creating sag-config.json; sgconfig.yml is still required.",
+        )
+
+    def _add_search_arguments(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument(
+            "--rule-filter",
+            dest="filter",
+            help="Filter rule IDs, rule filenames (file:pattern or {pattern}), or annotations (@name). Split values with ; or ,.",
+        )
+        parser.add_argument(
+            "--find",
+            dest="find_opts",
+            action="append",
+            default=None,
+            help="Filter source files in Scan or Run (for example, --find name=*.py --find path=*/src/*; quote patterns if the shell expands them).",
+        )
+        parser.add_argument(
+            "--run",
+            choices=("ast", "text"),
+            default=None,
+            help="Direct AST or Text search; bypass Scan rules.",
+        )
+        parser.add_argument("--run-pattern", help="AST pattern or literal Text condition.")
+        parser.add_argument("--run-regex", help="AST pattern filter or Text regex condition; supports engine-specific inline flags.")
+        parser.add_argument("--run-lang", help="Required language for --run ast; unavailable for Text search.")
+        parser.add_argument("--strictness", help="Native AST strictness for Scan only.")
+        parser.add_argument(
+            "--separate", type=int, choices=(0, 1), default=None,
+            help="Split Scan AST node results into pattern occurrences before counting (0=off, 1=on; default: JSON separate, otherwise 1).",
+        )
+        parser.add_argument("paths", nargs="*", metavar="PATH", help="Literal Run targets; default: configured paths or cwd.")
+        parser.add_argument(
+            "--no-rules-generation",
+            dest="no_rules_gen",
+            action="store_true",
+            default=None,
+            help="Validate and reuse generated rule configuration without writing it.",
+        )
+        parser.add_argument(
+            "--no-annotations",
+            dest="no_annotations",
+            action="store_true",
+            default=None,
+            help="Disable Comment Annotation processing.",
+        )
+        parser.add_argument(
+            "--gitignore",
+            dest="use_gitignore",
+            nargs="?",
+            const=True,
+            type=_parse_bool,
+            metavar="BOOL",
+            default=None,
+            help="Apply .gitignore filtering to Text and AST Search files (default: 1).",
+        )
+
+    def _add_output_arguments(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument(
+            "--write",
+            dest="output",
+            help="Write the report to this UTF-8 file instead of stdout.",
+        )
+        parser.add_argument(
+            "--json", nargs="?", const="compact", choices=("pretty", "compact"),
+            help="Output JSON instead of text (bare: compact; --json=pretty: indent=2).",
+        )
+        parser.add_argument(
+            "--color", action="store_true", default=None,
+            help="Color Error, Warning, and Info finding titles in text output.",
+        )
+
+    def _add_diagnostic_arguments(self, parser: argparse.ArgumentParser) -> None:
+        parser.add_argument(
+            "--verbose",
+            nargs="?",
+            const=VERBOSE_LEVEL_COMPACT,
+            default=None,
+            type=int,
+            choices=VERBOSE_LEVEL_CHOICES,
+            help="Enable diagnostics: 1 summary, 2 investigation, 3 system detail (bare: 1); does not change the result format.",
+        )
+        parser.add_argument(
+            "--log-level",
+            type=str.upper,
+            choices=LOG_LEVEL_CHOICES,
+            help="Minimum severity for sagrep diagnostic logs.",
+        )
+        parser.add_argument(
+            "--log-output", choices=("none", "stdout", "stderr", "all"), default=None,
+            help="Select raw native streams (default: none at verbose 1/2, all at verbose 3).",
+        )
+        parser.add_argument(
+            "--dry-run",
+            dest="dryrun",
+            action="store_true",
+            help="Validate settings and paths, then display the command without running it.",
+        )
+
+
+class CliArgumentParser:
+    """Translate command-line tokens into validated search inputs."""
+
+    def parse(self, arguments: list[str]) -> tuple[argparse.Namespace, list[str], SearchRule | None]:
+        """Return CLI options, Scan forwarding arguments, and the Direct Text rule if present."""
+        parser = ArgumentParserBuilder().build()
+        boundary = arguments.index("--") if "--" in arguments else len(arguments)
+        # Bind the bare flag's default without consuming a following search path.
+        options = ["--json=compact" if argument == "--json" else argument for argument in arguments[:boundary]]
+        args, extra_args = parser.parse_known_intermixed_args(options)
+        args.paths.extend(arguments[boundary + 1:])
+        text_rule = self._validate_search_arguments(parser, args, extra_args)
+        if args.run is None:
+            extra_args.extend(args.paths)
+            if args.strictness is not None:
+                extra_args.extend(["--strictness", args.strictness])
+        return args, extra_args, text_rule
+
+    def _validate_search_arguments(
+        self, parser: argparse.ArgumentParser, args: argparse.Namespace, extra_args: list[str],
+    ) -> SearchRule | None:
+        """Validate mode-specific options and return the rule for Direct Text only."""
+        if args.ignore_config and (args.config is not None or args.run is not None):
+            parser.error("--ignore-config is Scan-only and cannot be combined with --config or --run")
+        if args.run is None:
+            if any(value is not None for value in (args.run_pattern, args.run_regex, args.run_lang)):
+                parser.error("--run-pattern, --run-regex, and --run-lang require --run")
+            try:
+                AstGrepArgs().validate_forwarded(extra_args)
+            except ValueError as error:
+                parser.error(str(error))
+            return None
+        if extra_args:
+            parser.error(f"unsupported direct-search arguments: {' '.join(extra_args)}")
+        self._validate_scan_only_options(parser, args)
+        if args.run_regex is not None and not args.run_regex:
+            parser.error("--run-regex must not be empty")
+        if args.run == "ast":
+            if not args.run_pattern:
+                parser.error("--run ast requires a nonempty --run-pattern")
+            if not args.run_lang or not args.run_lang.strip():
+                parser.error("--run ast requires a nonempty --run-lang")
+            return None
+        return self._validate_text_arguments(parser, args)
+
+    def _validate_scan_only_options(self, parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+        if args.filter is not None:
+            parser.error("--rule-filter is only available in Scan")
+        if args.strictness is not None:
+            parser.error("--strictness is only available in Scan")
+        if args.separate is not None:
+            parser.error("--separate is only available in Scan")
+
+    def _validate_text_arguments(self, parser: argparse.ArgumentParser, args: argparse.Namespace) -> SearchRule:
+        if args.run_lang is not None:
+            parser.error("--run-lang is only available with --run ast")
+        if (args.run_pattern is None) == (args.run_regex is None):
+            parser.error("--run text requires exactly one of --run-pattern or --run-regex")
+        try:
+            rule = DirectTextArguments().to_rule(args.run_pattern, args.run_regex)
+            if rule.is_regex:
+                RuleCompiler().compile_rule(rule)
+            return rule
+        except (ValueError, regex.error) as error:
+            parser.error(str(error))

@@ -1,0 +1,8 @@
+id: ast-invalid-operator
+engine: ast
+language: JavaScript
+rule:
+  pattern: emit($A)
+occurs:
+  eq: 1
+  operator: xor
