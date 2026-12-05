@@ -8,7 +8,7 @@ This guide builds a complete Scan project for **JavaScript, Python, and PHP**. F
 
 ## 1. Prepare a project
 
-Install sagrep and [ast-grep](https://ast-grep.github.io/guide/quick-start.html) first. Check `sagrep --help` and `ast-grep --version` in your terminal. Create the following files in a directory named `ast-demo`:
+Follow the [sagrep installation guide](../getting-started.md#install). Check `sagrep --help` and `ast-grep --version` in your terminal. Create the following files in a directory named `ast-demo`.
 
 ```text
 ast-demo/

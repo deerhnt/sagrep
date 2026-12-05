@@ -103,6 +103,6 @@ $ sagrep --version
 $ sagrep -v
 ```
 
-Both print sagrep's own release. To inspect the external search tool manually, use `ast-grep --version`. Its version is separate from sagrep's. The program does not use that command to select `legacy_path`.
+Both print sagrep's own release. To inspect the external search tool manually, use `ast-grep --version`. Set `legacy_path` to request `./` alternatives explicitly.
 
 For defaults and types, see [JSON Configuration](../configuration/config.md#compatibility-for-native-ast-paths).

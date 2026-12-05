@@ -86,6 +86,18 @@ For example, a typical project `sag-config.json` combining source roots, report 
 
 Direct Run consumes only `scan_paths`, `find_opts`, `find_bin_path`, `ast_grep_bin_path`, `use_gitignore`, `output_text_max`, `output_lines_max`, `output_excerpt_lines_max`, `json_output`, `color`, and `meta`. Other keys are ignored. See [Rule Filters and Counts](../rules/filters-and-counts.md) for filters, counts, and file selection.
 
+## ast-grep executable
+
+Set `ast_grep_bin_path` in `sag-config.json` to select an executable. For example,
+select `ast-grep` from a `tools` directory beside the configuration file.
+
+```json
+{"ast_grep_bin_path": "tools/ast-grep"}
+```
+
+Absolute paths are also accepted. An omitted or `null` value uses `PATH`. If
+an explicit path cannot be found or run, sagrep reports an error.
+
 ## Compatibility for native AST paths
 
 For a step-by-step explanation with before/after YAML, read [AST Path Compatibility](../search/ast-path-compatibility.md).

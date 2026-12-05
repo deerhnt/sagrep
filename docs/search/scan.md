@@ -151,7 +151,7 @@ The flag is Scan-only and cannot be combined with `--config` or `--run`. There i
 
 ## Create the smallest Scan project
 
-After installing sagrep and ast-grep, create `scan-demo` with these files:
+After [installing sagrep](../getting-started.md#install), create `scan-demo` with the following files.
 
 ```text
 scan-demo/

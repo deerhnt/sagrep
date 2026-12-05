@@ -1,11 +1,11 @@
 """Run ast-grep and prepare its AST matches."""
 
 import json
-import os
 from pathlib import Path
 
 from ..command import AstGrepCommand, FindBuilder, FindCommand
 from ..config_rule.config_models import Config, DirectRunSettings
+from ..config_rule.rule_models import RuleEntry
 from ..diagnostics import Diagnostics
 from ..output_build.transformer import PreTransformer
 from ..shared.types import JsonObject
@@ -44,8 +44,8 @@ class AstSearch:
         self, settings: DirectRunSettings, working_path: Path, language: str, pattern: str,
         regex: str | None, verbose: int | None, find_builder: FindBuilder | None,
     ) -> AstGrepCommand:
-        """Keep Direct Run independent of ast-grep project config and protect literal targets."""
-        arguments = ["--config", os.devnull]
+        """Build a direct AST command with literal targets."""
+        arguments = []
         inline_rule = None
         if regex is None:
             arguments.extend([f"--lang={language}", f"--pattern={pattern}"])
@@ -72,6 +72,7 @@ class AstSearch:
     def search(
         self, command: AstGrepCommand, transformer: PreTransformer,
         selected_paths: tuple[Path, ...] | None, *, multiple_arrays: bool, separate: bool | None = None,
+        rule_entries: list[RuleEntry] | None = None,
     ) -> list[JsonObject]:
         """Exclude rule-directory sources, then normalize matches when required."""
         response = command.execute(selected_paths=selected_paths) if selected_paths is not None else command.execute()
@@ -79,6 +80,6 @@ class AstSearch:
         raw = transformer.exclude_rules_sources(raw, command.working_path)
         if separate is None:
             return raw
-        matches = transformer.transform(raw, separate=separate)
+        matches = transformer.transform(raw, separate=separate, rule_entries=rule_entries)
         self._diagnostics.log_stage("matching.ast", raw=len(raw), normalized=len(matches))
         return matches

@@ -135,8 +135,10 @@ class TestAstGrepCommand:
 
     @pytest.mark.parametrize("run_mode", [False, True])
     def test_execution_does_not_probe_the_native_version(
-        self, monkeypatch: pytest.MonkeyPatch, run_mode: bool,
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, run_mode: bool,
     ) -> None:
+        executable = tmp_path / "ast-grep"
+        executable.touch()
         command = AstGrepCommand(
             env_path=Path("config.yml"), scan_paths=[Path("target")],
             run_mode=run_mode, working_path=Path.cwd(),
@@ -148,12 +150,35 @@ class TestAstGrepCommand:
             arguments.append(args)
             return command_module.subprocess.CompletedProcess(args, 0, "[]", "")
 
-        monkeypatch.setattr(shutil, "which", lambda _: "ast-grep")
+        monkeypatch.setattr(shutil, "which", lambda _: str(executable))
         monkeypatch.setattr(command_module.subprocess, "run", run)
         assert command.execute().stdout == "[]"
         assert len(arguments) == 1
         assert arguments[0][1] == ("run" if run_mode else "scan")
         assert "--version" not in arguments[0]
+
+    def test_scan_retries_when_native_metadata_flag_is_unsupported(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path,
+    ) -> None:
+        executable = tmp_path / "ast-grep"
+        executable.touch()
+        command = AstGrepCommand(tmp_path / "config.yml", [], working_path=tmp_path)
+        arguments: list[list[str]] = []
+
+        def run(args: list[str], **kwargs) -> "command_module.subprocess.CompletedProcess[str]":
+            arguments.append(list(args))
+            if "--include-metadata" in args:
+                error = "error: unexpected argument '--include-metadata' found\n"
+                return command_module.subprocess.CompletedProcess(args, 2, "", error)
+            return command_module.subprocess.CompletedProcess(args, 0, "[]", "")
+
+        monkeypatch.setattr(shutil, "which", lambda _: str(executable))
+        monkeypatch.setattr(command_module.subprocess, "run", run)
+
+        assert command.execute().stdout == "[]"
+        assert [args[1] for args in arguments] == ["scan", "scan"]
+        assert "--include-metadata" in arguments[0]
+        assert "--include-metadata" not in arguments[1]
 
     @pytest.mark.parametrize("arguments", [
         ["-r", "rule.yml"], ["-rrule.yml"], ["-r=rule.yml"],

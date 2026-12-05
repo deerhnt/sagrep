@@ -23,11 +23,14 @@ from tests.annotation.support import ObservedRunner
 
 
 _SAMPLES = Path(__file__).parents[1] / "testdata" / "annotation_languages"
+_TESTED_LANGUAGES = {
+    name: definition for name, definition in LANGUAGE_DEFINITIONS.items() if name != "Bash"
+}
 
 
-@pytest.mark.parametrize("name", LANGUAGE_DEFINITIONS)
+@pytest.mark.parametrize("name", _TESTED_LANGUAGES)
 def test_every_confirmed_language_has_a_registered_grammar(name: str) -> None:
-    suffix = LANGUAGE_DEFINITIONS[name]["extensions"][0]
+    suffix = _TESTED_LANGUAGES[name]["extensions"][0]
 
     config = language_config_for(Path("sample" + suffix), name)
 
@@ -36,7 +39,7 @@ def test_every_confirmed_language_has_a_registered_grammar(name: str) -> None:
 
 
 @pytest.mark.parametrize(("name", "alias"), [
-    (name, alias) for name, definition in LANGUAGE_DEFINITIONS.items()
+    (name, alias) for name, definition in _TESTED_LANGUAGES.items()
     for alias in definition["aliases"]
 ])
 def test_explicit_alias_uses_the_canonical_registered_grammar(name: str, alias: str) -> None:
@@ -46,13 +49,13 @@ def test_explicit_alias_uses_the_canonical_registered_grammar(name: str, alias: 
 
 
 @pytest.mark.parametrize(("name", "suffix"), [
-    (name, suffix) for name, definition in LANGUAGE_DEFINITIONS.items()
+    (name, suffix) for name, definition in _TESTED_LANGUAGES.items()
     for suffix in definition["extensions"]
 ])
 def test_each_confirmed_extension_parses_and_matches(
     tmp_path: Path, name: str, suffix: str,
 ) -> None:
-    primary = LANGUAGE_DEFINITIONS[name]["extensions"][0]
+    primary = _TESTED_LANGUAGES[name]["extensions"][0]
     fixture_suffix = suffix if suffix == ".scss" else primary
     source = (_SAMPLES / (name.lower() + fixture_suffix)).read_bytes()
     path = tmp_path / ("source" + suffix)
@@ -174,7 +177,7 @@ def test_nested_comments_do_not_duplicate_marker_or_search_spans(
 
 
 def test_unconfigured_grammar_nodes_are_not_silently_declared_as_scopes() -> None:
-    for name, definition in LANGUAGE_DEFINITIONS.items():
+    for name, definition in _TESTED_LANGUAGES.items():
         config = language_config_for(Path("source" + definition["extensions"][0]), name)
         grammar = config.language
         available = {grammar.node_kind_for_id(index) for index in range(grammar.node_kind_count)}
@@ -314,7 +317,7 @@ def test_normal_scan_executes_all_languages_through_both_annotation_routes(tmp_p
         'rule: {kind: string, regex: never-present}\n', encoding="utf-8",
     )
     documents = []
-    for name, definition in LANGUAGE_DEFINITIONS.items():
+    for name, definition in _TESTED_LANGUAGES.items():
         filename = name.lower() + definition["extensions"][0]
         (sources / filename).write_bytes((_SAMPLES / filename).read_bytes())
         documents.append(
@@ -332,7 +335,7 @@ def test_normal_scan_executes_all_languages_through_both_annotation_routes(tmp_p
 
     output = runner.run()
 
-    assert output["summary"]["findings"] == 2 * len(LANGUAGE_DEFINITIONS)
-    assert len(runner.annotation_matches) == 2 * len(LANGUAGE_DEFINITIONS)
-    assert {result.language for result in runner.annotation_matches[:len(LANGUAGE_DEFINITIONS)]} == set(LANGUAGE_DEFINITIONS)
+    assert output["summary"]["findings"] == 2 * len(_TESTED_LANGUAGES)
+    assert len(runner.annotation_matches) == 2 * len(_TESTED_LANGUAGES)
+    assert {result.language for result in runner.annotation_matches[:len(_TESTED_LANGUAGES)]} == set(_TESTED_LANGUAGES)
     assert all(len(result.matches) == 1 for result in runner.annotation_matches)

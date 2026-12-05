@@ -92,11 +92,21 @@ class PreTransformer:
         return [finding for finding in findings if not isinstance(path := finding.get("file"), str) or path not in excluded]
 
     def transform(
-        self, findings: list[JsonObject], separate: bool = True
+        self, findings: list[JsonObject], separate: bool = True, *, rule_entries: list[RuleEntry] | None = None,
     ) -> list[JsonObject]:
         if not separate:
             return findings
-        return [piece for finding in findings for piece in self._normalize_finding(finding)]
+        metadata_by_id = {
+            entry.rule_id: metadata for entry in rule_entries or []
+            if isinstance(metadata := entry.data.get("metadata"), dict)
+        }
+        pieces = []
+        for finding in findings:
+            rule_id = finding.get("ruleId")
+            if finding.get("metadata") is None and isinstance(rule_id, str) and rule_id in metadata_by_id:
+                finding = {**finding, "metadata": metadata_by_id[rule_id]}
+            pieces.extend(self._normalize_finding(finding))
+        return pieces
 
     def _normalize_finding(self, finding: JsonObject) -> list[JsonObject]:
         """Normalize one native result, retaining its original object unless it splits."""

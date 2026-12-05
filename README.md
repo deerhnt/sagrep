@@ -12,26 +12,35 @@ Save the requirement as a YAML rule or declare it in an annotation, then run a S
 
 ## Requirements and installation
 
-Install **Python 3.10 or later** and put the **[ast-grep](https://ast-grep.github.io/) executable** on `PATH`. sagrep also requires a compatible SCSS grammar wheel. See the [platform requirements](https://github.com/deerhnt/sagrep/blob/master/docs/getting-started.md#install).
+Install **Python 3.10 or later**. pip installs the **[ast-grep](https://ast-grep.github.io/) executable** with sagrep. sagrep also requires a compatible SCSS grammar wheel.
 
 Install sagrep from the `sagrep` project directory of a source checkout, then check the version:
 
 ```console
 $ python -m pip install .
 $ sagrep --version
-```
-
-Install ast-grep separately. One option is the Python CLI distribution:
-
-```console
-$ python -m pip install ast-grep-cli
 $ ast-grep --version
 ```
+
+The executable must be on `PATH` or configured with `ast_grep_bin_path`.
+
+### Requirements and dependencies
+
+| Requirement | Details |
+| --- | --- |
+| Python | 3.10 or later |
+| Tree-sitter | Installed by pip |
+| ast-grep | 0.35.0 or later |
+| Platform | Linux, Windows, macOS |
+
+pip installs Tree-sitter and the pinned grammar packages with sagrep. The `test`
+and `release` extras provide development tools. See the [dependency details](https://github.com/deerhnt/sagrep/blob/master/docs/getting-started.md#requirements-and-dependencies).
 
 ## Table of Contents
 
 - [sagrep](#sagrep)
   - [Requirements and installation](#requirements-and-installation)
+    - [Requirements and dependencies](#requirements-and-dependencies)
   - [Table of Contents](#table-of-contents)
   - [Supported languages](#supported-languages)
   - [How is this different from ast-grep?](#how-is-this-different-from-ast-grep)
@@ -65,7 +74,7 @@ $ ast-grep --version
 
 sagrep supports these languages:
 
-`Bash`, `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`.
+`C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`.
 
 Check a mixed-language project in one Scan and review its findings in one report. When the same code pattern is valid in several languages, use `languages` to share an AST rule instead of writing separate rules. Use separate rules when syntax differs.
 

@@ -268,7 +268,28 @@ $ sagrep --run=text --run-pattern=TOKEN --find=name=*.txt examples/engines/text/
 
 Scan selects candidate source files once and shares that selection across AST, Text, and file-scoped annotations. It still discovers rules from the original Scan roots. Direct AST batches selected paths through GNU xargs; Direct Text searches them in-process and needs neither xargs nor ast-grep. A successful empty selection starts no search engine. A nonzero find exit, output on stderr, or malformed nonempty NUL-delimited output is an execution error.
 
-Use GNU find and, for native batching, GNU xargs. The Windows system `find.exe` is not GNU find. If needed, set `find_bin_path` in the JSON settings to the GNU executable. Use `ast_grep_bin_path` to select ast-grep for native search. For both settings, relative paths resolve from the settings directory, omitted or null values use `PATH`, and invalid explicit paths do not fall back.
+### find on Windows
+
+On Windows, `--find` and `find_opts` need GNU find, not the Windows system
+`find.exe`. Direct AST batching also requires GNU xargs on `PATH`. Choose one
+of these approaches:
+
+- **Use Git Bash (recommended).** Run `find --version` and `xargs --version`
+  to verify that the GNU tools are selected.
+- **Put GNU tools first on `PATH`.** For example, in PowerShell, adjust this
+  path to your Git for Windows installation:
+
+  ```powershell
+  $env:PATH = "C:\Program Files\Git\usr\bin;$env:PATH"
+  find.exe --version
+  xargs.exe --version
+  ```
+- **Set `find_bin_path`** to the GNU find executable. GNU xargs must still be
+  on `PATH` when Direct AST batching is used.
+
+Use `ast_grep_bin_path` to select ast-grep for native search. For both settings,
+relative paths resolve from the settings directory, omitted or null values use
+`PATH`, and invalid explicit paths do not fall back.
 
 ### Save find predicates in JSON
 

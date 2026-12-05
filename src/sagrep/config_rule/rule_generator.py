@@ -153,12 +153,13 @@ class RuleGenerator:
         env: Env,
         *, selector: RuleSelector | None = None, yaml_writer: YamlRuleWriter | None = None,
         scope_filter: RuleScopeFilter | None = None, group_loader: RuleGroupLoader | None = None,
-        diagnostics: Diagnostics | None = None,
+        diagnostics: Diagnostics | None = None, legacy_globs: bool = False,
     ) -> None:
         output_path = env.gen_path
         rules_dir = config.rules_dir
 
         self.config = config
+        self._legacy_globs = legacy_globs
         self._diagnostics = diagnostics
         self.converter = converter
         self.output_path = output_path.resolve()
@@ -198,6 +199,7 @@ class RuleGenerator:
     def prepare_rules(
         self, rule_groups: list[RuleGroup],
         *, comment_apply_selections: tuple[CommentApplySelection, ...] = (), reuse: bool = False,
+        string_metadata_only: bool = False,
     ) -> list[Path]:
         """Prepare one complete Scan invocation; write native YAML or validate its cache.
 
@@ -208,10 +210,10 @@ class RuleGenerator:
         self.output_path_resolver.reset()
         prepared = self.prepare_output(rule_groups, comment_apply_selections=comment_apply_selections)
         if reuse:
-            paths = self._validate_reused(prepared)
+            paths = self._validate_reused(prepared, string_metadata_only=string_metadata_only)
         else:
             self._remove_output_dir()
-            paths = self._write_batch(prepared)
+            paths = self._write_batch(prepared, string_metadata_only=string_metadata_only)
         self._executable_entries = tuple(entry for entries, _path in prepared for entry in entries)
         return paths
 
@@ -283,26 +285,43 @@ class RuleGenerator:
             )
         return groups
 
-    def _write_batch(self, prepared: list[tuple[list[RuleEntry], Path]]) -> list[Path]:
+    def _write_batch(
+        self, prepared: list[tuple[list[RuleEntry], Path]], *, string_metadata_only: bool = False,
+    ) -> list[Path]:
         """Serialize a fully validated batch, preserving the empty-AST directory path."""
         if not prepared:
             # An empty rule directory lets the single native scan return an empty array.
             self.output_path.mkdir(parents=True, exist_ok=True)
-        return [self.yaml_writer.write([self._native_document(entry) for entry in entries], path) for entries, path in prepared]
+        return [self.yaml_writer.write([
+            self._native_document(entry, string_metadata_only=string_metadata_only) for entry in entries
+        ], path) for entries, path in prepared]
 
-    def _native_document(self, entry: RuleEntry) -> JsonObject:
+    def _native_document(self, entry: RuleEntry, *, string_metadata_only: bool = False) -> JsonObject:
         """Build the same native document for serialization and read-only cache validation."""
+        document = entry.to_dict()
+        metadata = document.get("metadata")
+        if string_metadata_only and isinstance(metadata, dict):
+            compatible_metadata = {key: value for key, value in metadata.items() if isinstance(value, str)}
+            if compatible_metadata:
+                document["metadata"] = compatible_metadata
+            else:
+                document.pop("metadata")
         return self.converter.path_converter.format_native_document(
-            entry.to_dict(), legacy_path=self.config.legacy_path,
+            document, legacy_path=self.config.legacy_path, legacy_globs=self._legacy_globs,
         )
 
-    def _validate_reused(self, prepared: list[tuple[list[RuleEntry], Path]]) -> list[Path]:
+    def _validate_reused(
+        self, prepared: list[tuple[list[RuleEntry], Path]], *, string_metadata_only: bool = False,
+    ) -> list[Path]:
         """Compare cached native documents by final ID without restoring conditions."""
         paths = sorted(
             path for path in self.output_path.rglob("*")
             if path.is_file() and path.suffix.lower() in {".yml", ".yaml"}
         )
-        expected = {entry.rule_id: self._native_document(entry) for entries, _path in prepared for entry in entries}
+        expected = {
+            entry.rule_id: self._native_document(entry, string_metadata_only=string_metadata_only)
+            for entries, _path in prepared for entry in entries
+        }
         cached: dict[str, JsonObject] = {}
         try:
             for path in paths:

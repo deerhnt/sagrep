@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) / Annotations
 
-Declare lint requirements beside source code or in YAML for selected files. Annotations can check whether a value appears in code, select reusable AST rules, or include a message in the report. Both routes run during **Scan**, not **Direct Run**. Install sagrep and ast-grep as described in [Getting Started](../getting-started.md#install).
+Declare lint requirements beside source code or in YAML for selected files. Annotations can check whether a value appears in code, select reusable AST rules, or include a message in the report. Both routes run during **Scan**. Follow the installation steps in [Getting Started](../getting-started.md#install).
 
 | Choose | Where to write it | What is searched |
 | --- | --- | --- |

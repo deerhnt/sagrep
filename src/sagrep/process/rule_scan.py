@@ -115,7 +115,7 @@ class RuleScan:
         rule_entries = inputs.rule_entries
         ast_matches = self._ast_search.search(
             self._command, self.pre_transformer, selected_paths, multiple_arrays=self.config.find_opts is not None,
-            separate=self.config.separate,
+            separate=self.config.separate, rule_entries=rule_entries,
         )
         annotation_matches = self._annotation_matcher.search_batch(
             inputs.rules.dynamic_inputs, inputs.comment_inputs,
@@ -188,6 +188,7 @@ class RuleScan:
             self.rule_loader, self.rule_converter, self.component_registry,
             config=self.config, env=self.env, group_loader=group_loader,
             diagnostics=self.diagnostics,
+            legacy_globs=True,
         )
         group_loader.clear()
         preparation = RulePreparation(
@@ -221,6 +222,7 @@ class RuleScan:
         generated_rule_paths = generator.prepare_rules(
             list(rules.rule_groups),
             comment_apply_selections=selections, reuse=self.config.no_rules_gen,
+            string_metadata_only=True,
         )
         if self.config.no_rules_gen:
             self.diagnostics.log_rule_generation_skipped()

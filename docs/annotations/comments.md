@@ -4,7 +4,7 @@
 
 Comment Annotation lets you declare lint requirements beside the relevant code. It can require a value inside a method, report forbidden content, enable an AST component for a file, or include a manual-review note. Direct Run does not process annotations. This page explains setup and scope; [Annotations](overview.md) owns the shared directive names, count options, regex syntax, and messages.
 
-Install sagrep and ast-grep first. Repository commands below run from the **sagrep repository root**. Use a copy of a sample before changing its source.
+Follow the [sagrep installation guide](../getting-started.md#install). Repository commands below run from the **sagrep repository root**. Use a copy of a sample before changing its source.
 
 ## Enable discovery and prepare the project
 

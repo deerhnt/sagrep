@@ -6,7 +6,7 @@
 
 sagrep checks code in many languages against your team's rules. Run checks across a mixed-language project and review the findings in one report.
 
-Annotations support `Bash`, `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`. See [language names and extensions](languages.md#annotation-language-names-and-extensions) for the annotation catalog and scope differences.
+sagrep checks code in languages including `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`. See [supported languages](languages.md) for annotation names, extensions, and scope differences.
 
 The installed ast-grep determines AST language support, which is not limited to the annotation catalog. Text search needs no language selection. Share an AST rule across languages when its pattern is valid in each.
 

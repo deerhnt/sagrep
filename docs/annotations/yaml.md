@@ -4,7 +4,7 @@
 
 YAML Annotation declares lint requirements for selected source files. Choose it when source comments should stay unchanged, when one requirement covers several files, or when component selection belongs to project configuration. Dynamic values are literal/regex text within parsed source; `apply` selects AST rules. See [Annotation meanings and options](overview.md) for the shared syntax.
 
-Install sagrep and ast-grep first. Commands using repository samples run from the **sagrep repository root**. If you edit a sample while following the change examples, use a copy and restore that copy's input between experiments.
+Follow the [sagrep installation guide](../getting-started.md#install). Commands using repository samples run from the **sagrep repository root**. If you edit a sample while following the change examples, use a copy and restore that copy's input between experiments.
 
 For a quick example, run `sagrep --config=examples/basics/yaml/ --color`. The scan fails because required text is missing and points back to the YAML file that declares the requirement.
 

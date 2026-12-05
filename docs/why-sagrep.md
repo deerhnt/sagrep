@@ -4,7 +4,7 @@
 
 ## Check multiple languages together
 
-Check a mixed-language project in one Scan and review findings together instead of running a separate workflow for each language. Annotations support `Bash`, `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`. See [annotation languages](languages.md#annotation-language-names-and-extensions) for extensions and scope differences.
+Check a mixed-language project in one Scan and review findings together. sagrep checks code in languages including `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`. See [supported languages](languages.md) for annotation names, extensions, and scope differences.
 
 You can also share an AST rule when its pattern is valid in each language. For example, the [inheritance sample](../examples/rules/inheritance/.rules/a_inheritance.yml) uses one `emit($A)` rule for `JavaScript` and `Python`:
 

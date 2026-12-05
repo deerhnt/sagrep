@@ -10,7 +10,7 @@ Use `severity: info`, `severity: warning`, `severity: error`, or `severity: hint
 
 Select Text Search with `engine: text`; `engine: ast` or omission selects AST.
 
-Install sagrep and ast-grep for Scan. Direct Text needs no ast-grep executable, but this page uses the Scan workflow. Create `text-demo` with the following four files; `.gen/` is created when the command runs:
+Follow the [sagrep installation guide](../getting-started.md#install) to run this example. Create `text-demo` with the following four files. Scan creates `.gen/` when it runs.
 
 ```text
 text-demo/

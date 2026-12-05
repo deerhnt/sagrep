@@ -278,7 +278,7 @@ def test_comment_components_execute_and_normalize_native_ast_results(
     command = AstGrepCommand(config, [source.parent], working_path=config_root)
 
     native = json.loads(command.execute().stdout)
-    normalized = PreTransformer().transform(native, separate=True)
+    normalized = PreTransformer().transform(native, separate=True, rule_entries=list(generator.executable_entries))
     public = FindingConverter(generator.converter.path_converter).transform(normalized, input_base_path=config_root)
 
     assert len(native) == 1

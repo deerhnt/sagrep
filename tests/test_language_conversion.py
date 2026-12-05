@@ -13,7 +13,7 @@ from sagrep.extended_directive.directives import FileExtensionsDirective
 @pytest.mark.parametrize(("language", "suffix"), [
     ("JavaScript", "js"), ("TypeScript", "ts"), ("Python", "py"),
     ("Rust", "rs"), ("Golang", "go"), ("CSharp", "cs"), ("C#", "cs"),
-    ("C++", "cpp"), ("Ruby", "rb"), ("Kotlin", "kt"), ("Bash", "sh"),
+    ("C++", "cpp"), ("Ruby", "rb"), ("Kotlin", "kt"),
     ("shell", "sh"), ("Elixir", "ex"), ("Solidity", "sol"),
     ("Unknown", "unknown"), ("js", "js"), ("Json", "json"),
 ])

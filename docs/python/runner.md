@@ -6,7 +6,7 @@ Use `SagrepRunner` to lint source code from Python and work with the report as a
 
 ## Run a configured scan
 
-Run this example from the repository root after installing sagrep and ast-grep. It copies the included Text rule example to a temporary directory so rule generation can write there.
+Run this example from the repository root after [installing sagrep](../getting-started.md#install). It copies the included Text rule example to a temporary directory so rule generation can write there.
 
 ```python
 from pathlib import Path

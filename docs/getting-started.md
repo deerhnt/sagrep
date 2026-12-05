@@ -6,7 +6,7 @@ Check code in multiple languages against your team's rules. Run a Scan to collec
 
 Use Scan to apply reusable YAML rules and annotations across a project, or Direct Run to evaluate one AST or text condition. sagrep reports the resulting findings for review or automation.
 
-Annotations support `Bash`, `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`. See [annotation languages](languages.md#annotation-language-names-and-extensions) for names, extensions, and scope differences. AST language support depends on the installed ast-grep; text search does not require a language selection.
+Annotations support `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`. See [annotation languages](languages.md#annotation-language-names-and-extensions) for names, extensions, and scope differences. AST language support depends on the installed ast-grep; text search does not require a language selection.
 
 ## Install
 
@@ -14,26 +14,49 @@ From a checkout of the `sagrep` repository, install Python 3.10 or later and run
 
 ```console
 $ python -m pip install .
-```
-
-The required [SCSS grammar package](https://pypi.org/project/tree-sitter-scss/) provides wheels for Windows x64 and for x86-64 and ARM64 on macOS and Linux (glibc and musl).
-
-Check the installed sagrep release:
-
-```console
 $ sagrep --version
+$ ast-grep --version
 ```
 
 The current release prints `sagrep 0.9.0`; `sagrep -v` is equivalent. For an editable development installation with test dependencies, use `python -m pip install -e ".[test]"` instead.
 
-Scan and Direct AST need [ast-grep](https://ast-grep.github.io/guide/quick-start.html) on `PATH`; Direct Text works without it. One installation route is the official Python CLI distribution:
+pip installs `ast-grep-cli` with sagrep. With pip's default upgrade strategy, an
+existing `ast-grep-cli` in the same Python environment is kept if it meets the
+minimum version. pip upgrades older versions.
 
-```console
-$ python -m pip install ast-grep-cli
-$ ast-grep --version
-```
+Check the [ast-grep-cli release files](https://pypi.org/project/ast-grep-cli/#files)
+for wheels matching your operating system and CPU architecture. pip may need
+to build ast-grep from source when a compatible wheel is unavailable.
 
-This CLI executable is separate from sagrep's Python dependencies. Other installation routes are listed in the linked official guide.
+ast-grep 0.35.0 is the minimum version. It supports Elixir and the PHP AST
+patterns used by sagrep, including patterns written without an opening PHP tag.
+
+### Choose an ast-grep executable
+
+Set `ast_grep_bin_path` in `sag-config.json` to use a specific executable. The
+setting accepts an absolute path or a path relative to the JSON file. sagrep
+uses `PATH` when the setting is omitted or `null`. An invalid explicit path
+causes an error. See the [configuration example](configuration/config.md#ast-grep-executable).
+
+### Requirements and dependencies
+
+The Python dependency declarations are in [pyproject.toml](../pyproject.toml).
+pip installs them with sagrep.
+
+| Requirement | Details |
+| --- | --- |
+| Python | 3.10 or later |
+| `typing-extensions` | Installed by pip |
+| `pathspec` | Installed by pip |
+| `PyYAML` | Installed by pip |
+| `regex` | Installed by pip |
+| Tree-sitter | Installed by pip |
+| Tree-sitter grammar packages | Installed by pip |
+| ast-grep | 0.35.0 or later |
+| Platform | Linux, Windows, macOS |
+
+The `test` extra installs pytest and setuptools. The `release` extra installs
+build and twine.
 
 The commands below run from the repository root. Single-quoted patterns work in PowerShell and POSIX shells.
 
@@ -245,7 +268,7 @@ The following examples use the included sample projects from the repository root
 
 ### Try Scan
 
-Install Python 3.10 or later, sagrep from a checkout, and [ast-grep](getting-started.md#install) on `PATH`, then run commands from the **sagrep project directory** (the directory containing `pyproject.toml`):
+Install sagrep from a checkout, then run these commands from the **sagrep project directory** (the directory containing `pyproject.toml`).
 
 ```console
 $ python -m pip install .

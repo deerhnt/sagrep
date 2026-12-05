@@ -26,6 +26,7 @@ _SCAN_COMPLETION = (
 )
 _SCAN_ERROR_DIAGNOSTICS_RE = re.compile(r"\A" + _SCAN_COMPLETION + r"\Z")
 _FIND_SCAN_COMPLETIONS_RE = re.compile(r"\A(?:" + _SCAN_COMPLETION + r")+\Z")
+_TERMINAL_COLOR = re.compile(r"\x1b\[[0-9;]*m")
 
 _NATIVE_INSPECTION_PREFIXES = ("sg: summary|", "sg: entity|")
 
@@ -143,6 +144,7 @@ class AstGrepCommand:
 
     def _is_successful(self, result: "subprocess.CompletedProcess[str]") -> bool:
         stderr, _inspection = self._split_native_stderr(result.stderr)
+        stderr = _TERMINAL_COLOR.sub("", stderr)
         if self._uses_find():
             return self._find_succeeded(result.returncode, stderr)
         _build_prefix, accepts = self._select_native_operations()
@@ -189,7 +191,9 @@ class AstGrepCommand:
             result = subprocess.CompletedProcess(command, 0, "", "")
         else:
             executable = self._resolve_executable(self.ast_grep_bin_path, "ast-grep")
-            result = self._run_batches(executable, selected_paths) if selected_paths is not None else self._run_direct(executable)
+            arguments = self._build_arguments()
+            arguments[0] = executable
+            result = self._run_native(arguments, selected_paths)
 
         self.diagnostics.log_process_output(
             result.stdout,
@@ -208,9 +212,26 @@ class AstGrepCommand:
 
         return result
 
-    def _run_direct(self, executable: str) -> "subprocess.CompletedProcess[str]":
-        """Launch native arguments without shell interpretation."""
-        return self._run_process([executable, *self._build_arguments()[1:]])
+    def _run_native(
+        self, arguments: list[str], selected_paths: tuple[Path, ...] | None,
+    ) -> "subprocess.CompletedProcess[str]":
+        """Retry managed Scan when the native metadata flag is unavailable."""
+        result = self._run_targets(arguments, selected_paths)
+        if (
+            not self.run_mode and result.returncode != 0 and not result.stdout
+            and result.stderr.startswith("error: unexpected argument '--include-metadata' found\n")
+        ):
+            arguments = arguments.copy()
+            arguments.remove("--include-metadata")
+            return self._run_targets(arguments, selected_paths)
+        return result
+
+    def _run_targets(
+        self, arguments: list[str], selected_paths: tuple[Path, ...] | None,
+    ) -> "subprocess.CompletedProcess[str]":
+        if selected_paths is None:
+            return self._run_process(arguments)
+        return self._run_batches(arguments, selected_paths)
 
     def _resolve_executable(self, name: str, label: str) -> str:
         executable = shutil.which(name)
@@ -230,14 +251,14 @@ class AstGrepCommand:
         except FileNotFoundError as exc:
             raise SaGrepNotFoundError(f"executable could not be invoked: {arguments[0]}") from exc
 
-    def _run_batches(self, executable: str, selected_paths: tuple[Path, ...]) -> "subprocess.CompletedProcess[str]":
+    def _run_batches(
+        self, native_arguments: list[str], selected_paths: tuple[Path, ...],
+    ) -> "subprocess.CompletedProcess[str]":
         """Pass a validated selection to one xargs process without repeating find."""
         assert self.find_builder is not None
-        native_arguments = self._without_targets(self._build_arguments())
-        native_arguments[0] = executable
         arguments = [
             self._resolve_executable("xargs", "GNU xargs"), "-0", "-r", "-s", self.find_builder.XARGS_SIZE,
-        ] + native_arguments
+        ] + self._without_targets(native_arguments)
         paths = [self._to_relative_path(path, self.working_path) for path in selected_paths]
         payload = "".join(
             ("./" if path.startswith("-") or path.split("/", 1)[0] in {"!", "(", ")"} else "") + path + "\0"

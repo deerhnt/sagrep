@@ -433,16 +433,36 @@ class FilePathConverter:
             ]
         return rewritten
 
-    def format_native_document(self, document: JsonObject, *, legacy_path: bool) -> JsonObject:
+    def format_native_document(
+        self, document: JsonObject, *, legacy_path: bool, legacy_globs: bool = False,
+    ) -> JsonObject:
         """Add native-only scope alternatives without rebasing or changing the source document."""
-        if not legacy_path:
+        if not (legacy_path or legacy_globs):
             return document
         rewritten = dict(document)
         for field in ("files", "ignores"):
             patterns = document.get(field)
             if isinstance(patterns, list) and all(isinstance(pattern, str) for pattern in patterns):
-                rewritten[field] = self._legacy_patterns(patterns)
+                if legacy_globs:
+                    patterns = list(dict.fromkeys(item for pattern in patterns for item in self._flatten_nested_glob(pattern)))
+                rewritten[field] = self._legacy_patterns(patterns) if legacy_path else patterns
         return rewritten
+
+    def _flatten_nested_glob(self, pattern: str) -> list[str]:
+        """Expand nested brace groups into flat glob alternatives."""
+        opens: list[int] = []
+        for token in re.finditer(r"\\.|\[[^\]]*\]|[{}]", pattern):
+            if token.group() == "{":
+                opens.append(token.start())
+            elif token.group() == "}" and opens:
+                start = opens.pop()
+                if opens:
+                    alternatives = [part for part in pattern[start + 1:token.start()].split(",") if part] or [""]
+                    return [
+                        item for value in alternatives
+                        for item in self._flatten_nested_glob(pattern[:start] + value + pattern[token.end():])
+                    ]
+        return [pattern]
 
     def _legacy_patterns(self, patterns: list[str]) -> list[str]:
         """Retain original order, then add missing dot-prefixed relative alternatives."""

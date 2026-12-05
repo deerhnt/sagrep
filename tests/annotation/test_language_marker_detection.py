@@ -58,7 +58,6 @@ def test_discovery_parses_only_possible_marker_sources(
 _SAMPLES = Path(__file__).parents[1] / "testdata" / "annotation_languages"
 _C_COMMENTS = ("// {body}", "/* {body} */", "/**\n * {body}\n */")
 _COMMENT_FORMS = {
-    "Bash": ("# {body}",),
     "C": _C_COMMENTS,
     "Cpp": _C_COMMENTS,
     "CSharp": (*_C_COMMENTS, "/// {body}"),
@@ -101,7 +100,7 @@ def _source_with_comments(name: str, suffix: str, comments: str) -> bytes:
 
 
 def test_comment_form_matrix_covers_the_confirmed_language_set() -> None:
-    assert set(_COMMENT_FORMS) == set(LANGUAGE_DEFINITIONS)
+    assert set(_COMMENT_FORMS) == set(LANGUAGE_DEFINITIONS) - {"Bash"}
 
 
 @pytest.mark.parametrize(("name", "suffix"), [

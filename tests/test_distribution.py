@@ -61,6 +61,7 @@ def test_distribution_metadata(distribution_dir: Path) -> None:
         assert metadata.get_payload().strip().splitlines() == readme.strip().splitlines()
         assert set(metadata.get_all("Provides-Extra", [])) == {"test", "release"}
         assert metadata["Requires-Python"] == ">=3.10"
+        assert "ast-grep-cli>=0.35.0" in metadata.get_all("Requires-Dist", [])
 
 
 def test_source_distribution_contains_release_inputs(distribution_dir: Path) -> None:

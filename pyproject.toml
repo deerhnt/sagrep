@@ -30,8 +30,8 @@ classifiers = [
     "Topic :: Text Processing",
 ]
 
-# ast-grep is a separate executable, required for AST searches and Scans.
 dependencies = [
+    "ast-grep-cli>=0.35.0",
     "typing-extensions>=4.0",
     "pathspec>=0.12",
     "PyYAML>=6.0",

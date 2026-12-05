@@ -21,6 +21,21 @@ def _source(root: Path) -> Path:
     return source
 
 
+@pytest.mark.parametrize(("language", "file_name", "source"), [
+    ("Php", "sample.php", "<?php\nemit(1);\n"),
+    ("Elixir", "sample.ex", "emit(1)\n"),
+])
+def test_required_ast_languages(language: str, file_name: str, source: str, tmp_path: Path, monkeypatch, capsys) -> None:
+    (tmp_path / file_name).write_text(source, encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+    assert cli.main(["--run=ast", f"--run-lang={language}", "--run-pattern=emit($A)", file_name, "--json"]) == 0
+    output = capsys.readouterr()
+    assert output.err == ""
+    finding, = json.loads(output.out)["findings"]
+    assert finding["language"] == language
+    assert finding["matched_text"] == "emit(1)"
+
+
 @pytest.mark.parametrize("engine", ["ast", "text", "regex"])
 def test_direct_search_without_settings(tmp_path: Path, monkeypatch, capsys, engine: str) -> None:
     """Request: implement Run plan -> direct engines work without JSON or managed rules."""
@@ -521,8 +536,8 @@ def test_ast_run_regex_filters_pattern_matches(tmp_path: Path, monkeypatch, caps
 
 
 @pytest.mark.parametrize("expression", [None, r"^foo\(1\)$"])
-def test_direct_ast_ignores_unrelated_native_project_config(tmp_path: Path, monkeypatch, capsys, expression: str | None) -> None:
-    """Request: fix Run defects -> unrelated native project config cannot block direct AST search."""
+def test_direct_ast_reports_invalid_native_project_config(tmp_path: Path, monkeypatch, capsys, expression: str | None) -> None:
+    """Direct AST uses the discovered native project configuration."""
     _source(tmp_path)
     native_config = tmp_path / "sgconfig.yml"
     native_config.write_text("invalid: [", encoding="utf-8")
@@ -530,8 +545,7 @@ def test_direct_ast_ignores_unrelated_native_project_config(tmp_path: Path, monk
     options = ["--run", "ast", "--run-lang", "JavaScript", "--run-pattern", "foo($A)", "src", "--json"]
     if expression is not None:
         options += ["--run-regex", expression]
-    assert cli.main(options) == 0
+    assert cli.main(options) == 1
     captured = capsys.readouterr()
-    assert captured.err == ""
-    assert json.loads(captured.out)["summary"]["findings"] == (2 if expression is None else 1)
+    assert "configuration" in captured.err.lower()
     assert native_config.read_text(encoding="utf-8") == "invalid: ["
