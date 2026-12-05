@@ -6,9 +6,13 @@ YAML Annotation declares lint requirements for selected source files. Choose it 
 
 Follow the [sagrep installation guide](../getting-started.md#install). Commands using repository samples run from the **sagrep repository root**. If you edit a sample while following the change examples, use a copy and restore that copy's input between experiments.
 
-For a quick example, run `sagrep --config=examples/basics/yaml/ --color`. The scan fails because required text is missing and points back to the YAML file that declares the requirement.
+For a quick example, run `sagrep --config=examples/basics/yaml/ --color`. The scan reports an error at the forbidden text `return 1` in the selected Python file.
 
-![Terminal showing a failed YAML require check for validate and its declaration in check.yml](../assets/sagrep-yaml-annotation.png)
+```text
+[Error] Annotation (@deny / yaml)
+  Disallowed text "return 1" was found in path "examples/basics/yaml/source/".
+  at examples/basics/yaml/source/example.py:2:5
+```
 
 ## Prepare the sample project
 

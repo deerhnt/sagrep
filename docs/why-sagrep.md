@@ -193,13 +193,13 @@ Completed.
 
 **Why it's useful:** you can declare the same requirement in YAML, so the source code stays untouched and one declaration can cover several files. This is called a **YAML Annotation**.
 
-The sample says "`example.py` must contain `validate` ". It does not, so sagrep reports an error at the YAML declaration:
+The sample forbids `return 1` in `example.py`. Run the Scan:
 
 ```console
 $ sagrep --config=examples/basics/yaml/
 ```
 
-The command exits `1`. The report points to the directive in the YAML file:
+The command exits `1` and reports the matching line in the Python file:
 
 ```text
 Result: FAILED (1 error to fix)
@@ -208,17 +208,17 @@ Summary: 1 finding in 1 file
   Error: 1 / Warning: 0 / Info: 0 / Hint: 0
 
 ---
-[Error] Annotation (@require / yaml)
-  Required text "validate" was not found in path "source/".
-  declared at examples/basics/yaml/source/.checks/check.yml:5:7
+[Error] Annotation (@deny / yaml)
+  Disallowed text "return 1" was found in path "examples/basics/yaml/source/".
+  at examples/basics/yaml/source/example.py:2:5
 
-  - | validate
+  2 | return 1
 
 
 Completed.
 ```
 
-[YAML Annotation](../examples/basics/yaml/source/.checks/check.yml) · [Python file](../examples/basics/yaml/source/example.py) · [YAML Annotations](annotations/yaml.md)
+[YAML Annotation](../examples/basics/yaml/source/.rules/check.yml) · [Python file](../examples/basics/yaml/source/example.py) · [YAML Annotations](annotations/yaml.md)
 
 ## Write the requirement next to the code
 

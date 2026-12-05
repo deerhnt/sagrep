@@ -1,5 +1,19 @@
 # sagrep
 
+<div>
+
+<a href="https://github.com/deerhnt/sagrep/actions/workflows/lint.yml"><img alt="GitHub Actions build status (Lint)" src="https://github.com/deerhnt/sagrep/actions/workflows/lint.yml/badge.svg"></a>
+<a href="https://codecov.io/gh/deerhnt/sagrep"><img alt="Coverage" src="https://codecov.io/gh/deerhnt/sagrep/graph/badge.svg?branch=master"></a>
+<img alt="PyPI - Status" src="https://img.shields.io/pypi/status/sagrep">
+<a href="https://github.com/deerhnt/sagrep/blob/master/LICENSE"><img alt="License - MIT" src="https://img.shields.io/pypi/l/sagrep.svg"></a>
+<a href="https://pypi.org/project/sagrep/"><img alt="Newest PyPI version" src="https://img.shields.io/pypi/v/sagrep.svg"></a>
+<a href="https://pypi.org/project/sagrep/"><img alt="Number of PyPI downloads" src="https://img.shields.io/pypi/dm/sagrep.svg"></a>
+<img alt="GitHub code size in bytes" src="https://img.shields.io/github/languages/code-size/deerhnt/sagrep">
+<a href="https://pypi.org/project/sagrep/"><img alt="Supported Python versions" src="https://img.shields.io/pypi/pyversions/sagrep.svg"></a>
+<a href="https://sagrep.deerh.workers.dev/"><img alt="sagrep documentation" src="https://img.shields.io/badge/Docs-Website-73DC8C"></a>
+
+</div>
+
 ![sagrep logo](https://github.com/deerhnt/sagrep/blob/master/docs/assets/sagrep_logo.png?raw=true)
 
 **sagrep is a lint tool for your team's own rules.** It supports `Python`, `JavaScript`, `PHP`, `Go`, and other languages. Use AST patterns, text searches, or annotations to find unwanted code, check for required code, and set limits on matches. For example:
@@ -64,6 +78,7 @@ and `release` extras provide development tools. See the [dependency details](htt
   - [HTML reports with `sagrep-report`](#html-reports-with-sagrep-report)
   - [Verbose mode](#verbose-mode)
   - [Documentation](#documentation)
+  - [Reference](#reference)
   - [Examples](#examples)
   - [Skills](#skills)
   - [Project layout](#project-layout)
@@ -270,14 +285,14 @@ Both annotation forms run during Scan. `require` and `deny` check for required o
 
 ### YAML Annotations
 
-Declare a requirement centrally when it should apply to selected files without adding source comments. Put `dispatch` in a source-local Scan rule file. This [sample declaration](https://github.com/deerhnt/sagrep/blob/master/examples/basics/yaml/source/.checks/check.yml) checks all of `example.py` for `validate`:
+Declare a requirement centrally when it should apply to selected files without adding source comments. Put `dispatch` in a source-local Scan rule file. This [sample declaration](https://github.com/deerhnt/sagrep/blob/master/examples/basics/yaml/source/.rules/check.yml) forbids `return 1` in `example.py`:
 
 ```yaml
 dispatch:
   language: Python
   files: [./example.py]
   items:
-    - require: validate
+    - deny: "return 1"
 ```
 
 ```console
@@ -291,7 +306,7 @@ def run():
     return 1
 ```
 
-The Scan exits `1` and points to the YAML declaration because `validate` is missing:
+The Scan exits `1` and reports the matching line in the Python file:
 
 ```text
 Result: FAILED (1 error to fix)
@@ -300,17 +315,17 @@ Summary: 1 finding in 1 file
   Error: 1 / Warning: 0 / Info: 0 / Hint: 0
 
 ---
-[Error] Annotation (@require / yaml)
-  Required text "validate" was not found in path "source/".
-  declared at examples/basics/yaml/source/.checks/check.yml:5:7
+[Error] Annotation (@deny / yaml)
+  Disallowed text "return 1" was found in path "examples/basics/yaml/source/".
+  at examples/basics/yaml/source/example.py:2:5
 
-  - | validate
+  2 | return 1
 
 
 Completed.
 ```
 
-The sample uses `"rules_dir": ".checks"` in `sag-config.json` so the report can show the declaration location. YAML Annotations still run when Comment Annotations are disabled. See [YAML Annotations](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/yaml.md) for file selection and component reuse.
+YAML Annotations still run when Comment Annotations are disabled. See [YAML Annotations](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/yaml.md) for file selection and component reuse.
 
 ### Comment Annotations
 
@@ -432,6 +447,11 @@ See the [documentation index](https://github.com/deerhnt/sagrep/blob/master/docs
 | Annotations | [Concepts and directives](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/overview.md), [YAML](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/yaml.md), [Comment](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/comments.md), [language names and extensions](https://github.com/deerhnt/sagrep/blob/master/docs/languages.md#annotation-language-names-and-extensions) |
 | Reports | [Report format and exit codes](https://github.com/deerhnt/sagrep/blob/master/docs/reports/output.md), [HTML reports](https://github.com/deerhnt/sagrep/blob/master/docs/reports/html-reports.md) |
 | Python integration | [Python runner](https://github.com/deerhnt/sagrep/blob/master/docs/python/runner.md), [Python string search](https://github.com/deerhnt/sagrep/blob/master/docs/python/string-search.md) |
+
+## Reference
+
+- [Documentation Website](https://sagrep.deerh.workers.dev/)
+- [Documentation Index on GitHub](https://github.com/deerhnt/sagrep/blob/master/docs/README.md)
 
 ## Examples
 

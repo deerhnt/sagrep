@@ -141,7 +141,7 @@ def test_closed_stdout_pipe_is_quiet(tmp_path: Path) -> None:
 
 @pytest.mark.parametrize(("sample", "scan_status", "kind"), [
     ("basics/ast", 0, "match"), ("basics/text", 0, "match"),
-    ("basics/yaml", 1, "origin"), ("basics/comment", 0, "origin"),
+    ("basics/yaml", 1, "match"), ("basics/comment", 0, "origin"),
     ("configuration/report-metadata", 0, "match"),
 ])
 def test_convert_sagrep_example(tmp_path: Path, sample: str, scan_status: int, kind: str) -> None:
@@ -161,5 +161,8 @@ def test_convert_sagrep_example(tmp_path: Path, sample: str, scan_status: int, k
     assert data["result"] == json.loads(scan.stdout)["result"]
     finding, = data["findings"]
     assert finding["kind"] == kind
+    if sample == "basics/yaml":
+        assert (project / "source/.rules/check.yml").is_file()
+        assert json.loads(scan.stdout)["findings"][0]["location"]["path"].endswith("source/example.py")
     if sample == "configuration/report-metadata":
         assert b"sagrep report: Release checks" in html

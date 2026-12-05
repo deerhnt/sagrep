@@ -241,7 +241,7 @@ def test_example_project_generates_expected_report(
     ("ast", "no-debug-print", "warning", "Remove debug logging", "Python"),
     ("text", "no-todo", "warning", "Resolve the TODO", "raw"),
     ("comment", None, "warning", "Handle errors", None),
-    ("yaml", None, "error", 'Required text "validate" was not found in path "source/".', "Python"),
+    ("yaml", None, "error", 'Disallowed text "return 1" was found in path "yaml/source/".', "Python"),
 ])
 def test_basic_example_finding_explains_its_check(
     tmp_path: Path, sample: str, rule_id: str | None, severity: str, message: str, language: str | None

@@ -2,4 +2,4 @@ dispatch:
   language: Python
   files: [./example.py]
   items:
-    - require: validate
+    - deny: "return 1"

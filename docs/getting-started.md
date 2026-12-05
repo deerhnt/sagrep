@@ -290,7 +290,7 @@ Each report has one finding in one file:
 | AST rule | [Python source](../examples/basics/ast/source/example.py), [rule](../examples/basics/ast/.rules/check.yml) | `print("debug")` matches `print($A)`. |
 | Text rule | [Text source](../examples/basics/text/source/example.txt), [rule](../examples/basics/text/.rules/check.yml) | `TODO` produces the warning `Resolve the TODO`. |
 | Comment Annotation | [JavaScript source](../examples/basics/comment/source/example.js) | `@todo: Handle errors` emits a warning. |
-| YAML Annotation | [Python source](../examples/basics/yaml/source/example.py), [rule](../examples/basics/yaml/source/.checks/check.yml) | The required `validate` text is absent. |
+| YAML Annotation | [Python source](../examples/basics/yaml/source/example.py), [rule](../examples/basics/yaml/source/.rules/check.yml) | The input contains the forbidden text `return 1`. |
 
 For a larger example of reusable AST settings, the [inheritance sample](../examples/rules/inheritance/.rules/a_inheritance.yml) shares languages, file paths, and extensions through `base`. Run the one rule:
 
