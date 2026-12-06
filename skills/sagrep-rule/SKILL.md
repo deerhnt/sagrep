@@ -49,7 +49,7 @@ Separate multiple YAML documents in one file with `---`. Each document has one s
 
 | Need | Use | Read |
 | --- | --- | --- |
-| Match code structure (calls, AST nodes, metavariables) | Native AST rule under `rule` | [AST rules](references/rules-ast.md) |
+| Match code structure (calls, AST nodes, metavariables) | Native AST rule under `rule` | [AST rules](references/rules-ast.md), [ast-grep rules](references/ast-grep-rules.md) |
 | Match raw file text, including comments or non-code files | `engine: text` with top-level `pattern` / `regex` | [Text rules](references/rules-text.md) |
 | Share defaults, expand languages/extensions, count matches, or register components | `base`, `languages`, `file_extensions`, `occurs`, `component`, `dispatch` | [YAML extensions](references/yaml-extensions.md) |
 | Declare syntax-aware text checks or `apply` outside source | YAML `dispatch` in a Scan rule file | [Annotations (YAML)](references/annotations.md#yaml-route) |
@@ -112,7 +112,9 @@ With Comment processing enabled in Scan, this reports an `error` origin at the m
    must match the generated `.gen` path).
 2. Choose the route above and read its reference before combining syntax or moving a pattern across
    AST, Text, and Annotation engines. Prototype an AST pattern with
-   `sagrep --run --pattern='print($A)' FILE --json` before saving it as a rule.
+   `sagrep --run --pattern='print($A)' FILE --json` before saving it as a rule. For ast-grep rule
+   recipes (`pattern`, `kind`, `regex`, relational rules), see [ast-grep
+   rules](references/ast-grep-rules.md).
 3. Write minimal conditions with clear `id`, `severity` (`error`, `warning`, `info`, `hint`), and
    `message`. Preserve unrelated rules and never edit `.gen/` directly.
 4. Run a real Scan (requiring `sagrep` and `ast-grep` on `PATH` or at `ast_grep_bin_path`) without

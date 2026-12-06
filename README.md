@@ -161,7 +161,7 @@ flowchart LR
     YamlAnn --> Ann["Annotation evaluation"]
     CommentAnn --> Ann
     Direct["Direct Run"] -->|--run=ast| AST
-    Direct -->|Text mode| Text
+    Direct -->|--run=text| Text
     AST --> Report["Findings report"]
     Text --> Report
     Ann --> Report

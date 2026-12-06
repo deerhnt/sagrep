@@ -117,14 +117,11 @@ rule:
           stopBy: end
 ```
 
-Do not translate a text regex into a structural pattern by adding `$` variables.
+Do not translate a text regex into a structural pattern by adding `$` variables. For more recipes
+using `pattern`, `kind`, `regex`, `constraints`, and relational rules, see [ast-grep rules](ast-grep-rules.md).
 
-The native sources are [pattern syntax](https://ast-grep.github.io/guide/pattern-syntax.html), [rule
-configuration](https://ast-grep.github.io/reference/yaml.html), and [atomic
-rules](https://ast-grep.github.io/guide/rule-config/atomic-rule.html). Native conditions go under
-`rule`; sagrep extensions (`base`, `languages`, `file_extensions`, `occurs`, `component`) stay at
-the document or rule top level—see [YAML extensions](yaml-extensions.md) for their full
-specification.
+Native conditions go under `rule`; sagrep extensions (`base`, `languages`, `file_extensions`, `occurs`, `component`) 
+stay at the document or rule top level—see [YAML extensions](yaml-extensions.md) for their full specification.
 
 ## Layout, defaults, and selection
 
