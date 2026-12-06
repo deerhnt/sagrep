@@ -79,7 +79,7 @@ The result contains three calls: `emit(1)`, `emit(2)`, and `emit(4)`. `$A` is an
 A Python example uses the same idea with Python syntax:
 
 ```console
-$ sagrep --run=ast --lang=Python --pattern='print($A)' examples/basics/ast/source/example.py --json
+$ sagrep --run=ast --lang=Python --pattern='print($A)' examples/basics/ast/source/example.py
 ```
 
 It returns one call: `print("debug")`. This is code analysis; the Python file is not executed. See [AST Rules](../rules/ast.md) to save a condition with messages, severity, and more detailed filters.
@@ -93,8 +93,8 @@ Omitting `--lang` is equivalent to `--lang=auto`. ast-grep detects each file's l
 Set `--lang=JavaScript` or another ast-grep language to select a parser explicitly:
 
 ```console
-$ sagrep --run --lang=auto --pattern='emit($A)' examples/engines/ast/source/calls.js --json
-$ sagrep --run=ast --lang=JavaScript --pattern='emit($A)' examples/engines/ast/source/calls.js --json
+$ sagrep --run --lang=auto --pattern='emit($A)' examples/engines/ast/source/calls.js
+$ sagrep --run=ast --lang=JavaScript --pattern='emit($A)' examples/engines/ast/source/calls.js
 ```
 
 Both commands find the same three calls. An unsupported language or an invalid pattern produces an execution error. An empty `--lang` is a usage error.
@@ -102,9 +102,9 @@ Both commands find the same three calls. An unsupported language or an invalid p
 Both `--run` and `--run=ast` use that automatic detection. For example:
 
 ```console
-$ sagrep --run --pattern='emit(4)' examples/engines/ast/source/calls.js --json
-$ sagrep --run=ast --pattern='other($A)' examples/engines/ast/source/calls.js --json
-$ sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py --json
+$ sagrep --run --pattern='emit(4)' examples/engines/ast/source/calls.js
+$ sagrep --run=ast --pattern='other($A)' examples/engines/ast/source/calls.js
+$ sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py
 ```
 
 The first finds `emit(4)` on line 5. The second finds `other(3)` on line 3. The third detects Python and finds `print("debug")` on line 1.
@@ -114,8 +114,8 @@ The first finds `emit(4)` on line 5. The second finds `other(3)` on line 3. The 
 Match a particular argument, or use a placeholder for the function name:
 
 ```console
-$ sagrep --run=ast --lang=JavaScript --pattern='emit(2)' examples/engines/ast/source/calls.js --json
-$ sagrep --run=ast --lang=JavaScript --pattern='$FUNC(3)' examples/engines/ast/source/calls.js --json
+$ sagrep --run=ast --lang=JavaScript --pattern='emit(2)' examples/engines/ast/source/calls.js
+$ sagrep --run=ast --lang=JavaScript --pattern='$FUNC(3)' examples/engines/ast/source/calls.js
 ```
 
 The first returns `emit(2)` on line 2. The second returns `other(3)` on line 3; `$FUNC` matches the function name.
@@ -123,15 +123,35 @@ The first returns `emit(2)` on line 2. The second returns `other(3)` on line 3; 
 Match a larger structure to find a call inside an `if` statement:
 
 ```console
-$ sagrep --run=ast --lang=JavaScript --pattern='if ($COND) { emit($A); }' examples/engines/ast/source/calls.js --json
+$ sagrep --run=ast --lang=JavaScript --pattern='if ($COND) { emit($A); }' examples/engines/ast/source/calls.js
 ```
 
 This returns the `if (ready)` statement on lines 4-6. `$COND` matches `ready`, and `$A` matches `4`. The finding covers the whole `if` statement, because that is the structure in the pattern.
 
+### Select a node from a pattern
+
+Use `--selector` to match the call expression inside a larger pattern context:
+
+```console
+$ sagrep --run --lang=JavaScript --pattern='if ($COND) { emit($A); }' --selector=call_expression examples/engines/ast/source/calls.js
+```
+
+The command returns `emit(1)`, `emit(2)`, and `emit(4)`. The context supplies a complete JavaScript pattern, and the selector matches its `call_expression` node. All three calls match, including those outside an `if` statement.
+
+### Match a node kind
+
+Use `--kind` to find nodes by their JavaScript AST kind:
+
+```console
+$ sagrep --run --lang=JavaScript --kind=call_expression examples/engines/ast/source/calls.js
+```
+
+The command returns four findings: `emit(1)`, `emit(2)`, `other(3)`, and `emit(4)`. The string and comment are excluded because they are not call expressions. The short form is `-k call_expression`.
+
 ### Search a directory
 
 ```console
-$ sagrep --run --pattern='emit($A)' examples/engines/ast/source/ --json
+$ sagrep --run --pattern='emit($A)' examples/engines/ast/source/
 ```
 
 This finds six calls in three files, including the multiline call in `multiline.js`.
@@ -139,7 +159,7 @@ This finds six calls in three files, including the multiline call in `multiline.
 ### Match a multiline call
 
 ```console
-$ sagrep --run=ast --lang=JavaScript --pattern='emit($A)' examples/engines/ast/source/multiline.js --json
+$ sagrep --run=ast --lang=JavaScript --pattern='emit($A)' examples/engines/ast/source/multiline.js
 ```
 
 The report has one finding whose matched text spans three lines. AST matching recognizes the call even though its argument is on another line.
@@ -153,8 +173,8 @@ Supply literal files or directories. CLI paths override configured `scan_paths`.
 The AST configuration selects its `source` directory:
 
 ```console
-$ sagrep --run --pattern='emit($A)' --config=examples/engines/ast/sag-config.json --json
-$ sagrep --run=ast --pattern='emit($A)' --config=examples/engines/ast/sag-config.json examples/engines/ast/source/calls.js --json
+$ sagrep --run --pattern='emit($A)' --config=examples/engines/ast/sag-config.json
+$ sagrep --run=ast --pattern='emit($A)' --config=examples/engines/ast/sag-config.json examples/engines/ast/source/calls.js
 ```
 
 The first finds six calls in three files. The second finds three calls because the explicit file replaces the configured directory. Direct Run loads target and output settings from an explicit `--config`; it does not load Scan rules or process annotations.
@@ -164,7 +184,7 @@ The first finds six calls in three files. The second finds three calls because t
 Use `--find` to select `calls.js` from the AST sample directory. This requires GNU find and GNU xargs.
 
 ```console
-$ sagrep --run --pattern='emit($A)' --find=name=calls.js examples/engines/ast/source/ --json
+$ sagrep --run --pattern='emit($A)' --find=name=calls.js examples/engines/ast/source/
 ```
 
 The report contains three findings in one file. See [Filter Source Files and Scan Rules](../search/filtering.md) for predicates.
@@ -175,7 +195,7 @@ ast-grep applies its native file discovery rules, including `.gitignore`. Use `-
 
 ```console
 $ sagrep --run --pattern='emit($A)' examples/engines/ast/source/calls.js --dry-run
-$ sagrep --run --pattern='emit($A)' examples/engines/ast/source/calls.js --verbose=2 --json
+$ sagrep --run --pattern='emit($A)' examples/engines/ast/source/calls.js --verbose=2
 ```
 
 The first previews the native command without searching. It does not validate the pattern by executing ast-grep. The second prints the three-finding report on stdout and diagnostics on stderr.
@@ -242,9 +262,9 @@ No findings.
 Choose `--regex` **instead of** `--pattern`. Run Text mode accepts exactly one of them. Regex searches use Python's `regex` package.
 
 ```console
-$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --json
-$ sagrep --run=text --regex='(?im)^begin$' examples/engines/text/source/regex/first.txt --json
-$ sagrep --run=text --regex='(?s)BEGIN.*?END' examples/engines/text/source/regex/first.txt --json
+$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt
+$ sagrep --run=text --regex='(?im)^begin$' examples/engines/text/source/regex/first.txt
+$ sagrep --run=text --regex='(?s)BEGIN.*?END' examples/engines/text/source/regex/first.txt
 ```
 
 The first finds the whole words `TOKEN` and `token`; `i` ignores case. The second finds `BEGIN` on a line by itself; `m` makes `^` and `$` apply to each line. The third finds one span from `BEGIN` through `END`; `s` lets dot match newlines. Do not write `/token/i` for Run Text mode: the slash-delimited form belongs to dynamic Annotation syntax, not this CLI regex argument.
@@ -252,8 +272,8 @@ The first finds the whole words `TOKEN` and `token`; `i` ignores case. The secon
 Compare a literal dot with a regex wildcard:
 
 ```console
-$ sagrep --run=text --pattern=a.b examples/engines/text/source/first.txt --json
-$ sagrep --run=text --regex=a.b examples/engines/text/source/first.txt --json
+$ sagrep --run=text --pattern=a.b examples/engines/text/source/first.txt
+$ sagrep --run=text --regex=a.b examples/engines/text/source/first.txt
 ```
 
 The literal condition returns `a.b` once. The regex returns `a.b` and `aXb`. Use `a\.b` as the regex when the dot itself should be literal.
@@ -284,8 +304,8 @@ The AST finding contains `emit(2)` on line 2. The Text finding contains `TODO` o
 Use `--find` to select source files before either search:
 
 ```console
-$ sagrep --run --pattern='emit($A)' --find=name=calls.js examples/engines/ast/source/ --json
-$ sagrep --run=text --pattern=TOKEN --find=name=*.txt examples/engines/text/source/ --json
+$ sagrep --run --pattern='emit($A)' --find=name=calls.js examples/engines/ast/source/
+$ sagrep --run=text --pattern=TOKEN --find=name=*.txt examples/engines/text/source/
 ```
 
 The AST command finds three calls in `calls.js`. The Text command searches only matching `.txt` files. Both commands require GNU find; Run AST mode also requires GNU xargs. See [Filter Source Files and Scan Rules](../search/filtering.md) for predicate syntax.
@@ -295,8 +315,8 @@ The AST command finds three calls in `calls.js`. The Text command searches only 
 Pass a settings file to reuse its `scan_paths`:
 
 ```console
-$ sagrep --run --pattern='emit($A)' --config=examples/engines/ast/sag-config.json --json
-$ sagrep --run=text --pattern=TODO --config=examples/basics/text/sag-config.json --json
+$ sagrep --run --pattern='emit($A)' --config=examples/engines/ast/sag-config.json
+$ sagrep --run=text --pattern=TODO --config=examples/basics/text/sag-config.json
 ```
 
 The AST command finds six calls in three files. The Text command finds one `TODO` in one file.
@@ -306,8 +326,8 @@ The AST command finds six calls in three files. The Text command finds one `TODO
 Pass multiple file paths to search them in one command:
 
 ```console
-$ sagrep --run --pattern='emit($A)' examples/engines/ast/source/calls.js examples/engines/ast/source/more.js --json
-$ sagrep --run=text --pattern=TOKEN examples/engines/text/source/first.txt examples/engines/text/source/second.txt --json
+$ sagrep --run --pattern='emit($A)' examples/engines/ast/source/calls.js examples/engines/ast/source/more.js
+$ sagrep --run=text --pattern=TOKEN examples/engines/text/source/first.txt examples/engines/text/source/second.txt
 ```
 
 The AST command reports five calls in two files. The Text command reports two findings in two files.
@@ -315,8 +335,8 @@ The AST command reports five calls in two files. The Text command reports two fi
 ### Handle no matches
 
 ```console
-$ sagrep --run --pattern='emit(99)' examples/engines/ast/source/calls.js --json
-$ sagrep --run=text --pattern=absent-token examples/basics/text/source/example.txt --json
+$ sagrep --run --pattern='emit(99)' examples/engines/ast/source/calls.js
+$ sagrep --run=text --pattern=absent-token examples/basics/text/source/example.txt
 ```
 
 Both commands exit 0 with zero findings.
