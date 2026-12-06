@@ -153,27 +153,50 @@ More examples: [Linting examples](https://github.com/deerhnt/sagrep/blob/master/
 Both modes use ast-grep for AST matching and sagrep's Text engine for file text. Annotations are evaluated during Scan.
 
 ```mermaid
+%%{init: {"flowchart": {"defaultRenderer": "elk"}, "elk": {"mergeEdges": false, "nodePlacementStrategy": "NETWORK_SIMPLEX", "considerModelOrder": "NODES_AND_EDGES"}}}%%
 flowchart LR
-    Scan["Scan"] -->|YAML AST rule| AST["AST engine (ast-grep)"]
-    Scan -->|YAML Text rule| Text["Text engine"]
-    Scan --> YamlAnn["YAML Annotation"]
-    Scan --> CommentAnn["Comment Annotation"]
-    YamlAnn --> Ann["Annotation evaluation"]
-    CommentAnn --> Ann
-    Direct["Direct Run"] -->|--run=ast| AST
+    Scan["Scan"]
+    Direct["Direct Run"]
+
+    subgraph Engines["Engines"]
+        AST["AST engine (ast-grep)"]
+        Text["Text engine"]
+    end
+
+    subgraph Annotations["Annotations"]
+        YamlAnn["YAML Annotation"]
+        CommentAnn["Comment Annotation"]
+        Ann["Annotation evaluation"]
+    end
+
+    Report["Findings report"]
+
+    Scan -->|YAML AST rule| AST
+    Scan -->|YAML Text rule| Text
+    Direct -->|--run=ast| AST
     Direct -->|--run=text| Text
-    AST --> Report["Findings report"]
+    AST --> Report
     Text --> Report
+
+    Scan --> YamlAnn
+    Scan --> CommentAnn
+    YamlAnn --> Ann
+    CommentAnn --> Ann
     Ann --> Report
 
-    classDef evaluation fill:#DBEAFE,stroke:#2563EB,color:#172554
-    classDef result fill:#DCFCE7,stroke:#15803D,color:#14532D
-    classDef workflow fill:#F3E8FF,stroke:#9333EA,color:#3B0764
-    classDef annotation fill:#FEF3C7,stroke:#B45309,color:#451A03
+    linkStyle 0,1,6,7 stroke:#10B981,stroke-width:2px,color:#34A355
+    linkStyle 2,3 stroke:#EA580C,stroke-width:2px,color:#E27A3B
 
-    class Ann,AST,Text evaluation
+    classDef scan fill:#059669,stroke:#065F46,color:#FFFFFF
+    classDef direct fill:#EA580C,stroke:#9A3412,color:#FFFFFF
+    classDef evaluation fill:#1D4ED8,stroke:#1E3A8A,color:#FFFFFF
+    classDef result fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95
+    classDef annotation fill:#CCFBF1,stroke:#0F766E,color:#042F2E
+
+    class Scan scan
+    class Direct direct
+    class AST,Text,Ann evaluation
     class Report result
-    class Scan,Direct workflow
     class YamlAnn,CommentAnn annotation
 ```
 
