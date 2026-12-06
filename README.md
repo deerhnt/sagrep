@@ -461,6 +461,8 @@ See the [documentation index](https://github.com/deerhnt/sagrep/blob/master/docs
 
 - [Documentation Website](https://sagrep.deerh.workers.dev/)
 - [Documentation Index on GitHub](https://github.com/deerhnt/sagrep/blob/master/docs/README.md)
+- [tree-sitter](https://github.com/tree-sitter)
+- [ast-grep](https://github.com/ast-grep/ast-grep)
 
 ## Examples
 
