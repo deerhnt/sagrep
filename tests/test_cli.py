@@ -58,7 +58,9 @@ def test_cli_direct_run_uses_the_shared_runner(engine, tmp_path, monkeypatch, ca
         assert settings.scan_paths == [tmp_path]
         assert working_path == tmp_path
         if engine == "ast":
-            assert condition == ("JavaScript", "needle", None)
+            assert condition == ("JavaScript", "needle")
+            assert options["selector"] is None
+            assert options["kind"] is None
         else:
             (rule,) = condition
             assert rule.search_value == "needle"
@@ -70,9 +72,9 @@ def test_cli_direct_run_uses_the_shared_runner(engine, tmp_path, monkeypatch, ca
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(cli.ConfigSetup, "load_scan_config", reject_scan)
     monkeypatch.setattr(cli.SagrepRunner, f"run_direct_{engine}", staticmethod(preview))
-    args = [f"--run={engine}", "--run-pattern=needle", "--dry-run"]
+    args = [f"--run={engine}", "--pattern=needle", "--dry-run"]
     if engine == "ast":
-        args.append("--run-lang=JavaScript")
+        args.append("--lang=JavaScript")
     assert cli.main(args) == 0
     assert capsys.readouterr().out == f"{engine} command\n"
 
@@ -488,7 +490,7 @@ def test_version_spelling_after_separator_is_a_literal_target(tmp_path, monkeypa
     # Request: add aliases without breaking targets -> Test: -- protects an option-like filename.
     (tmp_path / target).write_text("needle")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["--run", "text", "--run-pattern", "needle", "--json", "--", target]) == 0
+    assert cli.main(["--run", "text", "--pattern", "needle", "--json", "--", target]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["summary"] == {"findings": 1, "files": 1,
                                  "by_severity": {"error": 0, "warning": 0, "info": 1, "hint": 0}}

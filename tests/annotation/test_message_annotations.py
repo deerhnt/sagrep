@@ -216,7 +216,7 @@ def test_cli_messages_are_findings_not_execution_errors(tmp_path: Path, capsys, 
 
     assert main(["--config", str(tmp_path), "--dry-run"]) == 0
     assert "Message" not in capsys.readouterr().out
-    assert main(["--config", str(tmp_path), "--run", "text", "--run-pattern", "absent-token", "--json"]) == 0
+    assert main(["--config", str(tmp_path), "--run", "text", "--pattern", "absent-token", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["findings"] == []
 
 

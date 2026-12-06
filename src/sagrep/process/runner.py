@@ -94,12 +94,13 @@ class SagrepRunner:
     @staticmethod
     def run_direct_ast(
         settings: DirectRunSettings, working_path: Path, diagnostics: Diagnostics,
-        language: str, pattern: str, regex: str | None, *, verbose: int | None = None,
+        language: str, pattern: str | None, *, selector: str | None = None,
+        kind: str | None = None, verbose: int | None = None,
         preview: Callable[[str], None] | None = None,
     ) -> Report | None:
         """Dispatch a CLI AST condition using only the Direct Run settings."""
         return DirectRun(working_path, diagnostics).run_ast(
-            settings, language, pattern, regex, verbose=verbose, preview=preview,
+            settings, language, pattern, selector=selector, kind=kind, verbose=verbose, preview=preview,
         )
 
     @staticmethod

@@ -41,25 +41,34 @@ class AstSearch:
         )
 
     def command_for_pattern(
-        self, settings: DirectRunSettings, working_path: Path, language: str, pattern: str,
-        regex: str | None, verbose: int | None, find_builder: FindBuilder | None,
+        self, settings: DirectRunSettings, working_path: Path, language: str, pattern: str | None,
+        verbose: int | None, find_builder: FindBuilder | None, *, selector: str | None, kind: str | None,
     ) -> AstGrepCommand:
         """Build a direct AST command with literal targets."""
-        arguments = []
+        arguments: list[str] = []
         inline_rule = None
-        if regex is None:
-            arguments.extend([f"--lang={language}", f"--pattern={pattern}"])
-        else:
+        if kind is not None and language != "auto":
+            # Older supported ast-grep releases expose kind only through rules.
+            rule: JsonObject = {"kind": kind}
+            if pattern is not None:
+                rule["pattern"] = pattern if selector is None else {"context": pattern, "selector": selector}
             inline_rule = json.dumps({
-                "id": "sagrep-direct", "language": language, "severity": "info",
-                "rule": {"pattern": pattern, "regex": regex},
+                "id": "sagrep-direct", "language": language, "severity": "info", "rule": rule,
             }, ensure_ascii=False)
+        else:
+            arguments.extend(
+                f"--{name}={value}" for name, value in (
+                    ("lang", language if language != "auto" else None), ("pattern", pattern),
+                    ("selector", selector), ("kind", kind),
+                ) if value is not None
+            )
         arguments.append("--")
         return AstGrepCommand(
             env_path=working_path, scan_paths=settings.scan_paths, extra_args=arguments,
             find_builder=find_builder, run_mode=True, working_path=working_path,
             diagnostics=self._diagnostics, verbose=verbose, use_gitignore=settings.use_gitignore,
-            inline_rule=inline_rule, ast_grep_bin_path=settings.ast_grep_bin_path,
+            inline_rule=inline_rule,
+            ast_grep_bin_path=settings.ast_grep_bin_path,
         )
 
     def select_paths(self, command: AstGrepCommand, use_find: bool) -> tuple[Path, ...] | None:

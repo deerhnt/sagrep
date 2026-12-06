@@ -12,7 +12,7 @@ Declare lint requirements beside source code or in YAML for selected files. Anno
 
 Dynamic Annotation directives (`fire`, `require`, `deny`) search literal text or a regex **within syntax-aware source content**. They are not native AST patterns: `emit($A)` is just literal text to `@fire`, not a wildcard call. Use `apply` with an AST component when you need structural matching.
 
-For example, to require a `validate` reference inside one method, put `// @require: validate` inside that method. To check selected files without changing the source, use `require: validate` in a YAML dispatch. If the check needs to distinguish a call to `validate()` from other references to the same name, define a named AST component for the call and select it with `apply`. See [Workflows and engines](../search/scan.md#workflows-and-engines) for how these routes join the Scan report.
+For example, to require a `validate` reference inside one method, put `// @require: validate` inside that method. To check selected files without changing the source, use `require: validate` in a YAML dispatch. If the check needs to distinguish a call to `validate()` from other references to the same name, define a named AST component for the call and select it with `apply`. See [Workflows and engines](../workflows/scan.md#workflows-and-engines) for how these routes join the Scan report.
 
 ```mermaid
 flowchart LR

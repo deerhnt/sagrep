@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) / Python string search
 
-This optional guide is for using the module inside a Python program. For the usual command-line workflow, start with [Getting Started](../getting-started.md) or [Direct Run](../search/run.md). To lint source code with sagrep from Python, see [Run sagrep from Python](runner.md).
+This optional guide is for using the module inside a Python program. For the usual command-line workflow, start with [Getting Started](../getting-started.md) or [Direct Run](../workflows/run.md). To lint source code with sagrep from Python, see [Run sagrep from Python](runner.md).
 
 Use `sagrep.string_search` from Python to find literal text or regular expressions in a string or in files. It returns Python result objects; it does not run the sagrep CLI, ast-grep, YAML rules, or annotations.
 

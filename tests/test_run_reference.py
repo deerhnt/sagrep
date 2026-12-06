@@ -26,12 +26,12 @@ EXAMPLES = re.findall(
 DETAILED_EXAMPLES = {
     "text-literal-dot", "text-regex-case", "text-comments", "text-directory",
     "text-verbose", "text-system-verbose", "ast-summary-verbose", "ast-calls",
-    "ast-console", "ast-json", "ast-regex-one", "ast-regex-case", "ast-python-regex",
+    "ast-console", "ast-json",
     "text-dash", "text-regex-lines", "text-regex-dotall", "text-regex-zero",
     "text-config", "ast-config", "ast-config-override", "ast-no-gitignore",
-    "ast-regex-numbers", "ast-quoted-pattern",
+    "ast-quoted-pattern",
     "text-regex-dot", "text-roots", "text-default-output",
-    "ast-regex-verbose", "ast-preview",
+    "ast-preview",
 }
 
 

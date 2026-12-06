@@ -148,7 +148,7 @@ More examples: [Linting examples](https://github.com/deerhnt/sagrep/blob/master/
 ## How sagrep works
 
 - **Scan** runs saved YAML AST and Text rules and evaluates YAML and Comment Annotations.
-- **Direct Run** takes one search condition from the command line. Use `--run=ast` for a code pattern or `--run=text` for a text search.
+- **Direct Run** takes one search condition from the command line. Use `--run` or `--run=ast` for a code pattern, or select the Text engine for a text search.
 
 Both modes use ast-grep for AST matching and sagrep's Text engine for file text. Annotations are evaluated during Scan.
 
@@ -161,7 +161,7 @@ flowchart LR
     YamlAnn --> Ann["Annotation evaluation"]
     CommentAnn --> Ann
     Direct["Direct Run"] -->|--run=ast| AST
-    Direct -->|--run=text| Text
+    Direct -->|Text mode| Text
     AST --> Report["Findings report"]
     Text --> Report
     Ann --> Report
@@ -177,7 +177,7 @@ flowchart LR
     class YamlAnn,CommentAnn annotation
 ```
 
-See [Workflows and engines](https://github.com/deerhnt/sagrep/blob/master/docs/search/scan.md#workflows-and-engines) for what each check reads, how annotations choose a scope, and which workflow to start with.
+See [Workflows and engines](https://github.com/deerhnt/sagrep/blob/master/docs/workflows/scan.md#workflows-and-engines) for what each check reads, how annotations choose a scope, and which workflow to start with.
 
 
 ## Run checks and search code
@@ -222,17 +222,26 @@ Completed.
 
 `--config` accepts a settings file or its directory.
 
-For project setup and scanning without JSON settings, see the [Scan guide](https://github.com/deerhnt/sagrep/blob/master/docs/search/scan.md).
+For project setup and scanning without JSON settings, see the [Scan guide](https://github.com/deerhnt/sagrep/blob/master/docs/workflows/scan.md).
 
 ### Direct Run: search from the command line
 
-Use Direct Run to test a condition against one or more paths. For example, this command finds JavaScript calls to `emit` with one argument:
+Use Direct Run to test a condition against source files.
+
+**Run AST mode:** Find `emit` calls. Bare `--run` is equivalent to `--run=ast`.
 
 ```console
-$ sagrep --run=ast --run-lang=JavaScript --run-pattern='emit($A)' examples/engines/ast/source/calls.js
+$ sagrep --run --pattern='emit($A)' examples/engines/ast/source/calls.js
+$ sagrep --run=ast --pattern='emit($A)' examples/engines/ast/source/calls.js
 ```
 
-Use `--run=text` with a literal pattern or a regular expression to search file contents. The [Direct Run guide](https://github.com/deerhnt/sagrep/blob/master/docs/search/run.md) shows the inputs and full reports for both modes, including how to narrow AST matches with a regex.
+**Run Text mode:** Use `--run=text` to search file contents with a literal pattern.
+
+```console
+$ sagrep --run=text --pattern=TODO examples/basics/text/source/example.txt
+```
+
+The [Direct Run guide](https://github.com/deerhnt/sagrep/blob/master/docs/workflows/run.md) explains both modes and their options.
 
 ### Filter: choose which rules run
 
@@ -264,7 +273,7 @@ ruleDirs:
   - .gen
 ```
 
-The separate JSON file, `sag-config.json`, selects source paths and the rule environment. See [Scan setup](https://github.com/deerhnt/sagrep/blob/master/docs/search/scan.md) for the project layout.
+The separate JSON file, `sag-config.json`, selects source paths and the rule environment. See [Scan setup](https://github.com/deerhnt/sagrep/blob/master/docs/workflows/scan.md) for the project layout.
 
 An ordinary rule defines a check that can run wherever the rule applies. For example, the [first Scan rule](https://github.com/deerhnt/sagrep/blob/master/examples/basics/ast/.rules/check.yml) searches Python code for a call to `print` with one argument and reports a warning:
 
@@ -365,10 +374,10 @@ Use `base` to share settings, `languages` to reuse a pattern across languages, a
 
 ## Result output
 
-sagrep prints a text report by default. `Result` shows whether the check passed, `Summary` shows the finding counts, and each finding shows its message and any available location. Run this Direct Text search from the project directory:
+sagrep prints a text report by default. `Result` shows whether the check passed, `Summary` shows the finding counts, and each finding shows its message and any available location. Run this Run AST mode search from the project directory:
 
 ```console
-$ sagrep --run=text --run-pattern=TODO examples/basics/text/source/example.txt
+$ sagrep --run --pattern='emit(2)' examples/engines/ast/source/calls.js
 ```
 
 ```text
@@ -379,10 +388,10 @@ Summary: 1 finding in 1 file
 
 ---
 [Info]
-  Triggered - TODO
-  at examples/basics/text/source/example.txt:1:1
+  Triggered - emit(2)
+  at examples/engines/ast/source/calls.js:2:1
 
-  1 | TODO: handle errors
+  2 | emit(2);
 
 
 Completed.
@@ -395,7 +404,7 @@ The search exits `0`. Warnings also pass. An error finding or an execution error
 Use `--write=FILE` to save the report. This command saves the same report to `report.txt` in the current directory:
 
 ```console
-$ sagrep --run=text --run-pattern=TODO examples/basics/text/source/example.txt --write=report.txt
+$ sagrep --run --pattern='emit(2)' examples/engines/ast/source/calls.js --write=report.txt
 ```
 
 ### Colored text output
@@ -442,7 +451,7 @@ See the [documentation index](https://github.com/deerhnt/sagrep/blob/master/docs
 | --- | --- |
 | Start here | [Linting examples](https://github.com/deerhnt/sagrep/blob/master/docs/why-sagrep.md), [Getting started](https://github.com/deerhnt/sagrep/blob/master/docs/getting-started.md) |
 | Configuration | [CLI options](https://github.com/deerhnt/sagrep/blob/master/docs/configuration/cli.md), [JSON settings and paths](https://github.com/deerhnt/sagrep/blob/master/docs/configuration/config.md), [verbose logging](https://github.com/deerhnt/sagrep/blob/master/docs/configuration/verbose.md) |
-| Search | [Configure a Scan project](https://github.com/deerhnt/sagrep/blob/master/docs/search/scan.md), [Direct Run](https://github.com/deerhnt/sagrep/blob/master/docs/search/run.md), [filter source files and rules](https://github.com/deerhnt/sagrep/blob/master/docs/search/filtering.md), [AST path compatibility](https://github.com/deerhnt/sagrep/blob/master/docs/search/ast-path-compatibility.md) |
+| Search | [Configure a Scan project](https://github.com/deerhnt/sagrep/blob/master/docs/workflows/scan.md), [Direct Run](https://github.com/deerhnt/sagrep/blob/master/docs/workflows/run.md), [filter source files and rules](https://github.com/deerhnt/sagrep/blob/master/docs/search/filtering.md), [AST path compatibility](https://github.com/deerhnt/sagrep/blob/master/docs/search/ast-path-compatibility.md) |
 | Rules | [Write AST rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/ast.md), [write Text rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/text.md), [select rules and count matches](https://github.com/deerhnt/sagrep/blob/master/docs/rules/filters-and-counts.md) |
 | Annotations | [Concepts and directives](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/overview.md), [YAML](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/yaml.md), [Comment](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/comments.md), [language names and extensions](https://github.com/deerhnt/sagrep/blob/master/docs/languages.md#annotation-language-names-and-extensions) |
 | Reports | [Report format and exit codes](https://github.com/deerhnt/sagrep/blob/master/docs/reports/output.md), [HTML reports](https://github.com/deerhnt/sagrep/blob/master/docs/reports/html-reports.md) |

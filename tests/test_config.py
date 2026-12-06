@@ -136,7 +136,7 @@ def test_cli_rejects_timeout_flag() -> None:
 
 def test_cli_owns_run_options() -> None:
     args, extra_args = build_arg_parser().parse_known_args(
-        ["--run", "ast", "--run-pattern", "foo()", "--run-lang", "python"]
+        ["--run", "ast", "--pattern", "foo()", "--lang", "python"]
     )
 
     assert args.run == "ast"

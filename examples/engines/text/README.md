@@ -12,4 +12,4 @@ check the [source files](source/). The generated directory is `.sag/.gen/`.
 The [child rules](source/child/.rules/child.yml) omit `files` and add ten findings
 in two files under `source/child`. Use `--rule-filter 'child.+'` to see those alone.
 Direct Text can also search text without ast-grep; see the
-[Direct Run guide](../../../docs/search/run.md).
+[Direct Run guide](../../../docs/workflows/run.md).

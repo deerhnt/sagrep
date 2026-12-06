@@ -16,12 +16,12 @@ The levels are cumulative, subject to severity filtering. Level 3 output is verb
 
 ## Trace a direct Text search
 
-Install sagrep and run the following from the repository root. The [sample file](../../examples/engines/text/source/regex/first.txt) contains the whole words `TOKEN` and `token`. The regex ignores case with `(?i)` and uses `\b` to skip partial matches such as `TOKEN42`. Direct Text does not require ast-grep.
+Install sagrep and run the following from the repository root. The [sample file](../../examples/engines/text/source/regex/first.txt) contains the whole words `TOKEN` and `token`. The regex ignores case with `(?i)` and uses `\b` to skip partial matches such as `TOKEN42`. Run Text mode does not require ast-grep.
 
 ```console
-$ sagrep --run=text --run-regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=1 --json
-$ sagrep --run=text --run-regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=2 --json
-$ sagrep --run=text --run-regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=3 --log-output=none --json
+$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=1 --json
+$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=2 --json
+$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=3 --log-output=none --json
 ```
 
 Each command reports two info findings in one file and exits 0. Level 1 shows stage counts, such as `Stage direct.text -> matches=2`. Level 2 also identifies the selected file and the search command. Level 3 adds the full direct settings; there is no native ast-grep output for a direct Text search. The exact log timestamps and paths depend on the environment.
@@ -29,7 +29,7 @@ Each command reports two info findings in one file and exits 0. Level 1 shows st
 When redirecting output, keep the two streams separate. For example, in a PowerShell or POSIX shell, this writes or replaces both files in the current directory:
 
 ```console
-$ sagrep --run=text --run-regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=2 --json > report.json 2> diagnostics.log
+$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=2 --json > report.json 2> diagnostics.log
 ```
 
 `report.json` contains the two-finding JSON report; `diagnostics.log` contains the diagnostic records. Choose different filenames if those files already exist.
@@ -145,6 +145,6 @@ For example, to inspect level 3 details and native stderr for the Scan sample:
 $ sagrep --config=examples/annotations/comments/scan/ --verbose=3 --log-output=stderr --json
 ```
 
-Native inspection at level 1 provides summaries; levels 2 and 3 provide entity details. Native AST output does not necessarily explain every exclusion. Direct Text logs measured candidate and selected file counts; an AST root count is not necessarily a count of candidate files.
+Native inspection at level 1 provides summaries; levels 2 and 3 provide entity details. Native AST output does not necessarily explain every exclusion. Run Text mode logs measured candidate and selected file counts; an AST root count is not necessarily a count of candidate files.
 
 For output formats, settings, and exit codes, see [CLI Options](cli.md). For the sample's rule and directive behavior, see [Annotations](../annotations/overview.md).

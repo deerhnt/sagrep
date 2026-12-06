@@ -1,6 +1,6 @@
 # Scan Setup
 
-[Documentation](../README.md) / Search
+[Documentation](../README.md) / Workflows
 
 Use a Scan project when you want a repeatable set of rules and annotations. This guide explains the files you maintain and how to generate and reuse rules. For exact JSON defaults and path bases, use [JSON Configuration](../configuration/config.md). For individual option spelling, see [CLI Options](../configuration/cli.md); for direct commands without a project, see [Direct Run](run.md).
 
@@ -8,7 +8,7 @@ In a typical Scan project, `sag-config.json` selects source paths and the rule e
 
 ## Workflows and engines
 
-Choose the workflow by where the condition comes from. **Scan** loads project rules and looks for annotations. **Direct Run** takes one AST or Text condition on the command line. An optional `--config` in Direct Run can supply target and report settings. The condition still comes from the command line.
+Choose the workflow by where the condition comes from. **Scan** loads project rules and looks for annotations. **Direct Run** takes one AST or Text condition on the command line. Use `--run` or `--run=ast` for AST, and `--run=text` for Text. An optional `--config` in Direct Run can supply target and report settings. The condition still comes from the command line.
 
 ```mermaid
 flowchart LR
@@ -44,34 +44,9 @@ flowchart LR
 
 Annotations also have two other actions. `apply` (or `@apply` in a comment) selects a named AST component for the target file. Message directives such as `todo` add findings directly at their declaration. See the [annotation guide](../annotations/overview.md) for the directive syntax and examples.
 
-### Try a pattern, then save the check
+### Run a saved check
 
-From the sagrep project directory, first test a structural pattern against the basic Python sample:
-
-```console
-$ sagrep --run=ast --run-lang=Python --run-pattern='print($A)' examples/basics/ast/source/example.py
-```
-
-The complete report is:
-
-```text
-Result: PASSED (0 errors)
-
-Summary: 1 finding in 1 file
-  Error: 0 / Warning: 0 / Info: 1 / Hint: 0
-
----
-[Info]
-  Triggered - print($A)
-  at examples/basics/ast/source/example.py:1:1
-
-  1 | print("debug")
-
-
-Completed.
-```
-
-Direct Run finds `print("debug")` at line 1 and reports it as Info. To enforce the pattern in recurring reviews, the sample project saves it in a YAML AST rule with the ID `no-debug-print`, the message `Remove debug logging`, and severity `warning`. Run the saved check with:
+The basic Python sample saves `print($A)` as an AST rule named `no-debug-print`. From the sagrep project directory, run the sample's saved check.
 
 ```console
 $ sagrep --config=examples/basics/ast/
@@ -96,7 +71,7 @@ Summary: 1 finding in 1 file
 Completed.
 ```
 
-The Scan reports the same location as a Warning under `no-debug-print`. Both commands exit `0`. See the [rule file](../../examples/basics/ast/.rules/check.yml) and [sample walkthrough](../../examples/basics/ast/README.md) for the complete inputs and expected result.
+The Scan reports the location as a Warning under `no-debug-print` and exits `0`. See the [rule file](../../examples/basics/ast/.rules/check.yml) and [sample walkthrough](../../examples/basics/ast/README.md) for the complete inputs and expected result.
 
 ## Missing configuration setup
 
@@ -241,7 +216,7 @@ Generated directories are not source roots for annotation matching. Do not edit 
 
 ## Native path spelling compatibility
 
-If your native AST scan needs both plain and `./` path spellings, set `"legacy_path": true` in `sag-config.json`. Generated AST `files: [src/**]` then becomes `files: [src/**, ./src/**]`; `ignores` uses the same rule. The default is false. Commands, targets, and public paths stay unchanged. Regenerate once without `--no-rules-generation` after changing it. See [AST Path Compatibility](ast-path-compatibility.md) for normal/legacy examples and the regeneration steps.
+If your native AST scan needs both plain and `./` path spellings, set `"legacy_path": true` in `sag-config.json`. Generated AST `files: [src/**]` then becomes `files: [src/**, ./src/**]`; `ignores` uses the same rule. The default is false. Commands, targets, and public paths stay unchanged. Regenerate once without `--no-rules-generation` after changing it. See [AST Path Compatibility](../search/ast-path-compatibility.md) for normal/legacy examples and the regeneration steps.
 
 ## Apply defaults and overrides deliberately
 
@@ -249,7 +224,7 @@ Suppose JSON sets `"use_gitignore": false`. Passing `--gitignore=1` enables filt
 
 Output limits affect presentation, not how many matches a condition finds. `output_text_max` limits matched text; `output_lines_max` limits excerpt **characters**, despite its name. Set a nonpositive value to disable a limit. `output_excerpt_lines_max` is a positive integer, default 5, limiting text excerpt source lines with an unnumbered omission marker. It is configured in `sag-config.json`, also applies to explicitly configured Direct Run, and has no CLI option. JSON character shortening is unchanged. See [Reports](../reports/output.md#field-reference) before using excerpts as input to tools.
 
-`--rule-filter` selects rules and annotations; `--find` selects candidate source files for AST, Text, and file-scoped annotations. See [Filter Source Files and Scan Rules](filtering.md) for syntax, examples, and the corresponding JSON settings.
+`--rule-filter` selects rules and annotations; `--find` selects candidate source files for AST, Text, and file-scoped annotations. See [Filter Source Files and Scan Rules](../search/filtering.md) for syntax, examples, and the corresponding JSON settings.
 
 ## Direct Run settings are a smaller contract
 

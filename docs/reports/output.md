@@ -21,10 +21,10 @@ To browse a saved JSON report, convert it with [`sagrep-report`](html-reports.md
 Run this from the repository root after installation:
 
 ```console
-$ sagrep --run=text --run-pattern=TODO examples/basics/text/source/example.txt --json
+$ sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py --json
 ```
 
-The JSON report contains status, counts, `summary`, and `findings`. This is the complete result for the [sample input](../../examples/basics/text/source/example.txt), formatted for reading:
+The JSON report contains status, counts, `summary`, and `findings`. This is the complete result for the [sample input](../../examples/basics/ast/source/example.py), formatted for reading:
 
 ```json
 {
@@ -34,13 +34,13 @@ The JSON report contains status, counts, `summary`, and `findings`. This is the 
   "summary": {"findings": 1, "files": 1, "by_severity": {"error": 0, "warning": 0, "info": 1, "hint": 0}},
   "findings": [{
     "rule_id": null,
-    "language": "raw",
+    "language": "Python",
     "severity": "info",
-    "message": "Triggered - TODO",
-    "search_hint": {"expression": "TODO", "regex": false},
-    "location": {"kind": "match", "path": "examples/basics/text/source/example.txt", "line": 1, "column": 1, "byte_offset": 0},
-    "matched_text": "TODO",
-    "source_excerpt": "TODO: handle errors"
+    "message": "Triggered - print($A)",
+    "search_hint": {"expression": "print($A)", "regex": false},
+    "location": {"kind": "match", "path": "examples/basics/ast/source/example.py", "line": 1, "column": 1, "byte_offset": 0},
+    "matched_text": "print(\"debug\")",
+    "source_excerpt": "print(\"debug\")"
   }]
 }
 ```
@@ -254,7 +254,7 @@ Request JSON explicitly with `--json`. Read findings from `findings`, counts fro
 Run this from the repository root; it creates or replaces `report.json` there:
 
 ```console
-$ sagrep --run=text --run-pattern=TODO examples/basics/text/source/example.txt --json=pretty --write=report.json
+$ sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py --json=pretty --write=report.json
 ```
 
 The command exits 0 and writes a PASSED pretty JSON report with one info finding; it does not print a second report to stdout. To avoid overwriting an existing report, choose a different output path whose parent directory exists. To check the saved counts:
@@ -267,10 +267,10 @@ $ python -c 'import json; from pathlib import Path; print(json.loads(Path("repor
 {'findings': 1, 'files': 1, 'by_severity': {'error': 0, 'warning': 0, 'info': 1, 'hint': 0}}
 ```
 
-Use `--verbose=1` for stage summaries, `--verbose=2` for selection and matching decisions, and `--verbose=3` for system details. For example, the command below still returns the same two findings as the case-insensitive Text search; its diagnostics go to stderr and its JSON report goes to stdout:
+Use `--verbose=1` for stage summaries, `--verbose=2` for selection and matching decisions, and `--verbose=3` for system details. For example, the command below still returns the same finding as the Run AST mode search; its diagnostics go to stderr and its JSON report goes to stdout:
 
 ```console
-$ sagrep --run=text --run-regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=2 --log-output=none --json
+$ sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py --verbose=2 --log-output=none --json
 ```
 
 `--log-output=none` suppresses raw native streams; it does not suppress required execution errors. To inspect detailed internal context, use `--verbose=3`, and consider `--log-output=none` if raw native output is not needed.

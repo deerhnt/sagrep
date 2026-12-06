@@ -52,6 +52,23 @@ def gnu_tools(monkeypatch: pytest.MonkeyPatch) -> None:
     pytest.skip("real find integration requires GNU find and xargs")
 
 
+@pytest.mark.parametrize(("predicate", "languages"), [
+    ("name=*.py", ["Python"]), ("name=*.missing", []),
+])
+def test_direct_ast_auto_uses_find_selection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], gnu_tools: None,
+    predicate: str, languages: list[str],
+) -> None:
+    (tmp_path / "calls.js").write_text("emit(1);", encoding="utf-8")
+    (tmp_path / "calls.py").write_text("emit(2)", encoding="utf-8")
+    monkeypatch.chdir(tmp_path)
+
+    assert cli.main(["--run=ast", "--pattern=emit($A)", f"--find={predicate}", "--json"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    assert [finding["language"] for finding in report["findings"]] == languages
+    assert report["filters_hint"]["files"] == len(languages)
+
+
 @pytest.mark.parametrize("scope", [{}, {"files": ["./*.txt"]}])
 def test_source_local_text_scope_intersects_find(tmp_path, monkeypatch, capsys, gnu_tools, scope):
     settings = make_project(tmp_path)
@@ -85,7 +102,7 @@ def test_direct_report_counts_only_active_find_predicates(
     source.write_text("foo(1); foo(2);", encoding="utf-8")
     settings = tmp_path / "sag-config.json"
     settings.write_text(json.dumps({"find_opts": []}), encoding="utf-8")
-    pattern = ["--run-lang", "JavaScript", "--run-pattern", "foo($A)"] if engine == "ast" else ["--run-pattern", "foo"]
+    pattern = ["--lang", "JavaScript", "--pattern", "foo($A)"] if engine == "ast" else ["--pattern", "foo"]
     options = ["--run", engine, *pattern, "--config", str(settings), str(source)]
     if predicate is not None:
         options.extend(["--find", predicate])
@@ -492,8 +509,8 @@ def _mode_arguments(mode: str) -> list[str]:
     if mode == "scan":
         return []
     if mode == "ast":
-        return ["--run", "ast", "--run-lang", "Python", "--run-pattern", "print($A)"]
-    return ["--run", "text", "--run-pattern", "print("]
+        return ["--run", "ast", "--lang", "Python", "--pattern", "print($A)"]
+    return ["--run", "text", "--pattern", "print("]
 
 
 @pytest.mark.parametrize("mode", ["scan", "ast", "text"])
@@ -743,17 +760,17 @@ def test_configured_native_path_is_used_for_direct_and_batched_execution(
     assert {finding["location"]["path"] for finding in native} == {"src/keep.py", "tests/keep.py"}
 
 
-@pytest.mark.parametrize(("expression", "expected"), [("1", {"src/keep.py", "tests/keep.py"}), ("999", set())])
-def test_direct_ast_regex_supports_find_batches(
-    tmp_path: Path, gnu_tools: None, monkeypatch, capsys, expression: str, expected: set[str],
+@pytest.mark.parametrize(("kind", "expected"), [("call", {"src/keep.py", "tests/keep.py"}), ("string", set())])
+def test_direct_ast_kind_supports_find_batches(
+    tmp_path: Path, gnu_tools: None, monkeypatch, capsys, kind: str, expected: set[str],
 ) -> None:
-    """Request: find in Direct AST -> inline regex rules preserve matching and no-match completions."""
+    """Inline kind rules preserve matching and no-match completions in find batches."""
     settings = _selection_project(tmp_path)
     monkeypatch.chdir(tmp_path)
 
     assert cli.main([
         "--config", str(settings), "--find", "name=*.py", "--json",
-        *_mode_arguments("ast"), "--run-regex", expression,
+        *_mode_arguments("ast"), "--kind", kind,
     ]) == 0
 
     output = capsys.readouterr()

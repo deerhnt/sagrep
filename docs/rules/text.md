@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) / Rule authoring
 
-Text rules search literal strings and regular expressions in file contents. Use them for documentation, configuration, logs, and source tokens that should also match inside comments. Save rules when you want reusable scopes, messages, severity, and count conditions. For one-off searches, use [Direct Text](../search/run.md#literal-text-search).
+Text rules search literal strings and regular expressions in file contents. Use them for documentation, configuration, logs, and source tokens that should also match inside comments. Save rules when you want reusable scopes, messages, severity, and count conditions. For one-off searches, use [Run Text mode](../workflows/run.md#literal-text-search).
 
 Use `severity: info`, `severity: warning`, `severity: error`, or `severity: hint`. Reports retain JSON `warning` and display text `Warning`; `hint` stays distinct from `info`. Error findings alone cause report failure.
 
@@ -104,7 +104,7 @@ The missing-marker finding does not add a second file to the summary. Its messag
 
 Use `pattern` when punctuation should be treated literally. For example, changing the dot rule from `regex: '\ba.b\b'` to `pattern: a.b` reduces that rule's findings from two to one. To retain regex mode but match a literal dot, write `regex: 'a\.b'`. Quote backslash-heavy YAML regexes with single quotes so YAML does not interpret the backslashes as double-quoted escape sequences.
 
-Text regex uses Python's `regex` package. Common inline flags are `(?i)` for case-insensitive matching, `(?m)` for line anchors, and `(?s)` for dot across newlines. Direct examples with multiline input are in [Direct Run](../search/run.md#regex-text-search).
+Text regex uses Python's `regex` package. Common inline flags are `(?i)` for case-insensitive matching, `(?m)` for line anchors, and `(?s)` for dot across newlines. Direct examples with multiline input are in [Direct Run](../workflows/run.md#regex-text-search).
 
 YAML Text conditions have explicit expansion rules. `pattern` adds a literal search. `regex` adds a literal search for its raw spelling **and** a regex search. With both fields, all three conditions contribute findings:
 
@@ -118,7 +118,7 @@ regex: '(?i)token'
 
 This rule produces three findings on `notes.txt`: `pattern` finds uppercase `TOKEN`, the regex finds uppercase and lowercase, and the raw literal spelling `(?i)token` is absent. Overlapping results from the conditions are retained.
 
-For a bare `regex: a.b`, the raw literal spelling also occurs, so that rule returns **three** findings here: literal `a.b`, regex `a.b`, and regex `axb`. This behavior is part of the YAML Text contract and also affects `occurs` counts. The tutorial's `\ba.b\b` expression has no raw literal occurrence and returns only its two regex matches. Direct Text's `--run-regex` executes one regex condition and does not add this literal search.
+For a bare `regex: a.b`, the raw literal spelling also occurs, so that rule returns **three** findings here: literal `a.b`, regex `a.b`, and regex `axb`. This behavior is part of the YAML Text contract and also affects `occurs` counts. The tutorial's `\ba.b\b` expression has no raw literal occurrence and returns only its two regex matches. Run Text mode's `--regex` executes one regex condition and does not add this literal search.
 
 ## Scope and count changes
 

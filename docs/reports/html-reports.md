@@ -31,13 +31,13 @@ You can also pipe the release-notes Scan directly into the converter:
 $ sagrep --config=examples/configuration/report-metadata/ --json | sagrep-report
 ```
 
-The resulting `report.html` displays **Release checks** and one warning. For a pipeline without project configuration, use this Direct Text example:
+The resulting `report.html` displays **Release checks** and one warning. For a pipeline without project configuration, use this Run AST mode example:
 
 ```console
-$ sagrep --run=text --run-pattern=TODO examples/basics/text/source/example.txt --json | sagrep-report
+$ sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py --json | sagrep-report
 ```
 
-This creates `report.html` in the working directory. The report contains one Info finding at `examples/basics/text/source/example.txt:1:1`, with the source excerpt `TODO: handle errors`. The converter writes the file without printing a success message. To confirm the file was created, run:
+This creates `report.html` in the working directory. The report contains one Info finding at `examples/basics/ast/source/example.py:1:1`, with the source excerpt `print("debug")`. The converter writes the file without printing a success message. To confirm the file was created, run:
 
 ```console
 $ python -c 'from pathlib import Path; print(Path("report.html").is_file())'

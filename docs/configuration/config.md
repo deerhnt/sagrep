@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) / Configuration
 
-Use this reference to look up `sag-config.json` keys, defaults, and relative path bases. For a complete project you can create and run, start with [Scan Setup](../search/scan.md). For command-line switches, use [CLI Options](cli.md).
+Use this reference to look up `sag-config.json` keys, defaults, and relative path bases. For a complete project you can create and run, start with [Scan Setup](../workflows/scan.md). For command-line switches, use [CLI Options](cli.md).
 
 ## Paths and settings
 
@@ -13,7 +13,7 @@ Ordinary JSON-backed Scan uses two setup files:
 | `sag-config.json` | sagrep's source roots, rule environment, and report limits. | `{"env_path":".","scan_paths":["source"]}` |
 | `sgconfig.yml` | ast-grep's native project settings, pointing to generated rules. | `ruleDirs: [.gen]` |
 
-With `--ignore-config`, JSON is optional and never loaded or created. Scan uses cwd as its source root, `.sag` as its environment, and cwd's `sgconfig.yml` as native config. Native YAML remains required, normally with `ruleDirs: [.sag/.gen]`; missing YAML can still be created after terminal confirmation. Explicit CLI overrides apply; other settings retain defaults. The flag is Scan-only and cannot be combined with `--config`. See [defaults-only Scan](../search/scan.md#scan-without-json-settings).
+With `--ignore-config`, JSON is optional and never loaded or created. Scan uses cwd as its source root, `.sag` as its environment, and cwd's `sgconfig.yml` as native config. Native YAML remains required, normally with `ruleDirs: [.sag/.gen]`; missing YAML can still be created after terminal confirmation. Explicit CLI overrides apply; other settings retain defaults. The flag is Scan-only and cannot be combined with `--config`. See [defaults-only Scan](../workflows/scan.md#scan-without-json-settings).
 
 The settings file is not a place to paste an AST `rule` or an Annotation `dispatch`. Write those in `.yml` rule files. See the complete [three-language setup](../rules/ast.md#1-prepare-a-project).
 
@@ -21,7 +21,7 @@ Relative `--config` paths start at the current working directory. A directory ch
 
 Without `--ignore-config`, CLI Scan checks only these default JSON locations or an explicit filename; it never discovers JSON/YAML recursively. Existing `sgconfig_path` references remain authoritative. Without JSON, YAML defaults to `sgconfig.yml` beside the proposed JSON. Missing selected files trigger a terminal confirmation before layout inference; approval permits creation. Library loading and Direct Run do not prompt or create configuration.
 
-If no source roots can be inferred, setup uses the selected directory as the default scan target (`scan_paths: ["."]`), so an empty directory can be initialized. See [Missing configuration setup](../search/scan.md#missing-configuration-setup).
+If no source roots can be inferred, setup uses the selected directory as the default scan target (`scan_paths: ["."]`), so an empty directory can be initialized. See [Missing configuration setup](../workflows/scan.md#missing-configuration-setup).
 
 For example, [the AST sample settings](../../examples/engines/ast/sag-config.json) select `source` as the target and the settings directory as `env_path`. Its Common rules are in `.rules/`, and Scan creates `.gen/`. A first Scan generates rules; `--no-rules-generation` subsequently checks and reuses them. Stale native rules must be regenerated.
 

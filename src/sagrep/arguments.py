@@ -72,7 +72,7 @@ class DirectTextArguments:
 
     def preview(self, rule: SearchRule, paths: Iterable[Path], *, use_gitignore: bool) -> str:
         """Describe a Direct Text invocation without accessing its targets."""
-        condition = "--run-regex" if rule.is_regex else "--run-pattern"
+        condition = "--regex" if rule.is_regex else "--pattern"
         return shlex.join([
             "sagrep", "--run", "text", f"{condition}={rule.search_value}",
             f"--gitignore={int(use_gitignore)}", "--", *(path.as_posix() for path in paths),
@@ -123,12 +123,21 @@ class ArgumentParserBuilder:
         parser.add_argument(
             "--run",
             choices=("ast", "text"),
+            nargs="?",
+            const="ast",
             default=None,
-            help="Direct AST or Text search; bypass Scan rules.",
+            help="Run AST or Text mode; bare --run selects AST.",
         )
-        parser.add_argument("--run-pattern", help="AST pattern or literal Text condition.")
-        parser.add_argument("--run-regex", help="AST pattern filter or Text regex condition; supports engine-specific inline flags.")
-        parser.add_argument("--run-lang", help="Required language for --run ast; unavailable for Text search.")
+        parser.add_argument("-p", "--pattern", dest="run_pattern", metavar="PATTERN",
+                            help="Direct Run only. Code pattern for AST or literal condition for Text.")
+        parser.add_argument("-l", "--lang", dest="run_lang", metavar="LANG",
+                            help="For --run=ast only. Language name or auto (default: infer from file extension).")
+        parser.add_argument("--selector", metavar="KIND",
+                            help="For --run=ast only. Select a node kind within --pattern.")
+        parser.add_argument("-k", "--kind", metavar="KIND",
+                            help="For --run=ast only. Match a node kind.")
+        parser.add_argument("--regex", dest="run_regex", metavar="EXPRESSION",
+                            help="For --run=text only. Search with a regular expression.")
         parser.add_argument("--strictness", help="Native AST strictness for Scan only.")
         parser.add_argument(
             "--separate", type=int, choices=(0, 1), default=None,
@@ -228,8 +237,8 @@ class CliArgumentParser:
         if args.ignore_config and (args.config is not None or args.run is not None):
             parser.error("--ignore-config is Scan-only and cannot be combined with --config or --run")
         if args.run is None:
-            if any(value is not None for value in (args.run_pattern, args.run_regex, args.run_lang)):
-                parser.error("--run-pattern, --run-regex, and --run-lang require --run")
+            if any(value is not None for value in (args.run_pattern, args.run_regex, args.run_lang, args.selector, args.kind)):
+                parser.error("--pattern, --regex, --lang, --selector, and --kind require --run")
             try:
                 AstGrepArgs().validate_forwarded(extra_args)
             except ValueError as error:
@@ -239,12 +248,21 @@ class CliArgumentParser:
             parser.error(f"unsupported direct-search arguments: {' '.join(extra_args)}")
         self._validate_scan_only_options(parser, args)
         if args.run_regex is not None and not args.run_regex:
-            parser.error("--run-regex must not be empty")
+            parser.error("--regex must not be empty")
         if args.run == "ast":
-            if not args.run_pattern:
-                parser.error("--run ast requires a nonempty --run-pattern")
-            if not args.run_lang or not args.run_lang.strip():
-                parser.error("--run ast requires a nonempty --run-lang")
+            if args.run_regex is not None:
+                parser.error("--regex is only available with --run text")
+            for option, value in (("--pattern", args.run_pattern), ("--kind", args.kind), ("--selector", args.selector)):
+                if value is not None and not value.strip():
+                    parser.error(f"{option} must not be empty")
+            if args.selector is not None and args.run_pattern is None:
+                parser.error("--selector requires --pattern")
+            if args.run_pattern is None and args.kind is None:
+                parser.error("--run ast requires --pattern or --kind")
+            if args.run_lang is None:
+                args.run_lang = "auto"
+            elif not args.run_lang.strip():
+                parser.error("--lang must not be empty")
             return None
         return self._validate_text_arguments(parser, args)
 
@@ -257,10 +275,11 @@ class CliArgumentParser:
             parser.error("--separate is only available in Scan")
 
     def _validate_text_arguments(self, parser: argparse.ArgumentParser, args: argparse.Namespace) -> SearchRule:
-        if args.run_lang is not None:
-            parser.error("--run-lang is only available with --run ast")
+        for option, value in (("--lang", args.run_lang), ("--selector", args.selector), ("--kind", args.kind)):
+            if value is not None:
+                parser.error(f"{option} is only available with --run ast")
         if (args.run_pattern is None) == (args.run_regex is None):
-            parser.error("--run text requires exactly one of --run-pattern or --run-regex")
+            parser.error("--run text requires exactly one of --pattern or --regex")
         try:
             rule = DirectTextArguments().to_rule(args.run_pattern, args.run_regex)
             if rule.is_regex:

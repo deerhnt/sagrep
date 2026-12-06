@@ -105,7 +105,7 @@ Each finding also includes the rule ID and matched location. Scan writes generat
 
 ## Missing Scan configuration
 
-If built-in settings fit your project, `sagrep --ignore-config` skips JSON loading and creation. Native `sgconfig.yml` is still needed, and missing YAML can be created after confirmation. See [Scan without JSON settings](search/scan.md#scan-without-json-settings). The ordinary JSON-backed setup flow follows.
+If built-in settings fit your project, `sagrep --ignore-config` skips JSON loading and creation. Native `sgconfig.yml` is still needed, and missing YAML can be created after confirmation. See [Scan without JSON settings](workflows/scan.md#scan-without-json-settings). The ordinary JSON-backed setup flow follows.
 
 For Scan, you can point sagrep at a source project before creating its setup files. For example, from the directory containing your project:
 
@@ -121,130 +121,11 @@ Create missing configuration files? [y/N]
 
 Enter `y` or `yes` to create only the missing files and continue the same Scan. After approval, sagrep inspects source paths and rule directories, displays the proposed contents and layout, and creates the files if validation succeeds. If no sources can be inferred, setup uses `scan_paths: ["."]` for the selected directory, so empty projects can be initialized. Decline performs no layout inspection or writes. Setup does not create lint rules or rewrite source code. Existing JSON or YAML is preserved.
 
-Non-interactive use never prompts or creates configuration. With missing setup, `--dry-run` previews the proposal but exits 1 without writing; reuse mode (`--no-rules-generation`, including its saved JSON setting) rejects creation. Ambiguous Common rules or native output directories need explicit settings. Direct Run (`--run=ast` and `--run=text`) does not use this setup flow. See [Scan setup](search/scan.md#missing-configuration-setup) for layout rules.
+Non-interactive use never prompts or creates configuration. With missing setup, `--dry-run` previews the proposal but exits 1 without writing; reuse mode (`--no-rules-generation`, including its saved JSON setting) rejects creation. Ambiguous Common rules or native output directories need explicit settings. Direct Run (`--run`, `--run=ast`, or `--run=text`) does not use this setup flow. See [Scan setup](workflows/scan.md#missing-configuration-setup) for layout rules.
 
-## Find a code pattern
+## One-off searches
 
-For a one-off Direct Run without a project setup, pass `--run=ast` or `--run=text`. With ast-grep installed, find JavaScript calls in [calls.js](../examples/engines/ast/source/calls.js):
-
-```console
-$ sagrep --run=ast --run-lang=JavaScript --run-pattern='emit($A)' examples/engines/ast/source/calls.js --json
-```
-
-The report contains three findings in one file. `$A` matches an argument; single quotes prevent the shell from expanding it.
-
-The matches are `emit(1)`, `emit(2)`, and `emit(4)`. To keep only calls with `1` or `2` as the argument, add `--run-regex`:
-
-```console
-$ sagrep --run=ast --run-lang=JavaScript --run-pattern='emit($A)' --run-regex='^emit\([12]\)$' examples/engines/ast/source/calls.js --json=pretty
-```
-
-The complete JSON report shows both matches and their locations:
-
-```json
-{
-  "result": "passed",
-  "fix_required": 0,
-  "warnings": 0,
-  "summary": {
-    "findings": 2,
-    "files": 1,
-    "by_severity": {
-      "error": 0,
-      "warning": 0,
-      "info": 2,
-      "hint": 0
-    }
-  },
-  "findings": [
-    {
-      "rule_id": null,
-      "language": "JavaScript",
-      "severity": "info",
-      "message": "Triggered - ^emit\\([12]\\)$",
-      "search_hint": {
-        "expression": "^emit\\([12]\\)$",
-        "regex": true
-      },
-      "location": {
-        "kind": "match",
-        "path": "examples/engines/ast/source/calls.js",
-        "line": 1,
-        "column": 1,
-        "byte_offset": 0
-      },
-      "matched_text": "emit(1)",
-      "source_excerpt": "emit(1);"
-    },
-    {
-      "rule_id": null,
-      "language": "JavaScript",
-      "severity": "info",
-      "message": "Triggered - ^emit\\([12]\\)$",
-      "search_hint": {
-        "expression": "^emit\\([12]\\)$",
-        "regex": true
-      },
-      "location": {
-        "kind": "match",
-        "path": "examples/engines/ast/source/calls.js",
-        "line": 2,
-        "column": 1,
-        "byte_offset": 9
-      },
-      "matched_text": "emit(2)",
-      "source_excerpt": "emit(2);"
-    }
-  ]
-}
-```
-
-The second finding is `emit(2)` on line 2. The structural pattern is still required. The regex refines the matched node text. AST regex and Text regex use different engines, so their supported syntax can differ.
-
-## Find text
-
-Search the included [example.txt](../examples/basics/text/source/example.txt) with Direct Text:
-
-```console
-$ sagrep --run=text --run-pattern=TODO examples/basics/text/source/example.txt
-```
-
-The result identifies the matched text and its one-based location:
-
-```text
-Result: PASSED (0 errors)
-
-Summary: 1 finding in 1 file
-  Error: 0 / Warning: 0 / Info: 1 / Hint: 0
-
----
-[Info]
-  Triggered - TODO
-  at examples/basics/text/source/example.txt:1:1
-
-  1 | TODO: handle errors
-
-
-Completed.
-```
-
-Use `--run-regex='(?i)todo'` in place of `--run-pattern=TODO` to match case-insensitively. Use `--json` for a machine-readable report. Error findings cause FAILED/exit 1; successful warning/info/hint-only or empty reports are PASSED/exit 0. An execution error also exits 1 and reports the error on stderr.
-
-## Search more than one file
-
-Supply literal target paths after the options. This example searches two text files without selecting a language:
-
-```console
-$ sagrep --run=text --run-pattern=TOKEN examples/engines/text/source/first.txt examples/engines/text/source/second.txt --json
-```
-
-The result contains two findings in two files. If a condition has no matches, the report is still valid:
-
-```console
-$ sagrep --run=text --run-pattern=absent-token examples/basics/text/source/example.txt --json
-```
-
-This returns `{"result":"passed","fix_required":0,"warnings":0,"summary":{"findings":0,"files":0,"by_severity":{"error":0,"warning":0,"info":0,"hint":0}},"findings":[]}` and exits 0. For Direct Run without CLI paths, an explicitly supplied configuration can provide targets; otherwise the current directory is used.
+For an immediate structural search, use `--run --pattern='emit($A)'` with a source path. Bare `--run` selects AST and detects the language from the file extension. For more examples and Text search, see [Direct Run](workflows/run.md).
 
 ## Define your lint rules
 
@@ -262,7 +143,7 @@ If a command returns no findings, verify its selected files before making the pa
 
 For reusable rules, see [Rule Filters and Counts](rules/filters-and-counts.md) and [Annotations](annotations/overview.md). For options and output, see [CLI Options](configuration/cli.md).
 
-## Included Scan and Direct Run examples
+## Included Scan examples
 
 The following examples use the included sample projects from the repository root.
 
@@ -302,112 +183,4 @@ It reports three `emit("TOKEN")` matches in three JavaScript and Python files. T
 
 A report with errors exits **1**; successful warning/info/hint-only and empty reports exit **0**. An execution error also exits **1** with an error on stderr. Invalid arguments exit **2**. See [Output and Exit Codes](reports/output.md) for report fields and diagnostics.
 
-### Try Direct Run
-
-For a one-off search without project setup, search the included [example.txt](../examples/basics/text/source/example.txt) for a literal:
-
-```console
-$ sagrep --run=text --run-pattern=TODO examples/basics/text/source/example.txt
-```
-
-The report shows the match and its location:
-
-```text
-Result: PASSED (0 errors)
-
-Summary: 1 finding in 1 file
-  Error: 0 / Warning: 0 / Info: 1 / Hint: 0
-
----
-[Info]
-  Triggered - TODO
-  at examples/basics/text/source/example.txt:1:1
-
-  1 | TODO: handle errors
-
-
-Completed.
-```
-
-Replace `--run-pattern=TODO` with `--run-regex='(?i)todo'` to match case-insensitively. Direct Text does not require ast-grep.
-
-For machine-readable output, run the original search with `--json=pretty`:
-
-```console
-$ sagrep --run=text --run-pattern=TODO examples/basics/text/source/example.txt --json=pretty
-```
-
-The JSON report contains the same finding:
-
-```json
-{
-  "result": "passed",
-  "fix_required": 0,
-  "warnings": 0,
-  "summary": {
-    "findings": 1,
-    "files": 1,
-    "by_severity": {"error": 0, "warning": 0, "info": 1, "hint": 0}
-  },
-  "findings": [
-    {
-      "rule_id": null,
-      "language": "raw",
-      "severity": "info",
-      "message": "Triggered - TODO",
-      "search_hint": {
-        "expression": "TODO",
-        "regex": false
-      },
-      "location": {
-        "kind": "match",
-        "path": "examples/basics/text/source/example.txt",
-        "line": 1,
-        "column": 1,
-        "byte_offset": 0
-      },
-      "matched_text": "TODO",
-      "source_excerpt": "TODO: handle errors"
-    }
-  ]
-}
-```
-
-With ast-grep on `PATH`, search [calls.js](../examples/engines/ast/source/calls.js) by structure:
-
-```console
-$ sagrep --run=ast --run-lang=JavaScript --run-pattern='emit($A)' examples/engines/ast/source/calls.js
-```
-
-`$A` matches one argument. The complete report is:
-
-```text
-Result: PASSED (0 errors)
-
-Summary: 3 findings in 1 file
-  Error: 0 / Warning: 0 / Info: 3 / Hint: 0
-
----
-[Info]
-  Triggered - emit($A)
-  at examples/engines/ast/source/calls.js:1:1
-
-  1 | emit(1);
-
-[Info]
-  Triggered - emit($A)
-  at examples/engines/ast/source/calls.js:2:1
-
-  2 | emit(2);
-
-[Info]
-  Triggered - emit($A)
-  at examples/engines/ast/source/calls.js:5:3
-
-  5 | emit(4);
-
-
-Completed.
-```
-
-The string `emit(5)` and the comment `emit(6)` are excluded. Single quotes protect `$A` from shell expansion. See [Direct Run](search/run.md) for more patterns and targets.
+For one-off searches, see [Direct Run](workflows/run.md).

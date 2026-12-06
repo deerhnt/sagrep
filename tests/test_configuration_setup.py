@@ -113,7 +113,7 @@ def test_ignore_config_protected_setup_never_writes(tmp_path, monkeypatch, capsy
         assert "Create missing configuration files?" not in output.getvalue()
 
 
-@pytest.mark.parametrize("arguments", [["--config", "other.json"], ["--run", "text", "--run-pattern", "needle"], ["--run", "ast", "--run-pattern", "foo($A)", "--run-lang", "JavaScript"]])
+@pytest.mark.parametrize("arguments", [["--config", "other.json"], ["--run", "text", "--pattern", "needle"], ["--run", "ast", "--pattern", "foo($A)", "--lang", "JavaScript"]])
 def test_ignore_config_rejects_incompatible_modes(tmp_path, monkeypatch, capsys, arguments):
     # Request: Scan-only defaults mode -> Test: reject conflicting config/Run options before filesystem work.
     monkeypatch.chdir(tmp_path)

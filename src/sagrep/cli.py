@@ -5,8 +5,8 @@ Usage:
     python -m sagrep --config sag-config.json --json=pretty
     python -m sagrep --config sag-config.json --json --write result.json
     python -m sagrep --config examples/combined/
-    python -m sagrep --run ast --run-lang JavaScript --run-pattern 'foo($A)' src
-    python -m sagrep --run text --run-regex '(?im)^needle$' src
+    python -m sagrep --run ast --lang JavaScript --pattern 'foo($A)' src
+    python -m sagrep --run text --regex '(?im)^needle$' src
 """
 
 from __future__ import annotations
@@ -125,7 +125,8 @@ class CliApplication:
         if args.run == "ast":
             report = SagrepRunner.run_direct_ast(
                 settings, working_path, diagnostics,
-                args.run_lang, args.run_pattern, args.run_regex, verbose=args.verbose, preview=preview,
+                args.run_lang, args.run_pattern, selector=args.selector, kind=args.kind,
+                verbose=args.verbose, preview=preview,
             )
         else:
             assert text_rule is not None

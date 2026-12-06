@@ -1,54 +1,49 @@
 ---
 name: sagrep-rule
 description: >-
-  Create and adjust sagrep AST rules, Text rules, sagrep YAML extensions (base,
-  languages, file_extensions, occurs, component, dispatch), and YAML or Comment
-  Annotations, with matching and nonmatching validation.
+  Create and adjust sagrep AST rules, Text rules, sagrep YAML extensions (base, languages,
+  file_extensions, occurs, component, dispatch), and YAML or Comment Annotations, with matching and
+  nonmatching validation.
 ---
 
 # sagrep Rules, YAML Extensions, and Annotations
 
 ## Overview
 
-Create, modify, and validate AST rules, Text rules, `sagrep` YAML extensions,
-and YAML or Comment Annotations.
+Create, modify, and validate AST rules, Text rules, `sagrep` YAML extensions, and YAML or Comment
+Annotations.
 
 ## When to use
 
-Use this skill when adding or changing what `sagrep` detects, sharing or
-scoping rules with `sagrep` YAML extensions, wiring reusable AST components, or
-debugging a rule that misses intended matches or reports unexpected ones.
-Preserve existing rule behavior and project settings unless their adjustment is
-part of the request.
+Use this skill when adding or changing what `sagrep` detects, sharing or scoping rules with `sagrep`
+YAML extensions, wiring reusable AST components, or debugging a rule that misses intended matches or
+reports unexpected ones. Preserve existing rule behavior and project settings unless their
+adjustment is part of the request.
 
 ## Rule locations and YAML document types
 
-Authored YAML lives in `.rules/*.yml` (never inside `sag-config.json` or
-generated `.gen/`):
+Authored YAML lives in `.rules/*.yml` (never inside `sag-config.json` or generated `.gen/`):
 
-- **Common rules (`<env_path>/.rules/`):** Shared across the project; relative
-  `files` / `ignores` resolve from the `sgconfig.yml` directory. `dispatch` is
-  invalid here.
-- **Scan rules (`<scan_root>/.rules/`):** Scoped to `<scan_root>/`; relative
-  `files` / `ignores` (such as `./app.py`) resolve from `<scan_root>/`, and
-  omitted/`[]` `files` defaults to `<scan_root>/`. Required for `dispatch`.
-- **`.rules/` exclusion:** `sagrep` excludes matches and report `origin`
-  locations inside any `.rules/` directory before `occurs` counting and report
-  aggregation. A YAML `require` missing-value origin or YAML message appears in
-  reports only when `rules_dir` uses a non-`.rules` name (such as `.checks`).
+- **Common rules (`<env_path>/.rules/`):** Shared across the project; relative `files` / `ignores`
+  resolve from the `sgconfig.yml` directory. `dispatch` is invalid here.
+- **Scan rules (`<scan_root>/.rules/`):** Scoped to `<scan_root>/`; relative `files` / `ignores`
+  (such as `./app.py`) resolve from `<scan_root>/`, and omitted/`[]` `files` defaults to
+  `<scan_root>/`. Required for `dispatch`.
+- **`.rules/` exclusion:** `sagrep` excludes matches and report `origin` locations inside any
+  `.rules/` directory before `occurs` counting and report aggregation. A YAML `require`
+  missing-value origin or YAML message appears in reports only when `rules_dir` uses a non-`.rules`
+  name (such as `.checks`).
 
-Separate multiple YAML documents in one file with `---`. Each document has one
-shape:
+Separate multiple YAML documents in one file with `---`. Each document has one shape:
 
-1. **Rule document:** Ordinary AST (`engine: ast` or omitted, condition under
-   `rule`), reusable AST component (`component: true`), or Text (`engine: text`,
-   top-level `pattern`/`regex`). Declared `id` values must be globally unique
-   across all selected rule files before ID filtering.
-2. **`base` document:** Sole top-level `base` key setting file-local
-   `language`/`languages`, `files`, or `file_extensions` defaults for later
-   documents in the same file (replaced, not merged, by a later `base`).
-3. **`dispatch` document:** Sole top-level `dispatch` key in a Scan rule file
-   that selects AST components (`apply`) or declares YAML Annotations.
+1. **Rule document:** Ordinary AST (`engine: ast` or omitted, condition under `rule`), reusable AST
+   component (`component: true`), or Text (`engine: text`, top-level `pattern`/`regex`). Declared
+   `id` values must be globally unique across all selected rule files before ID filtering.
+2. **`base` document:** Sole top-level `base` key setting file-local `language`/`languages`,
+   `files`, or `file_extensions` defaults for later documents in the same file (replaced, not
+   merged, by a later `base`).
+3. **`dispatch` document:** Sole top-level `dispatch` key in a Scan rule file that selects AST
+   components (`apply`) or declares YAML Annotations.
 
 ## Choose the route
 
@@ -63,18 +58,19 @@ shape:
 
 ### Key differences across engines
 
-- **AST (`rule`):** Structural syntax matching via `ast-grep` (`$A` single node,
-  `$$$ARGS` sequence) and native AST regex. Scan splits multi-match regex AST
-  nodes before `occurs` counting by default (`separate: true`).
-- **Text (`engine: text`):** Raw text search; `language`, `languages`, and
-  `component` are rejected (though `base.languages` is safely ignored). Top-level
-  `regex` runs **both** a raw-literal search and a Python `regex` search, and
-  both count toward `occurs`.
-- **Dynamic Annotations (`fire`, `require`, `deny`):** Syntax-scoped Python `re`
-  or literal text search (comments and Python docstrings excluded; strings
-  searched; `$A` has no special meaning). Use `(regex)` or `/pattern/flags` for
-  regex, and write count options for **when to report** (for example
-  `require(<2): TOKEN` reports when fewer than two matches exist).
+- **AST (`rule`):** Structural syntax matching via `ast-grep` (`$A` single node, `$$$ARGS` sequence)
+  and native AST regex. Scan splits multi-match regex AST nodes before `occurs` counting by default
+  (`separate: true`).
+- **Text (`engine: text`):** Raw text search; `language`, `languages`, and `component` are rejected
+  (though `base.languages` is safely ignored). Top-level `regex` runs **both** a raw-literal search
+  and a Python `regex` search, and both count toward `occurs`.
+- **Dynamic Annotations (`fire`, `require`, `deny`):** Syntax-scoped Python `re` or literal text
+  search (comments and qualifying Python docstrings excluded; strings searched; `$A` has no special
+  meaning). Use `(regex)` or `/pattern/flags` for regex, and write count options for **when to
+  report** (for example `require(<2): TOKEN` reports when fewer than two matches exist).
+- **`occurs` (AST and Text rules):** One total per rule across all selected files, not per file.
+  Write it as the condition that should produce a finding: `gt: 2` reports a violation from the
+  third match, and `eq: 0` reports a missing required pattern.
 
 ### Minimal examples
 
@@ -95,8 +91,8 @@ occurs:
   gte: 1
 ```
 
-`print("hello")` in `src/app.py` or `src/app.js` matches (`no-print-py` /
-`no-print-js`); `log("hello")` and `# print("hello")` do not.
+`print("hello")` in `src/app.py` or `src/app.js` matches (`no-print-py` / `no-print-js`);
+`log("hello")` and a Python comment `# print("hello")` do not.
 
 Source-adjacent Comment Annotation:
 
@@ -107,31 +103,28 @@ class Job:
         print("work")
 ```
 
-With Comment processing enabled in Scan, this reports an `error` origin at the
-marker because `validate` is absent inside `run`; a call in another method does
-not satisfy `run`'s scope.
+With Comment processing enabled in Scan, this reports an `error` origin at the marker because
+`validate` is absent inside `run`; a call in another method does not satisfy `run`'s scope.
 
 ## Author and verify
 
-1. Inspect existing `.rules/` files, declared IDs, `sag-config.json`, and
-   `sgconfig.yml` (`ruleDirs` must match the generated `.gen` path).
-2. Choose the route above and read its reference before combining syntax or
-   moving a pattern across AST, Text, and Annotation engines.
-3. Write minimal conditions with clear `id`, `severity` (`error`, `warning`,
-   `info`, `hint`), and `message`. Preserve unrelated rules and never edit
-   `.gen/` directly.
-4. Run a real Scan (requiring `sagrep` and `ast-grep` on `PATH` or at
-   `ast_grep_bin_path`) without `--no-rules-generation` so `.gen/` regenerates,
-   and inspect exit status, JSON stdout, and stderr separately.
-5. Verify both a matching input and a nonmatching input, plus any scope,
-   `file_extensions`, `occurs` (including zero-match `location: null`), quoting,
-   or `apply` behavior.
+1. Inspect existing `.rules/` files, declared IDs, `sag-config.json`, and `sgconfig.yml` (`ruleDirs`
+   must match the generated `.gen` path).
+2. Choose the route above and read its reference before combining syntax or moving a pattern across
+   AST, Text, and Annotation engines. Prototype an AST pattern with
+   `sagrep --run --pattern='print($A)' FILE --json` before saving it as a rule.
+3. Write minimal conditions with clear `id`, `severity` (`error`, `warning`, `info`, `hint`), and
+   `message`. Preserve unrelated rules and never edit `.gen/` directly.
+4. Run a real Scan (requiring `sagrep` and `ast-grep` on `PATH` or at `ast_grep_bin_path`) without
+   `--no-rules-generation` so `.gen/` regenerates, and inspect exit status, JSON stdout, and stderr
+   separately.
+5. Verify both a matching input and a nonmatching input, plus any scope, `file_extensions`, `occurs`
+   (including zero-match `location: null`), quoting, or `apply` behavior.
 
-Zero findings can mean no selected files, no match, an excluded `.rules/`
-origin, or a rejected `occurs` count. `--dry-run` does not validate native AST
-matching. Error findings exit `1` (`result: "failed"`); warning/info/hint-only
-or empty reports exit `0` (`result: "passed"`); execution errors also exit `1`
-with details on stderr; invalid CLI arguments exit `2`.
+Zero findings can mean no selected files, no match, an excluded `.rules/` origin, or a rejected
+`occurs` count. `--dry-run` does not validate native AST matching. Error findings exit `1`
+(`result: "failed"`); warning/info/hint-only or empty reports exit `0` (`result: "passed"`);
+execution errors also exit `1` with details on stderr; invalid CLI arguments exit `2`.
 
-To trace rule selection, scope, and match counts with `--verbose=2`, see
-[Debug rules and annotations](references/debug.md).
+To trace rule selection, scope, and match counts with `--verbose=2`, see [Debug rules and
+annotations](references/debug.md).

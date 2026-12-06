@@ -118,7 +118,7 @@ const label = "TOKEN";
 
 The first finds uppercase `TOKEN`. The next two select case-insensitive regex matching. The last looks for the literal slashes and `i`, so it does not match the ordinary `TOKEN` string. Quoted Comment values preserve literal intent unless `regex` is explicitly selected. YAML scalar quoting behaves differently; see [YAML Annotations](yaml.md#file-scope-language-and-declaration-order).
 
-The comment's own `TOKEN` does not count. Comments, marker expressions, and qualifying Python docstrings are excluded; ordinary string values are included. To search all raw file text, including comments, use a [Text rule](../rules/text.md) or [direct Text search](../search/run.md).
+The comment's own `TOKEN` does not count. Comments, marker expressions, and qualifying Python docstrings are excluded; ordinary string values are included. To search all raw file text, including comments, use a [Text rule](../rules/text.md) or [direct Text search](../workflows/run.md).
 
 ## Combine matching directives, messages, and AST components
 
@@ -137,7 +137,7 @@ If all you need is a message, no search pattern or AST component is required. `@
 
 ## When a comment appears to be ignored
 
-1. Check that the file is under a configured source root and has a recognized Annotation extension. A language for Direct AST does not register a new Comment language.
+1. Check that the file is under a configured source root and has a recognized Annotation extension. A language for Run AST mode does not register a new Comment language.
 2. Check `no_annotations` and `--no-annotations`. The CLI flag disables this route, including Comment messages and apply selection.
 3. Check the resolved scope and the count that triggers a finding. By default, `@require` stays silent if it finds a match, and `@deny` stays silent if it finds none.
 4. Check whether the value appears only in excluded comments/docstrings.

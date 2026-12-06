@@ -13,7 +13,7 @@ The installed ast-grep determines AST language support, which is not limited to 
 - [Project README](../README.md) — what sagrep does and how to install it.
 - [Getting started](getting-started.md) — install sagrep and run your first scan.
 - [Supported languages](languages.md) — language support, extensions, and examples.
-- [Workflows and engines](search/scan.md#workflows-and-engines) — see how Scan and Direct Run use rules, annotations, and engines.
+- [Workflows and engines](workflows/scan.md#workflows-and-engines) — see how Scan and Direct Run use rules, annotations, and engines.
 - [How sagrep uses ast-grep](why-sagrep.md#how-sagrep-uses-ast-grep) — see where AST matching fits into a Scan.
 - [Skills](skills.md) — use sagrep with an AI coding assistant.
 
@@ -38,8 +38,8 @@ Set up sagrep and choose command-line options.
 
 Run configured lint rules or search for a one-off pattern.
 
-- [Scan](search/scan.md) — run saved rules and annotations.
-- [Direct Run](search/run.md) — search for an AST or text pattern from the command line.
+- [Scan](workflows/scan.md) — run saved rules and annotations.
+- [Direct Run](workflows/run.md) — search for an AST pattern with `--run` or a text pattern with `--run=text`.
 - [Filter files and rules](search/filtering.md) — select which files and rules to use.
 - [AST path compatibility](search/ast-path-compatibility.md) — configure path spelling for ast-grep.
 

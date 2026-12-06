@@ -6,7 +6,7 @@ Scan runs reusable YAML rules. AST rules match code structure with ast-grep; Tex
 
 Use this page for rule discovery and filters. For complete AST authoring instructions, including every setup file and three languages, read [AST Rules](ast.md). For `dispatch` and source comments, read [YAML and Comment Annotations](../annotations/overview.md).
 
-For an independent Text project, use [Text Rules](text.md). For the setup files, optional JSON, and path bases, use [Scan Setup](../search/scan.md).
+For an independent Text project, use [Text Rules](text.md). For the setup files, optional JSON, and path bases, use [Scan Setup](../workflows/scan.md).
 
 ## Follow a Scan from inputs to findings
 

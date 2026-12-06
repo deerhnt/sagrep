@@ -33,24 +33,24 @@ class DirectRun:
         )
 
     def run_ast(
-        self, settings: DirectRunSettings, language: str, pattern: str, regex: str | None, *, verbose: int | None = None,
+        self, settings: DirectRunSettings, language: str, pattern: str | None, *,
+        selector: str | None = None, kind: str | None = None, verbose: int | None = None,
         preview: Callable[[str], None] | None = None,
     ) -> Report | None:
         """Execute or preview ast-grep, preserving its match units."""
         self._log_configuration(settings, "ast")
         find_builder = self._find_builder(settings)
         command = self._ast_search.command_for_pattern(
-            settings, self._working_path, language, pattern, regex, verbose, find_builder,
+            settings, self._working_path, language, pattern, verbose, find_builder, selector=selector, kind=kind,
         )
         if self._preview(command.create(), preview):
             return None
         selected = self._ast_search.select_paths(command, find_builder is not None)
         raw = self._ast_search.search(command, PreTransformer(), selected, multiple_arrays=find_builder is not None)
         self._diagnostics.log_stage("direct.ast", matches=len(raw))
-        findings = self.finding_converter.transform_direct_run_ast(
-            raw, regex if regex is not None else pattern,
-            input_base_path=self._working_path, is_regex=regex is not None,
-        )
+        expression = pattern if pattern is not None else kind
+        assert expression is not None
+        findings = self.finding_converter.transform_direct_run_ast(raw, expression, input_base_path=self._working_path)
         return self._report(findings, selected if settings.find_opts else None)
 
     def run_text(

@@ -37,7 +37,7 @@ def test_report_metadata(tmp_path, monkeypatch, capsys, direct, metadata):
     config.write_text(json.dumps(config_values), encoding="utf-8")
     arguments = ["--config", str(config)]
     if direct:
-        arguments += ["--run", "text", "--run-pattern", "token", "source.txt"]
+        arguments += ["--run", "text", "--pattern", "token", "source.txt"]
     expected = {key: metadata[key] for key in ("title",) if metadata.get(key, "").strip()}
 
     assert cli.main(arguments) == 0
@@ -64,7 +64,7 @@ def test_invalid_report_metadata(tmp_path, capsys, meta, error):
     source = tmp_path / "source.txt"
     source.write_text("token\n", encoding="utf-8")
 
-    assert cli.main(["--config", str(config), "--run", "text", "--run-pattern", "token", str(source)]) == 1
+    assert cli.main(["--config", str(config), "--run", "text", "--pattern", "token", str(source)]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
     assert error in captured.err
@@ -75,7 +75,7 @@ def test_text_dry_run_uses_posix_target_paths(tmp_path: Path, capsys) -> None:
     source.write_text("token\n", encoding="utf-8")
 
     assert cli.main([
-        "--run", "text", "--run-pattern", "token", "--dry-run", str(source),
+        "--run", "text", "--pattern", "token", "--dry-run", str(source),
     ]) == 0
 
     captured = capsys.readouterr()
@@ -91,7 +91,7 @@ def test_stdout_reports_use_utf8_with_a_legacy_stream(project, output_format, ne
     monkeypatch.setattr(cli.sys, "stdout", stream)
 
     options = ["--json"] if output_format == "json" else []
-    assert cli.main(["--config", str(project), "--run", "ast", "--run-pattern", "token", "--run-lang", "JavaScript", *options]) == 0
+    assert cli.main(["--config", str(project), "--run", "ast", "--pattern", "token", "--lang", "JavaScript", *options]) == 0
 
     stream.flush()
     raw = buffer.getvalue()
@@ -131,7 +131,7 @@ def project(tmp_path: Path, monkeypatch) -> Path:
     ])
 ])
 def test_formats_are_identical_across_destinations(project, format_name, destination, diagnostics, monkeypatch, capsys) -> None:
-    options = ["--config", str(project), "--run", "ast", "--run-pattern", "token", "--run-lang", "JavaScript", *diagnostics]
+    options = ["--config", str(project), "--run", "ast", "--pattern", "token", "--lang", "JavaScript", *diagnostics]
     if format_name:
         options += ["--json" if format_name == "json" else f"--json={format_name}"]
     target = project.parent / "output.json"
@@ -168,8 +168,8 @@ def test_formats_are_identical_across_destinations(project, format_name, destina
 
 def test_color_option_colors_text_output(project, capsys) -> None:
     assert cli.main([
-        "--config", str(project), "--run", "ast", "--run-pattern", "token",
-        "--run-lang", "JavaScript", "--color",
+        "--config", str(project), "--run", "ast", "--pattern", "token",
+        "--lang", "JavaScript", "--color",
     ]) == 0
     text = capsys.readouterr().out
     assert text.startswith("Result: \x1b[32mPASSED\x1b[0m (")
@@ -186,7 +186,7 @@ def test_direct_json_output_settings_omit_disabled_field(tmp_path, monkeypatch, 
     (tmp_path / "source.txt").write_text("token", encoding="utf-8")
     settings = tmp_path / "settings.json"
     settings.write_text(json.dumps({"json_output": disabled}), encoding="utf-8")
-    assert cli.main(["--config", str(settings), "--run", "text", "--run-pattern", "token", "--json", "source.txt"]) == 0
+    assert cli.main(["--config", str(settings), "--run", "text", "--pattern", "token", "--json", "source.txt"]) == 0
     finding = json.loads(capsys.readouterr().out)["findings"][0]
     for field in ("search_hint", "matched_text", "source_excerpt"):
         assert (field in finding) == (field not in disabled)
@@ -199,7 +199,7 @@ def test_invalid_json_output_settings_are_reported(tmp_path, monkeypatch, capsys
     (tmp_path / "source.txt").write_text("token", encoding="utf-8")
     settings = tmp_path / "settings.json"
     settings.write_text(json.dumps({"json_output": value}), encoding="utf-8")
-    options = ["--run", "text", "--run-pattern", "token", "source.txt"] if direct else []
+    options = ["--run", "text", "--pattern", "token", "source.txt"] if direct else []
     assert cli.main(["--config", str(settings), "--json", *options]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
@@ -211,7 +211,7 @@ def test_json_output_settings_do_not_change_text_output(tmp_path, monkeypatch, c
     (tmp_path / "source.txt").write_text("token", encoding="utf-8")
     settings = tmp_path / "settings.json"
     settings.write_text("{}", encoding="utf-8")
-    args = ["--config", str(settings), "--run", "text", "--run-pattern", "token", "source.txt"]
+    args = ["--config", str(settings), "--run", "text", "--pattern", "token", "source.txt"]
     assert cli.main(args) == 0
     expected = capsys.readouterr().out
     settings.write_text(json.dumps({"json_output": {
@@ -223,8 +223,8 @@ def test_json_output_settings_do_not_change_text_output(tmp_path, monkeypatch, c
 
 def test_color_option_does_not_change_json_output(project, capsys) -> None:
     assert cli.main([
-        "--config", str(project), "--run", "ast", "--run-pattern", "token",
-        "--run-lang", "JavaScript", "--json", "--color",
+        "--config", str(project), "--run", "ast", "--pattern", "token",
+        "--lang", "JavaScript", "--json", "--color",
     ]) == 0
     text = capsys.readouterr().out
     assert "\x1b[" not in text
@@ -236,8 +236,8 @@ def test_json_color_setting_colors_text_when_cli_flag_is_omitted(project, capsys
     settings["color"] = True
     project.write_text(json.dumps(settings), encoding="utf-8")
     assert cli.main([
-        "--config", str(project), "--run", "ast", "--run-pattern", "token",
-        "--run-lang", "JavaScript",
+        "--config", str(project), "--run", "ast", "--pattern", "token",
+        "--lang", "JavaScript",
     ]) == 0
     assert "\x1b[36m[Info]\x1b[0m" in capsys.readouterr().out
 
@@ -245,7 +245,7 @@ def test_json_color_setting_colors_text_when_cli_flag_is_omitted(project, capsys
 @pytest.mark.parametrize("options", [
     ["--json=yaml"], ["--json="], ["--unknown-output-option"],
 ])
-@pytest.mark.parametrize("search_options", [[], ["--run", "text", "--run-pattern", "token"]])
+@pytest.mark.parametrize("search_options", [[], ["--run", "text", "--pattern", "token"]])
 def test_invalid_output_options_fail_explicitly(options, search_options, tmp_path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
     with pytest.raises(SystemExit) as error:
@@ -258,7 +258,7 @@ def test_invalid_output_options_fail_explicitly(options, search_options, tmp_pat
 
 
 def test_pretty_json_is_independent_of_verbose(project, capsys) -> None:
-    assert cli.main(["--config", str(project), "--run", "ast", "--run-pattern", "token", "--run-lang", "JavaScript", "--json=pretty", "--verbose=1"]) == 0
+    assert cli.main(["--config", str(project), "--run", "ast", "--pattern", "token", "--lang", "JavaScript", "--json=pretty", "--verbose=1"]) == 0
     text = capsys.readouterr().out
     assert text == json.dumps(json.loads(text), ensure_ascii=False, indent=2) + "\n"
 
@@ -266,7 +266,7 @@ def test_pretty_json_is_independent_of_verbose(project, capsys) -> None:
 def test_bare_json_preserves_the_following_path(tmp_path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
     (tmp_path / "source.txt").write_text("token", encoding="utf-8")
-    assert cli.main(["--run", "text", "--run-pattern", "token", "--json", "source.txt"]) == 0
+    assert cli.main(["--run", "text", "--pattern", "token", "--json", "source.txt"]) == 0
     text = capsys.readouterr().out
     assert text.count("\n") == 1
     assert json.loads(text)["findings"][0]["location"]["path"] == "source.txt"
@@ -275,12 +275,12 @@ def test_bare_json_preserves_the_following_path(tmp_path, monkeypatch, capsys) -
 def test_removed_option_after_boundary_is_a_literal_path(tmp_path, monkeypatch, capsys) -> None:
     monkeypatch.chdir(tmp_path)
     (tmp_path / "--format").write_text("token", encoding="utf-8")
-    assert cli.main(["--run", "text", "--run-pattern", "token", "--json", "--", "--format"]) == 0
+    assert cli.main(["--run", "text", "--pattern", "token", "--json", "--", "--format"]) == 0
     assert json.loads(capsys.readouterr().out)["findings"][0]["location"]["path"] == "--format"
 
 
 def test_write_failure_is_reported(project, capsys) -> None:
-    assert cli.main(["--config", str(project), "--run", "ast", "--run-pattern", "token", "--run-lang", "JavaScript", "--write", str(project.parent / "missing" / "output.txt")]) == 1
+    assert cli.main(["--config", str(project), "--run", "ast", "--pattern", "token", "--lang", "JavaScript", "--write", str(project.parent / "missing" / "output.txt")]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
     assert "sagrep error:" in captured.err
@@ -293,7 +293,7 @@ def test_stdout_encoding_failure_is_reported(project, monkeypatch, capsys) -> No
             return super().write(text)
 
     monkeypatch.setattr(cli.sys, "stdout", AsciiStream())
-    assert cli.main(["--config", str(project), "--run", "ast", "--run-pattern", "token", "--run-lang", "JavaScript"]) == 1
+    assert cli.main(["--config", str(project), "--run", "ast", "--pattern", "token", "--lang", "JavaScript"]) == 1
     assert "sagrep error:" in capsys.readouterr().err
 
 
@@ -304,7 +304,7 @@ def test_serialization_failure_is_reported(project, monkeypatch, capsys) -> None
     # Inject failure at serialization, after native execution has produced valid JSON.
     from sagrep.output_build import renderers
     monkeypatch.setattr(renderers.JsonRenderer, "render", fail)
-    assert cli.main(["--config", str(project), "--run", "ast", "--run-pattern", "token", "--run-lang", "JavaScript", "--json"]) == 1
+    assert cli.main(["--config", str(project), "--run", "ast", "--pattern", "token", "--lang", "JavaScript", "--json"]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
     assert "Cannot serialize report" in captured.err
@@ -355,7 +355,7 @@ def test_direct_excerpt_config_limits_only_text_lines(tmp_path, monkeypatch, cap
         '{"output_excerpt_lines_max":3,"output_lines_max":0,"output_text_max":0}', encoding="utf-8",
     )
     monkeypatch.chdir(tmp_path)
-    options = ["--run", "text", "--run-regex", "(?s)line1.*line7", "--config", "settings.json", "source.txt"]
+    options = ["--run", "text", "--regex", "(?s)line1.*line7", "--config", "settings.json", "source.txt"]
     assert cli.main(options) == 0
     text = capsys.readouterr().out
     assert "  1 | line1\n  2 | line2\n  ...\n  7 | line7\n" in text

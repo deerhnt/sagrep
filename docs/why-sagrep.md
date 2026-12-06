@@ -28,13 +28,13 @@ sagrep delegates structural matches to [ast-grep](https://ast-grep.github.io/). 
 
 The YAML settings apply at different levels. Use `occurs` when a rule needs a total across its selected files, such as reporting a required call that never appears. Use `base` to share files, extensions, or languages among subsequent rules in one YAML file. Use `component: true` with `apply` when a named AST rule should run only where an annotation selects it. A dynamic Comment Annotation can express a requirement scoped to a single method.
 
-During [Scan](search/scan.md), sagrep handles the project workflow:
+During [Scan](workflows/scan.md), sagrep handles the project workflow:
 
 1. **Select files and prepare checks.** Project settings determine which files and rule directories to use. sagrep prepares native AST rules for ast-grep and loads the YAML Text rules and annotation declarations.
 2. **Evaluate checks.** sagrep uses the AST matches returned by ast-grep, searches file contents for Text rules, and evaluates annotations in their declared scope. Match-count conditions can report a violation even when the AST matcher returns zero results.
 3. **Combine findings and set the exit status.** Each finding has a severity and, when available, a source or declaration location. An error finding makes Scan exit with status `1`. [Report format and exit codes](reports/output.md)
 
-Use [Direct Run](search/run.md) to try a single AST or Text condition from the command line. Direct AST uses ast-grep for structural matching. The results can help you refine a pattern before saving it as a YAML rule for repeated use.
+Use [Direct Run](workflows/run.md) to try a single AST or Text condition from the command line. Run AST mode uses ast-grep for structural matching. The results can help you refine a pattern before saving it as a YAML rule for repeated use.
 
 | Your review rule | What sagrep adds | Section |
 | --- | --- | --- |
@@ -281,34 +281,9 @@ Completed.
 
 [JavaScript file](../examples/annotations/comments/common/source/sample.js) · [Comment Annotations](annotations/comments.md)
 
-## Search without any setup (Direct Run)
+## Search without setup
 
-Use **Direct Run** for a one-off AST or Text search with a condition supplied on the command line.
-
-```console
-$ sagrep --run=text --run-pattern=Needle examples/extends/string_search/data/first.txt
-```
-
-The report points to line 1. Regular expressions work too.
-
-```text
-Result: PASSED (0 errors)
-
-Summary: 1 finding in 1 file
-  Error: 0 / Warning: 0 / Info: 1 / Hint: 0
-
----
-[Info]
-  Triggered - Needle
-  at examples/extends/string_search/data/first.txt:1:1
-
-  1 | Needle and token
-
-
-Completed.
-```
-
-[Sample file](../examples/extends/string_search/data/first.txt) · [Direct Run examples](search/run.md#literal-text-search)
+For a one-off AST or Text condition, use [Direct Run](workflows/run.md).
 
 ## Use the results in review and CI
 

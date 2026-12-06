@@ -4,7 +4,7 @@
 
 AST Search finds code by structure. For example, `emit($A)` finds calls with one argument even when spacing differs; it does not find the same text inside a comment. Save AST conditions in YAML to reuse them across a project, assign messages and severity, and combine their findings with findings from other rules and annotations. Sagrep also provides [extended directives](#configure-ast-rules-with-extended-directives) to share defaults, select files and languages, count matches, and reuse rules.
 
-This guide builds a complete Scan project for **JavaScript, Python, and PHP**. For a one-off command without YAML, start with [Getting Started](../getting-started.md#find-a-code-pattern). For Text rules and count conditions, see [Rule Filters and Counts](filters-and-counts.md).
+This guide builds a complete Scan project for **JavaScript, Python, and PHP**. For a one-off command without YAML, start with [Direct Run](../workflows/run.md#structural-ast-search). For Text rules and count conditions, see [Rule Filters and Counts](filters-and-counts.md).
 
 ## 1. Prepare a project
 

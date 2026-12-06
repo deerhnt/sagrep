@@ -42,11 +42,11 @@ def _runner(root: Path, *, extra_args: list[str] | None = None) -> SagrepRunner:
 
 
 @pytest.mark.parametrize("options", [
-    ["--run=ast", "--run-lang=JavaScript", "--run-pattern=probe()"],
-    ["--run=ast", "--run-lang=JavaScript", "--run-pattern=probe()", r"--run-regex=^probe\(\)$"],
-    ["--run=text", "--run-pattern=probe"],
-    ["--run=text", r"--run-regex=^probe\(\)"],
-], ids=["ast", "ast-regex", "text", "text-regex"])
+    ["--run=ast", "--lang=JavaScript", "--pattern=probe()"],
+    ["--run=ast", "--lang=JavaScript", "--pattern=probe()", "--kind=call_expression"],
+    ["--run=text", "--pattern=probe"],
+    ["--run=text", r"--regex=^probe\(\)"],
+], ids=["ast", "ast-kind", "text", "text-regex"])
 @pytest.mark.parametrize("targets, expected", [
     ([RESERVED], set()),
     (["src/child/.rules"], set()),
@@ -135,8 +135,8 @@ def test_run_counts_only_eligible_selected_files(tmp_path, monkeypatch, capsys, 
     _write(tmp_path, ORDINARY, "probe();\n")
     _write(tmp_path, RESERVED, "probe();\n")
     monkeypatch.chdir(tmp_path)
-    options = ["--run=ast", "--run-lang=JavaScript", "--run-pattern=probe()"] if engine == "ast" else [
-        "--run=text", "--run-pattern=probe",
+    options = ["--run=ast", "--lang=JavaScript", "--pattern=probe()"] if engine == "ast" else [
+        "--run=text", "--pattern=probe",
     ]
 
     assert cli.main([*options, "--find=name=*.js", "--json", "src"]) == 0
@@ -178,7 +178,7 @@ def test_text_run_keeps_an_independently_selected_symlink_destination(tmp_path, 
     except OSError as error:
         pytest.skip(f"Cannot create a symbolic link: {error}")
     monkeypatch.chdir(tmp_path)
-    options = ["--run=text", "--run-pattern=probe", "--json", "--"]
+    options = ["--run=text", "--pattern=probe", "--json", "--"]
 
     assert cli.main([*options, RESERVED]) == 0
     assert json.loads(capsys.readouterr().out)["findings"] == []
@@ -199,8 +199,8 @@ def test_run_excludes_a_rule_directory_alias_to_an_ordinary_directory(tmp_path, 
     else:
         alias.symlink_to(ordinary.parent, target_is_directory=True)
     monkeypatch.chdir(tmp_path)
-    options = ["--run=ast", "--run-lang=JavaScript", "--run-pattern=probe()"] if engine == "ast" else [
-        "--run=text", "--run-pattern=probe",
+    options = ["--run=ast", "--lang=JavaScript", "--pattern=probe()"] if engine == "ast" else [
+        "--run=text", "--pattern=probe",
     ]
     options += [*find, "--json", "--"]
     alias_file = (alias / ordinary.name).relative_to(tmp_path).as_posix()

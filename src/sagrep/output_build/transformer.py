@@ -49,7 +49,7 @@ class PreTransformer:
         self._explicit_patterns = dict(patterns) if patterns is not None else {}
 
     def parse_json(self, raw_stdout: str, *, multiple_arrays: bool = False) -> list[JsonObject]:
-        """Validate native arrays; accept a batch sequence only for explicit find-backed scans."""
+        """Validate native arrays; accept a sequence when the caller batches files."""
         if not raw_stdout.strip():
             return []
         decoder = json.JSONDecoder()
@@ -244,10 +244,10 @@ class FindingConverter:
         self._diagnostics = diagnostics
 
     def transform_direct_run_ast(
-        self, findings: list[JsonObject], pattern: str, *, input_base_path: Path, is_regex: bool = False,
+        self, findings: list[JsonObject], expression: str, *, input_base_path: Path,
     ) -> list[Finding]:
         """Convert native direct matches with the user's hint and no managed rule identity."""
-        hint: SearchHint = {"expression": pattern, "regex": is_regex}
+        hint: SearchHint = {"expression": expression, "regex": False}
         converted = [self._transform_finding(finding, input_base_path, hint=hint) for finding in findings]
         for finding in converted:
             finding["rule_id"] = None

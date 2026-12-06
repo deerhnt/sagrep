@@ -62,13 +62,13 @@ def _search_options(mode: str, engine: str, condition: str) -> list[str]:
         return []
     options = ["--run", engine]
     if engine == "ast":
-        options += ["--run-lang", "Python", "--run-pattern", "needle()"]
+        options += ["--lang", "Python", "--pattern", "needle()"]
         if condition == "regex":
-            options += ["--run-regex", r"^needle\(\)$"]
+            options += ["--kind", "call"]
     elif condition == "regex":
-        options += ["--run-regex", r"needle\(\)"]
+        options += ["--regex", r"needle\(\)"]
     else:
-        options += ["--run-pattern", "needle()"]
+        options += ["--pattern", "needle()"]
     return options
 
 
@@ -84,7 +84,7 @@ def test_real_search_gitignore_results(
     tmp_path: Path, git_template: Path, engine: str, mode: str, condition: str, use_gitignore: bool | None, with_gitignore: bool,
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Request: Gitignore ON/OFF in each mode -> recursive literal/regex results match Git's ignored set."""
+    """Compare each search mode's results with Git's ignored paths."""
     settings = _write_project(tmp_path, git_template, engine, with_gitignore, condition)
     ignored = subprocess.run(
         ["git", "-C", str(tmp_path), "ls-files", "--others", "--ignored", "--exclude-standard", "-z"],

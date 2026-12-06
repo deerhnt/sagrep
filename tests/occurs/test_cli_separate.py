@@ -64,9 +64,9 @@ def test_separate_precedence_uses_the_existing_config_merge(
 @pytest.mark.parametrize("dryrun", [False, True])
 def test_run_rejects_the_scan_only_separate_option(engine: str, value: str, dryrun: bool, capsys) -> None:
     """Request: keep Run unsupported -> reject explicit values before reading a missing config."""
-    arguments = ["--run", engine, "--run-pattern", "token", "--config", "missing.json", "--separate", value]
+    arguments = ["--run", engine, "--pattern", "token", "--config", "missing.json", "--separate", value]
     if engine == "ast":
-        arguments.extend(["--run-lang", "JavaScript"])
+        arguments.extend(["--lang", "JavaScript"])
     if dryrun:
         arguments.append("--dry-run")
 

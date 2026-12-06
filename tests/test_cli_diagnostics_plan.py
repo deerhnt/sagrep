@@ -175,7 +175,7 @@ def test_scan_rejects_invalid_yaml_batches(tmp_path: Path, document: str, capsys
 def test_dry_run_displays_run_command_without_native_executable(tmp_path: Path, monkeypatch, capsys) -> None:
     settings = _project(tmp_path)
     monkeypatch.setenv("PATH", "")
-    assert cli.main(["--config", str(settings), "--run", "ast", "--run-pattern", "foo($A)", "--run-lang", "JavaScript", "--dry-run", "--json"]) == 0
+    assert cli.main(["--config", str(settings), "--run", "ast", "--pattern", "foo($A)", "--lang", "JavaScript", "--dry-run", "--json"]) == 0
     assert capsys.readouterr().out.startswith("ast-grep run --json=compact ")
 
 
@@ -399,7 +399,7 @@ def test_verbose_source_locations_are_relative(tmp_path: Path, monkeypatch, caps
 def test_native_json_selection_remains_supported(tmp_path: Path, capsys) -> None:
     settings = _project(tmp_path)
     (tmp_path / "source" / "data.json").write_text('{"name": "needle"}', encoding="utf-8")
-    assert cli.main(["--config", str(settings), "--run", "ast", "--run-lang", "Json", "--run-pattern", '"needle"', "--json"]) == 0
+    assert cli.main(["--config", str(settings), "--run", "ast", "--lang", "Json", "--pattern", '"needle"', "--json"]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["summary"]["findings"] == 1
 
@@ -407,7 +407,7 @@ def test_native_json_selection_remains_supported(tmp_path: Path, capsys) -> None
 def test_run_diagnostics_do_not_claim_annotation_zero_matches(tmp_path: Path, capsys) -> None:
     settings = _project(tmp_path)
     assert cli.main([
-        "--config", str(settings), "--run", "ast", "--run-lang", "JavaScript", "--run-pattern", "foo($A)",
+        "--config", str(settings), "--run", "ast", "--lang", "JavaScript", "--pattern", "foo($A)",
         "--verbose", "--log-output", "none", "--json",
     ]) == 0
     captured = capsys.readouterr()
@@ -442,7 +442,7 @@ def test_command_stdout_uses_utf8_independent_of_initial_encoding(tmp_path: Path
     stream = io.TextIOWrapper(output, encoding="ascii")
     with monkeypatch.context() as patch:
         patch.setattr(sys, "stdout", stream)
-        assert cli.main(["--config", str(settings), "--dry-run", "--run", "ast", "--run-lang", "JavaScript", "--run-pattern", root.name]) == 0
+        assert cli.main(["--config", str(settings), "--dry-run", "--run", "ast", "--lang", "JavaScript", "--pattern", root.name]) == 0
     stream.flush()
     command = output.getvalue().decode("utf-8")
     assert root.name in command
@@ -455,7 +455,7 @@ def test_command_stdout_uses_utf8_independent_of_initial_encoding(tmp_path: Path
     pytest.param(["--verbose=1", "--log-output", "none"], marks=pytest.mark.detailed),
     pytest.param(["--verbose=2", "--log-output", "stderr"], marks=pytest.mark.detailed),
     pytest.param(["--json", "--verbose=2", "--log-level", "ERROR"], marks=pytest.mark.detailed),
-    pytest.param(["--run", "ast", "--run-lang", "JavaScript", "--run-pattern", "console.log($A)"], marks=pytest.mark.detailed),
+    pytest.param(["--run", "ast", "--lang", "JavaScript", "--pattern", "console.log($A)"], marks=pytest.mark.detailed),
 ])
 def test_reference_examples_execute_in_isolated_copy(tmp_path: Path, monkeypatch, capsys, options: list[str]) -> None:
     examples = Path(__file__).resolve().parents[1] / "examples" / "combined"
