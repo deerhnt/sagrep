@@ -10,6 +10,8 @@
 <a href="https://pypi.org/project/sagrep/"><img alt="Number of PyPI downloads" src="https://img.shields.io/pypi/dm/sagrep.svg"></a>
 <img alt="GitHub code size in bytes" src="https://img.shields.io/github/languages/code-size/deerhnt/sagrep">
 <a href="https://pypi.org/project/sagrep/"><img alt="Supported Python versions" src="https://img.shields.io/pypi/pyversions/sagrep.svg"></a>
+<a href="https://pypi.org/project/sagrep/"><img alt="PyPI - Wheel" src="https://img.shields.io/pypi/wheel/sagrep"></a>
+<a href="https://socket.dev/pypi/package/sagrep"><img alt="Socket.dev" src="https://img.shields.io/badge/Report-Socket.dev-7036fe?logo=socket&logoColor=white"></a>
 <a href="https://sagrep.deerh.workers.dev/"><img alt="sagrep documentation" src="https://img.shields.io/badge/Docs-Website-73DC8C"></a>
 
 </div>
