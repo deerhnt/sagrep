@@ -1,0 +1,15 @@
+id: size-guard-long-method-php
+language: Php
+severity: warning
+message: Method spans at least 12 lines. Extract validation, mapping, or side effects into focused collaborators.
+rule:
+  kind: method_declaration
+  regex: '(?:[^\r\n]*(?:\r?\n)){11,}'
+---
+id: size-guard-fat-controller-php
+language: Php
+severity: warning
+message: Class spans at least 28 lines. Split this controller by use case or application service boundary.
+rule:
+  kind: class_declaration
+  regex: '(?:[^\r\n]*(?:\r?\n)){27,}'

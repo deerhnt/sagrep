@@ -1,0 +1,22 @@
+/* Representative utility-style rules plus one legacy semantic class. */
+.bg-white {
+  background: white;
+}
+
+.text-gray-500 {
+  color: #6b7280;
+}
+
+.p-6 {
+  padding: 1.5rem;
+}
+
+.legacy-card {
+  background: white;
+  font-size: 16px;
+  margin: 0 auto;
+}
+
+.w-full {
+  width: 100%;
+}

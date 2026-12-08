@@ -493,6 +493,8 @@ See the [documentation index](https://github.com/deerhnt/sagrep/blob/master/docs
 
 The [example catalog](https://github.com/deerhnt/sagrep/blob/master/examples/README.md) groups runnable projects by rules, annotations, configuration, and Python usage. Each sample explains its inputs, command, and expected result.
 
+For larger, production-like projects, use the [advanced examples](advanced-examples/README.md). They cover span limits, required comments, CSS and Tailwind policies, frontend quality, Python correctness, Java lifecycle checks, Python annotations, occurrence gates, and ticketed TODO workflows.
+
 ## Skills
 
 sagrep includes two skills for AI coding assistants. The skills explain how to use the CLI and verify findings while working in a codebase.

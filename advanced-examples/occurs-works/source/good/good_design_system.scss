@@ -1,0 +1,43 @@
+@layer reset, base, components, utilities;
+
+@use "tokens/colors";
+@import "legacy/mixins";
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-400.woff2") format("woff2");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-700.woff2") format("woff2");
+  font-weight: 700;
+}
+
+.action-card {
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  transition: transform 150ms ease;
+}
+
+.action-button {
+  background-color: var(--color-primary);
+  color: var(--color-on-primary);
+
+  &:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+.sr-only {
+  position: absolute !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-card {
+    transition: none;
+  }
+}

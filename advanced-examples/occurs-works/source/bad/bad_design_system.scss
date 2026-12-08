@@ -1,0 +1,48 @@
+@layer reset, base, components, utilities;
+@layer base, components, utilities;
+
+@import "legacy/mixins";
+@import "legacy/buttons";
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-300.woff2") format("woff2");
+  font-weight: 300;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-400.woff2") format("woff2");
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-500.woff2") format("woff2");
+  font-weight: 500;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-600.woff2") format("woff2");
+  font-weight: 600;
+}
+
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-700.woff2") format("woff2");
+  font-weight: 700;
+}
+
+.action-card {
+  background-color: #ffffff;
+  color: #111827;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 6px #000000 !important;
+  transition: transform 150ms ease;
+}
+
+.action-button {
+  background-color: #2563eb !important;
+  color: var(--color-on-primary);
+}

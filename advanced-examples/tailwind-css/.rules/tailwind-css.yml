@@ -1,0 +1,26 @@
+id: tailwind-css-html-class-allowlist
+engine: text
+severity: warning
+message: Use a representative Tailwind utility in HTML `class` attributes instead of a custom utility.
+files: ['source/**/*.html']
+regex: '(?m)\bclass\s*=\s*["''](?=[^"'']*(?:(?<=["''])|(?<=\s))(?!(?:(?:[a-z]+:))*(?:container|mx-auto|block|inline|flex|grid|hidden|items-(?:start|center|end)|justify-(?:start|center|end|between)|gap-\d+|[mp][trblxy]?-(?:\d+|px|auto)|max-w-(?:\d+|xs|sm|md|lg|xl|[2-7]xl|full|screen)|w-(?:\d+|auto|full|screen)|h-(?:\d+|auto|full|screen)|space-[xy]-\d+|border(?:-(?:t|r|b|l|x|y))?|rounded(?:-(?:none|sm|md|lg|xl|2xl|3xl|full))?|bg-(?:white|black|transparent|slate-\d+|gray-\d+|red-\d+|blue-\d+|green-\d+|yellow-\d+)|shadow(?:-(?:sm|md|lg|xl|2xl))?|text-(?:white|black|slate-\d+|gray-\d+|red-\d+|blue-\d+|green-\d+|yellow-\d+|xs|sm|base|lg|xl|[2-9]xl|left|center|right)|font-(?:thin|light|normal|medium|semibold|bold))(?=\s|["'']))[A-Za-z0-9!:/._\[\]#%(),-]+)[^"'']*["'']'
+occurs:
+  gte: 1
+---
+id: tailwind-css-dense-class
+engine: text
+severity: warning
+message: This non-Tailwind CSS class has three or more common style declarations. Prefer focused Tailwind utilities or split the concern.
+files: ['source/**/*.css']
+regex: '(?ms)^[ \t]*\.(?!(?:bg|text|font|leading|rounded|shadow|border|w|h|max-w|m|p|mx|my|mt|mr|mb|ml|px|py|pt|pr|pb|pl|space|gap|grid|flex|block|hidden|items|justify)(?:-|$))[a-z][\w-]*[^{]*\{(?=(?:[^}]*(?:^|;)[ \t]*(?:background(?:-color)?|color|font-family|font-size|font-weight|line-height|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|width|height|display|position|border(?:-[a-z-]+)?|gap|grid-template-columns)\s*:){3,})[^}]*\}'
+occurs:
+  gte: 1
+---
+id: tailwind-css-scss-dense-class
+engine: text
+severity: warning
+message: This non-Tailwind SCSS class has three or more common style declarations. Prefer focused Tailwind utilities or split the concern.
+files: ['source/**/*.scss']
+regex: '(?ms)^[ \t]*\.(?!(?:bg|text|font|leading|rounded|shadow|border|w|h|max-w|m|p|mx|my|mt|mr|mb|ml|px|py|pt|pr|pb|pl|space|gap|grid|flex|block|hidden|items|justify)(?:-|$))[a-z][\w-]*[^{]*\{(?=(?:[^}]*(?:^|;)[ \t]*(?:background(?:-color)?|color|font-family|font-size|font-weight|line-height|margin(?:-[a-z]+)?|padding(?:-[a-z]+)?|width|height|display|position|border(?:-[a-z-]+)?|gap|grid-template-columns)\s*:){3,})[^}]*\}'
+occurs:
+  gte: 1

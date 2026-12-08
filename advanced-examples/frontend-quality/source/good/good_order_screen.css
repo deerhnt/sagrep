@@ -1,0 +1,20 @@
+.order-screen {
+  min-height: 100vh;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: color 120ms linear, background-color 120ms linear;
+}
+
+.checkout-button {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-radius: 6px;
+}

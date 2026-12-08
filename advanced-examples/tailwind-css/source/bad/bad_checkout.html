@@ -1,0 +1,33 @@
+<main class="mx-auto max-w-3xl p-6">
+  <!-- BAD example: custom checkout-heading is not a Tailwind utility. -->
+  <header class="mb-6 checkout-heading">
+    <!-- BAD example: custom checkout-title is not a Tailwind utility. -->
+    <h1 class="text-2xl font-bold checkout-title">Checkout</h1>
+    <p class="text-sm text-gray-500">Review your order before payment.</p>
+  </header>
+  <!-- BAD marker: the violation is the custom class in the next class list. -->
+  <!-- BAD example: custom-checkout-card is not a Tailwind utility. -->
+  <section class="rounded-xl custom-checkout-card bg-white shadow-sm p-6">
+    <div class="space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-gray-500">Subtotal</span>
+        <strong class="text-base font-medium">$120.00</strong>
+      </div>
+      <div class="flex items-center justify-between">
+        <span class="text-sm text-gray-500">Shipping</span>
+        <strong class="text-base font-medium">$8.00</strong>
+      </div>
+      <div class="border-t pt-4 flex items-center justify-between">
+        <span class="text-lg font-bold">Total</span>
+        <strong class="text-xl font-bold">$128.00</strong>
+      </div>
+      <!-- BAD example: custom-pay-button is not a Tailwind utility. -->
+      <button class="rounded custom-pay-button bg-blue-600 px-4 py-2 text-white">
+        Pay now
+      </button>
+    </div>
+  </section>
+  <footer class="mt-4 text-center text-xs text-gray-500">
+    Secure payment
+  </footer>
+</main>

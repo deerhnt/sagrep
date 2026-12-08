@@ -1,0 +1,28 @@
+id: css-policy-no-inline-style
+engine: text
+severity: warning
+message: Move inline `style` declarations into an approved CSS utility or stylesheet.
+files: ['source/**/*.html']
+regex: '\bstyle\s*=\s*["''][^"'']*["'']'
+occurs:
+  gte: 1
+---
+id: css-policy-lowercase-html-class
+engine: text
+severity: warning
+message: Use lowercase kebab-case class tokens in HTML.
+files: ['source/**/*.html']
+regex: '\bclass\s*=\s*["''][^"'']*(?<![A-Za-z0-9_-])[A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*(?![A-Za-z0-9_-])[^"'']*["'']'
+occurs:
+  gte: 1
+---
+id: css-policy-lowercase-stylesheet-class
+engine: text
+severity: warning
+message: Use lowercase kebab-case class selectors in CSS and SCSS.
+files:
+  - 'source/**/*.css'
+  - 'source/**/*.scss'
+regex: '(?m)^[ \t]*\.[A-Za-z0-9_-]*[A-Z][A-Za-z0-9_-]*\b'
+occurs:
+  gte: 1

@@ -1,0 +1,20 @@
+#checkout-panel {
+  min-height: 100vh;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  transition: all 120ms linear;
+}
+
+.checkout-button {
+  background: #2563eb;
+  color: #ffffff !important;
+  border-radius: 6px;
+}

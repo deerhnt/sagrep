@@ -1,0 +1,31 @@
+id: frontend-quality-test-no-only
+language: TypeScript
+severity: error
+message: "Remove .only() from tests so the complete suite executes in CI."
+rule:
+  pattern: $TEST.only($$$ARGS)
+---
+id: frontend-quality-test-no-focused-alias
+language: TypeScript
+severity: error
+message: "Remove fit() or fdescribe() aliases that restrict test execution."
+rule:
+  any:
+    - pattern: fit($$$ARGS)
+    - pattern: fdescribe($$$ARGS)
+---
+id: frontend-quality-test-no-set-timeout
+language: TypeScript
+severity: warning
+message: "Avoid raw setTimeout() in tests; use fake timers or deterministic async assertions."
+rule:
+  pattern: setTimeout($$$ARGS)
+---
+id: frontend-quality-test-skip-ratchet
+language: TypeScript
+severity: warning
+message: "More than one skipped test remains in this suite. Fix or remove an existing skip before adding another."
+rule:
+  pattern: $TEST.skip($$$ARGS)
+occurs:
+  gt: 1

@@ -1,0 +1,34 @@
+base:
+  language: Python
+  files: [./archive/extractor.py]
+---
+dispatch:
+  items:
+    - apply: py-no-shell-true
+    - deny(error): extractall(
+    - fire(warning): pickle.loads
+    - deny(error): /os\.system\s*\(/
+    - fire(warning): tempfile.mktemp
+---
+base:
+  language: Python
+  files: [./config/loader.py]
+---
+dispatch:
+  items:
+    - apply: py-no-eval-exec
+    - deny(error): /yaml\.load\s*\([^,)]+\)/
+    - deny(error): /hashlib\.(?:md5|sha1)\s*\(/
+    - fire(warning): /random\.(?:choice|randint|random)\s*\(/
+    - deny(warning): /os\.chmod\s*\([^,]+,\s*0o?777\s*\)/
+---
+base:
+  language: Python
+  files: [./sync/http_client.py, ./sync/file_writer.py]
+---
+dispatch:
+  items:
+    - require(error, <2): encoding=
+    - deny(warning): /http:\/\/(?!localhost)/
+    - fire(warning): /logging\.(?:debug|info|warning)\s*\(\s*f["']/
+    - deny(error): /ssl\._create_unverified_context/

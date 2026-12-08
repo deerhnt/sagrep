@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.checkout-page {
+  @apply mx-auto min-h-screen max-w-3xl bg-gray-50 p-6;
+}
+
+.checkout-header {
+  @apply mb-6 space-y-2;
+}
+
+.checkout-card {
+  @apply rounded-xl bg-white p-6 shadow-sm;
+}
+
+.order-list {
+  @apply divide-y divide-gray-200 space-y-4;
+}
+
+.order-row {
+  @apply flex items-center justify-between gap-4 py-2;
+}
+
+.checkout-total {
+  @apply flex items-center justify-between border-t border-gray-200 pt-4 text-lg font-bold;
+}
+
+.checkout-button {
+  @apply mt-6 w-full rounded bg-blue-600 px-4 py-3 font-medium text-white hover:bg-blue-700;
+}
+
+.checkout-footer {
+  @apply mt-4 text-center text-xs text-gray-500;
+}
+
+@media (min-width: 640px) {
+  .checkout-page {
+    @apply p-8;
+  }
+}

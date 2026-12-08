@@ -36,6 +36,7 @@ Run a normal Scan before reusing generated rules with `--no-rules-generation`.
 | Configuration | [JSON field selection](extends/#json-field-selection) | Omit hint or source-content fields with `json_output`. |
 | Complete project | [Combined](combined/) | A larger project with rules, annotations, and sources. |
 | Python module | [String search](extends/string_search/) | Search an in-memory string and five sample files. |
+| Advanced projects | [Production-like examples](../advanced-examples/README.md) | Larger runnable projects for rules, annotations, quality gates, and workflows. |
 
 See [Rule Examples](rules/README.md) for rule guides and
 [Python string search guide](../docs/python/string-search.md) for expected module output.

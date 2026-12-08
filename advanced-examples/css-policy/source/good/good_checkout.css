@@ -1,0 +1,25 @@
+/* Good: class selectors use lowercase kebab-case. */
+.checkout-panel {
+  background: white;
+  border: 1px solid #e5e7eb;
+}
+
+.checkout-header {
+  margin-bottom: 1.5rem;
+}
+
+.checkout-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.checkout-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.checkout-footer {
+  color: #6b7280;
+  text-align: center;
+}
+

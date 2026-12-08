@@ -1,0 +1,23 @@
+$border-color: #e5e7eb;
+$muted-color: #6b7280;
+
+// Good: class selectors use lowercase kebab-case.
+.checkout-summary {
+  border-color: $border-color;
+  font-weight: 600;
+}
+
+.summary-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+}
+
+.summary-footer {
+  color: $muted-color;
+  text-align: center;
+}

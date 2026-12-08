@@ -1,0 +1,23 @@
+/* Representative utility-style rules plus one legacy semantic class. */
+.bg-white {
+  background: white;
+}
+
+.text-gray-500 {
+  color: #6b7280;
+}
+
+.p-6 {
+  padding: 1.5rem;
+}
+
+.account-summary {
+  background-color: white;
+  font-weight: 600;
+  line-height: 1.5;
+  padding: 1rem;
+}
+
+.w-full {
+  width: 100%;
+}

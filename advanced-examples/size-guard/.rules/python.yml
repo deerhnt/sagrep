@@ -1,0 +1,19 @@
+id: size-guard-long-method-py
+language: Python
+severity: warning
+message: Method spans at least 12 lines. Extract validation, mapping, or side effects into focused collaborators.
+rule:
+  all:
+    - kind: function_definition
+    - inside:
+        kind: class_definition
+        stopBy: end
+  regex: '(?:[^\r\n]*(?:\r?\n)){11,}'
+---
+id: size-guard-fat-controller-py
+language: Python
+severity: warning
+message: Class spans at least 28 lines. Split this controller by use case or application service boundary.
+rule:
+  kind: class_definition
+  regex: '(?:[^\r\n]*(?:\r?\n)){27,}'

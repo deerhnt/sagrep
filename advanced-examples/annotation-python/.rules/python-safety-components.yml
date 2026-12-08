@@ -1,0 +1,25 @@
+id: py-no-shell-true
+component: true
+language: Python
+severity: error
+message: "Avoid shell=True in subprocess calls; pass an argument list to prevent shell injection."
+rule:
+  pattern: subprocess.$FN($$$ARGS, shell=True)
+---
+id: py-no-broad-except
+component: true
+language: Python
+severity: error
+message: "Do not silence failures with `except Exception: pass`."
+rule:
+  pattern: "try:\n  $$$TRY\nexcept Exception:\n  pass"
+---
+id: py-no-eval-exec
+component: true
+language: Python
+severity: error
+message: "Avoid eval() and exec() on dynamic configuration or input values."
+rule:
+  any:
+    - pattern: eval($$$ARGS)
+    - pattern: exec($$$ARGS)

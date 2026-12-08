@@ -1,0 +1,44 @@
+id: python-type-ignore-ratchet
+engine: text
+severity: warning
+message: "More than two `# type: ignore` suppressions remain. Fix an existing suppression before adding a new one."
+files: ['source/**/*.py']
+regex: '#\s*type:\s*ignore\b'
+occurs:
+  gt: 2
+---
+id: python-no-cover-ratchet
+engine: text
+severity: warning
+message: "More than one `# pragma: no cover` exclusion exists. Keep test-coverage exclusions from growing."
+files: ['source/**/*.py']
+regex: '#\s*pragma:\s*no\s+cover\b'
+occurs:
+  gt: 1
+---
+id: python-typing-cast-threshold
+language: Python
+severity: warning
+message: "Three or more typing.cast() calls indicate weak static boundaries. Narrow the types instead of casting."
+rule:
+  pattern: cast($$$ARGS)
+occurs:
+  gte: 3
+---
+id: python-logging-basicconfig-singleton
+language: Python
+severity: error
+message: "Call logging.basicConfig() exactly once at application startup. Duplicate calls silently no-op or conflict."
+rule:
+  pattern: logging.basicConfig($$$ARGS)
+occurs:
+  ne: 1
+---
+id: python-sigterm-handler-required
+language: Python
+severity: error
+message: "Register a signal.SIGTERM handler so the worker drains in-flight jobs on shutdown."
+rule:
+  pattern: signal.signal(signal.SIGTERM, $$$ARGS)
+occurs:
+  eq: 0

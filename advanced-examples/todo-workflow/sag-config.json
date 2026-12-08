@@ -1,0 +1,6 @@
+{
+  "env_path": ".",
+  "scan_paths": ["source/bad"],
+  "no_annotations": false
+}
+
