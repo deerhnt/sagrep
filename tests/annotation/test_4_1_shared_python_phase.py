@@ -17,9 +17,9 @@ import regex
 from sagrep.annotation import CommentMarkerDiscovery, DetectedMarker
 from sagrep.config_rule.config_loader import ConfigLoader
 from tests.annotation.support import ObservedRunner
-from sagrep.string_search import SearchMatch, SearchRule
-from sagrep.string_search.matching import RuleCompiler, TextMatcher
-from sagrep.string_search.preparation import FileSelector
+from sagrep.raw_search import SearchMatch, SearchRule
+from sagrep.raw_search.matching import RuleCompiler, RawMatcher
+from sagrep.raw_search.preparation import FileSelector
 
 
 def _runner(
@@ -46,8 +46,8 @@ def _runner(
     return ObservedRunner(config, loader.initialize(config, working_path=root))
 
 
-def _string_rule(rule_id: str, pattern: str, files: str = "source/*.js") -> str:
-    return f"---\nid: {rule_id}\nengine: text\nfiles: ['{files}']\npattern: '{pattern}'\n"
+def _raw_rule(rule_id: str, pattern: str, files: str = "source/*.js") -> str:
+    return f"---\nid: {rule_id}\nengine: raw\nfiles: ['{files}']\npattern: '{pattern}'\n"
 
 
 def _execute_empty(
@@ -63,7 +63,7 @@ def _execute_empty(
     monkeypatch.setattr(runner._command, "execute", execute)
 
 
-def test_shared_phase_reads_once_for_overlapping_string_rules_and_marker_inventory(
+def test_shared_phase_reads_once_for_overlapping_raw_rules_and_marker_inventory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     source_root = tmp_path / "source"
@@ -71,7 +71,7 @@ def test_shared_phase_reads_once_for_overlapping_string_rules_and_marker_invento
     source = source_root / "a.js"
     data = "// café @fire: needle\r\n".encode() + b"const x = 'needle';\r\n"
     source.write_bytes(data)
-    runner = _runner(tmp_path, _string_rule("first", "needle") + _string_rule("second", "needle", "source/a.js"))
+    runner = _runner(tmp_path, _raw_rule("first", "needle") + _raw_rule("second", "needle", "source/a.js"))
     inventories: list[list[str]] = []
     select_roots = FileSelector.select_roots
 
@@ -99,16 +99,16 @@ def test_shared_phase_reads_once_for_overlapping_string_rules_and_marker_invento
     assert phase.source_paths == (source.resolve(),)
     assert reads[str(source)] == 1
     assert inventories == [[str(source.resolve())]]
-    assert [[len(group.matches) for group in spec] for spec in phase.string_results] == [[2], [2]]
+    assert [[len(group.matches) for group in spec] for spec in phase.raw_results] == [[2], [2]]
     assert phase.marker_groups[0][0].detected_text.encode() == data[:data.index(b"\r\n")]
     assert output["summary"]["findings"] == 5
 
 
 @pytest.mark.parametrize(
-    "include_string_rule", [False, True], ids=["no-string-rules", "no-string-targets"],
+    "include_raw_rule", [False, True], ids=["no-raw-rules", "no-raw-targets"],
 )
 def test_comment_inventory_does_not_depend_on_string_targets(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, include_string_rule: bool,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, include_raw_rule: bool,
 ) -> None:
     component_rule = (
         "id: selected\n"
@@ -117,7 +117,7 @@ def test_comment_inventory_does_not_depend_on_string_targets(
         "rule: {kind: string, regex: needle}\n"
     )
     yaml_text = component_rule + (
-        _string_rule("missing", "needle", "source/missing*.js") if include_string_rule else ""
+        _raw_rule("missing", "needle", "source/missing*.js") if include_raw_rule else ""
     )
     runner = _runner(tmp_path, yaml_text)
     source = tmp_path / "source" / "a.js"
@@ -129,13 +129,13 @@ def test_comment_inventory_does_not_depend_on_string_targets(
     phase = runner.inputs.sources
     assert phase.source_paths == (source.resolve(),)
     assert phase.marker_groups[0][0].detected_text == "// @apply: selected"
-    assert all(not result.matches for spec in phase.string_results for result in spec)
+    assert all(not result.matches for spec in phase.raw_results for result in spec)
 
 
-def test_no_annotations_keeps_string_search_without_discovery_or_marker_only_reads(
+def test_no_annotations_keeps_raw_search_without_discovery_or_marker_only_reads(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    runner = _runner(tmp_path, _string_rule("text", "needle", "source/a.js"), no_annotations=True)
+    runner = _runner(tmp_path, _raw_rule("text", "needle", "source/a.js"), no_annotations=True)
     source = tmp_path / "source" / "a.js"
     source.write_text("// @fire: needle\n", encoding="utf-8")
     (source.parent / "unused.py").write_text("# @fire: needle\n", encoding="utf-8")
@@ -149,27 +149,27 @@ def test_no_annotations_keeps_string_search_without_discovery_or_marker_only_rea
     phase = runner.inputs.sources
     assert phase.source_paths == (source.resolve(),)
     assert phase.marker_groups == ((),)
-    assert len(phase.string_results[0][0].matches) == 1
+    assert len(phase.raw_results[0][0].matches) == 1
 
 
 def test_file_jobs_receive_only_their_applicable_conditions(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    runner = _runner(tmp_path, _string_rule("first", "alpha", "source/a.js") + _string_rule("second", "beta", "source/b.js"))
+    runner = _runner(tmp_path, _raw_rule("first", "alpha", "source/a.js") + _raw_rule("second", "beta", "source/b.js"))
     for name in ["a.js", "b.js"]:
         (tmp_path / "source" / name).write_text("alpha beta", encoding="utf-8")
     seen: dict[str, int] = {}
-    original = TextMatcher.search
-    def search(self: TextMatcher, text: str, source_path: str, patterns: tuple[regex.Pattern[str], ...]) -> list[list[SearchMatch]]:
+    original = RawMatcher.search
+    def search(self: RawMatcher, text: str, source_path: str, patterns: tuple[regex.Pattern[str], ...]) -> list[list[SearchMatch]]:
         seen[Path(source_path).name] = len(patterns)
         return original(self, text, source_path, patterns)
-    monkeypatch.setattr(TextMatcher, "search", search)
+    monkeypatch.setattr(RawMatcher, "search", search)
     _execute_empty(runner, monkeypatch)
 
     runner.run()
 
     assert seen == {"a.js": 1, "b.js": 1}
-    groups = runner.inputs.sources.string_results
+    groups = runner.inputs.sources.raw_results
     assert [Path(spec[0].matches[0].source_path).name for spec in groups] == ["a.js", "b.js"]
 
 
@@ -205,7 +205,7 @@ def test_source_jobs_run_on_worker_threads_in_stable_inventory_order(
 def test_no_rules_gen_runs_source_phase_without_changing_generated_yaml(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    runner = _runner(tmp_path, _string_rule("text", "needle"), no_rules_gen=True)
+    runner = _runner(tmp_path, _raw_rule("text", "needle"), no_rules_gen=True)
     (tmp_path / "source" / "a.js").write_text("// @fire: needle\n", encoding="utf-8")
     generated = runner.env.gen_path / "retained.yml"
     generated.parent.mkdir()
@@ -215,13 +215,13 @@ def test_no_rules_gen_runs_source_phase_without_changing_generated_yaml(
     runner.run()
 
     assert generated.read_text(encoding="utf-8") == "# retained empty AST cache\n"
-    assert len(runner.inputs.sources.string_results[0][0].matches) == 1
+    assert len(runner.inputs.sources.raw_results[0][0].matches) == 1
 
 
 def test_repeated_runs_replace_internal_phase_results(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    runner = _runner(tmp_path, _string_rule("text", "needle"))
+    runner = _runner(tmp_path, _raw_rule("text", "needle"))
     source = tmp_path / "source" / "a.js"
     source.write_text("// @fire: needle\n", encoding="utf-8")
     _execute_empty(runner, monkeypatch)
@@ -231,13 +231,13 @@ def test_repeated_runs_replace_internal_phase_results(
     runner.run()
 
     assert runner.inputs.sources.marker_groups == ((),)
-    assert runner.inputs.sources.string_results[0][0].matches == ()
+    assert runner.inputs.sources.raw_results[0][0].matches == ()
 
 
 def test_omitted_string_scope_searches_configured_directories_recursively(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    runner = _runner(tmp_path, "id: fallback\nengine: text\npattern: needle\n", no_annotations=True)
+    runner = _runner(tmp_path, "id: fallback\nengine: raw\npattern: needle\n", no_annotations=True)
     source = tmp_path / "source" / "nested" / "a.js"
     source.parent.mkdir()
     source.write_text("needle", encoding="utf-8")
@@ -245,13 +245,13 @@ def test_omitted_string_scope_searches_configured_directories_recursively(
 
     runner.run()
 
-    assert runner.inputs.sources.string_results[0][0].matches[0].source_path == str(source.resolve())
+    assert runner.inputs.sources.raw_results[0][0].matches[0].source_path == str(source.resolve())
 
 
 def test_distinct_string_conditions_are_compiled_once_across_files(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    runner = _runner(tmp_path, _string_rule("first", "needle") + _string_rule("second", "needle"))
+    runner = _runner(tmp_path, _raw_rule("first", "needle") + _raw_rule("second", "needle"))
     for name in ["a.js", "b.js"]:
         (tmp_path / "source" / name).write_text("needle", encoding="utf-8")
     compiled: list[str] = []
@@ -265,13 +265,13 @@ def test_distinct_string_conditions_are_compiled_once_across_files(
     runner.run()
 
     assert compiled == ["needle"]
-    assert [len(spec[0].matches) for spec in runner.inputs.sources.string_results] == [2, 2]
+    assert [len(spec[0].matches) for spec in runner.inputs.sources.raw_results] == [2, 2]
 
 
 def test_unsupported_root_sources_are_not_read_for_marker_discovery(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    runner = _runner(tmp_path, _string_rule("plain", "needle", "source/a.txt"))
+    runner = _runner(tmp_path, _raw_rule("plain", "needle", "source/a.txt"))
     selected = tmp_path / "source" / "a.txt"
     selected.write_text("@fire: needle", encoding="utf-8")
     unselected = selected.parent / "b.txt"
@@ -288,7 +288,7 @@ def test_unsupported_root_sources_are_not_read_for_marker_discovery(
     phase = runner.inputs.sources
     assert phase.source_paths == (selected.resolve(),)
     assert phase.marker_groups == ((),)
-    assert len(phase.string_results[0][0].matches) == 1
+    assert len(phase.raw_results[0][0].matches) == 1
 
 
 def test_source_read_failure_prevents_final_yaml_and_ast_execution(
@@ -318,7 +318,7 @@ def test_native_ast_runs_once_after_shared_source_phase(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     rule = "---\nid: native\nlanguage: JavaScript\nseverity: warning\nmessage: Native match\nrule: {kind: string}\n"
-    runner = _runner(tmp_path, _string_rule("text", "needle") + rule)
+    runner = _runner(tmp_path, _raw_rule("text", "needle") + rule)
     (tmp_path / "source" / "a.js").write_text("// @fire: needle\nconst value = 'needle';\n", encoding="utf-8")
     executions: list[int] = []
     original = runner._command.execute
@@ -333,13 +333,13 @@ def test_native_ast_runs_once_after_shared_source_phase(
     assert executions == [1]
     assert result["summary"]["findings"] == 4
     assert [item["rule_id"] for item in result["findings"]] == ["native", "text", "text", None]
-    assert len(runner.inputs.sources.string_results[0][0].matches) == 2
+    assert len(runner.inputs.sources.raw_results[0][0].matches) == 2
 
 
-def test_string_searcher_does_not_import_annotation_or_runner_owners() -> None:
+def test_raw_searcher_does_not_import_annotation_or_runner_owners() -> None:
     import ast
     import inspect
-    import sagrep.string_search.searcher as searcher_module
+    import sagrep.raw_search.searcher as searcher_module
 
     tree = ast.parse(inspect.getsource(searcher_module))
     modules = [node.module or "" for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]
@@ -354,7 +354,7 @@ def test_literal_configured_file_scope_preserves_glob_metacharacters(
     source.parent.mkdir()
     source.write_text("// @fire: needle\n", encoding="utf-8")
     runner = _runner(
-        tmp_path, "id: fallback\nengine: text\npattern: needle\n",
+        tmp_path, "id: fallback\nengine: raw\npattern: needle\n",
         source_roots=(source,),
     )
     _execute_empty(runner, monkeypatch)
@@ -362,10 +362,10 @@ def test_literal_configured_file_scope_preserves_glob_metacharacters(
     runner.run()
 
     assert runner.inputs.sources.source_paths == (source.resolve(),)
-    assert len(runner.inputs.sources.string_results[0][0].matches) == 1
+    assert len(runner.inputs.sources.raw_results[0][0].matches) == 1
 
 
-def test_no_annotations_without_string_rules_performs_no_source_reads(
+def test_no_annotations_without_raw_rules_performs_no_source_reads(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     runner = _runner(tmp_path, no_annotations=True)
@@ -414,8 +414,8 @@ def test_marker_only_jobs_between_string_jobs_keep_condition_grouping(
     (source_root / "b-text.js").write_text('const value = "alpha";', encoding="utf-8")
     (source_root / "d-text.js").write_text('const value = "beta";', encoding="utf-8")
     runner = _runner(tmp_path,
-        _string_rule("alpha-rule", "alpha", "source/b-text.js")
-        + _string_rule("beta-rule", "beta", "source/d-text.js"),
+        _raw_rule("alpha-rule", "alpha", "source/b-text.js")
+        + _raw_rule("beta-rule", "beta", "source/d-text.js"),
     )
     _execute_empty(runner, monkeypatch)
 
@@ -425,7 +425,7 @@ def test_marker_only_jobs_between_string_jobs_keep_condition_grouping(
     assert [path.name for path in phase.source_paths] == [
         "a-marker.js", "b-text.js", "c-marker.js", "d-text.js",
     ]
-    assert [[match.matched_text for match in group[0].matches] for group in phase.string_results] == [
+    assert [[match.matched_text for match in group[0].matches] for group in phase.raw_results] == [
         ["alpha"], ["beta"],
     ]
     assert [bool(markers) for markers in phase.marker_groups] == [True, False, True, False]
@@ -434,7 +434,7 @@ def test_marker_only_jobs_between_string_jobs_keep_condition_grouping(
 
 def test_repeated_source_scans_do_not_retain_previous_matches(tmp_path: Path) -> None:
     from sagrep.process.source_scanner import SourceScanner
-    from sagrep.string_search import PathSpec
+    from sagrep.raw_search import PathSpec
 
     path = tmp_path / "source.js"
     path.write_text('// @fire: token\nconst value = "token";', encoding="utf-8")
@@ -444,8 +444,8 @@ def test_repeated_source_scans_do_not_retain_previous_matches(tmp_path: Path) ->
     path.write_text('const value = "other";', encoding="utf-8")
     second = processor.scan(specs)
 
-    assert len(first.string_results[0][0].matches) == 2
+    assert len(first.raw_results[0][0].matches) == 2
     assert len(first.marker_groups[0]) == 1
     assert second.source_paths == (path.resolve(),)
-    assert second.string_results[0][0].matches == ()
+    assert second.raw_results[0][0].matches == ()
     assert second.marker_groups == ((),)

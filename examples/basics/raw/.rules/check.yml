@@ -1,0 +1,5 @@
+id: no-todo
+engine: raw
+severity: warning
+message: Resolve the TODO
+pattern: TODO

@@ -14,22 +14,22 @@ Use `--verbose` to see how sagrep selected files, evaluated rules, and produced 
 
 The levels are cumulative, subject to severity filtering. Level 3 output is verbose and for troubleshooting only (not a stable API format). Start at level 1 and increase it when you need more detail. `--verbose` accepts only levels 1, 2, and 3; it is a CLI option, not a JSON setting.
 
-## Trace a direct Text search
+## Trace a direct Raw search
 
-Install sagrep and run the following from the repository root. The [sample file](../../examples/engines/text/source/regex/first.txt) contains the whole words `TOKEN` and `token`. The regex ignores case with `(?i)` and uses `\b` to skip partial matches such as `TOKEN42`. Run Text mode does not require ast-grep.
+Install sagrep and run the following from the repository root. The [sample file](../../examples/engines/raw/source/regex/first.txt) contains the whole words `TOKEN` and `token`. The regex ignores case with `(?i)` and uses `\b` to skip partial matches such as `TOKEN42`. Run Raw mode does not require ast-grep.
 
 ```console
-$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=1 --json
-$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=2 --json
-$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=3 --log-output=none --json
+$ sagrep --run=raw --regex='(?i)\btoken\b' examples/engines/raw/source/regex/first.txt --verbose=1 --json
+$ sagrep --run=raw --regex='(?i)\btoken\b' examples/engines/raw/source/regex/first.txt --verbose=2 --json
+$ sagrep --run=raw --regex='(?i)\btoken\b' examples/engines/raw/source/regex/first.txt --verbose=3 --log-output=none --json
 ```
 
-Each command reports two info findings in one file and exits 0. Level 1 shows stage counts, such as `Stage direct.text -> matches=2`. Level 2 also identifies the selected file and the search command. Level 3 adds the full direct settings; there is no native ast-grep output for a direct Text search. The exact log timestamps and paths depend on the environment.
+Each command reports two info findings in one file and exits 0. Level 1 shows stage counts, such as `Stage direct.raw -> matches=2`. Level 2 also identifies the selected file and the search command. Level 3 adds the full direct settings; there is no native ast-grep output for a direct Raw search. The exact log timestamps and paths depend on the environment.
 
 When redirecting output, keep the two streams separate. For example, in a PowerShell or POSIX shell, this writes or replaces both files in the current directory:
 
 ```console
-$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt --verbose=2 --json > report.json 2> diagnostics.log
+$ sagrep --run=raw --regex='(?i)\btoken\b' examples/engines/raw/source/regex/first.txt --verbose=2 --json > report.json 2> diagnostics.log
 ```
 
 `report.json` contains the two-finding JSON report; `diagnostics.log` contains the diagnostic records. Choose different filenames if those files already exist.
@@ -94,25 +94,25 @@ Summary: 5 findings in 1 file
   7 | emit("TOKEN");
 
 [Warning] Annotation (@fire / class)
-  Found text "TOKEN" in "Example" class.
+  Found raw "TOKEN" in "Example" class.
   at examples/annotations/comments/scan/source/sample.js:7:15
 
   7 | emit("TOKEN");
 
 [Info] Annotation (@require / class)
-  Required text "MISSING" was not found in "Example" class.
+  Required raw "MISSING" was not found in "Example" class.
   declared at examples/annotations/comments/scan/source/sample.js:2:1
 
   - | MISSING
 
 [Warning] Annotation (@deny / class)
-  Disallowed text "TOKEN" was found in "Example" class.
+  Disallowed raw "TOKEN" was found in "Example" class.
   at examples/annotations/comments/scan/source/sample.js:7:15
 
   7 | emit("TOKEN");
 
 [Warning] Annotation (@fire / global)
-  Found text "OUTSIDE" in "examples/annotations/comments/scan/source/sample.js".
+  Found raw "OUTSIDE" in "examples/annotations/comments/scan/source/sample.js".
   at examples/annotations/comments/scan/source/sample.js:12:18
 
   12 | const outside = "OUTSIDE";
@@ -145,6 +145,6 @@ For example, to inspect level 3 details and native stderr for the Scan sample:
 $ sagrep --config=examples/annotations/comments/scan/ --verbose=3 --log-output=stderr --json
 ```
 
-Native inspection at level 1 provides summaries; levels 2 and 3 provide entity details. Native AST output does not necessarily explain every exclusion. Run Text mode logs measured candidate and selected file counts; an AST root count is not necessarily a count of candidate files.
+Native inspection at level 1 provides summaries; levels 2 and 3 provide entity details. Native AST output does not necessarily explain every exclusion. Run Raw mode logs measured candidate and selected file counts; an AST root count is not necessarily a count of candidate files.
 
 For output formats, settings, and exit codes, see [CLI Options](cli.md). For the sample's rule and directive behavior, see [Annotations](../annotations/overview.md).

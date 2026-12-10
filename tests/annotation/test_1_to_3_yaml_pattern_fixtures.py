@@ -16,19 +16,19 @@ from sagrep.config_rule.rule_models import RuleFile
 from sagrep.config_rule.rule_preparation import PreparedRules, RulePreparation
 from sagrep.config_rule.rule_selection import RuleSelector
 from sagrep.config_rule.yaml_dynamics import YamlDynamicInputs
-from sagrep.string_search import StringSearcher
+from sagrep.raw_search import RawSearcher
 
 
 FIXTURE_ROOT = Path(__file__).resolve().parents[1] / "testdata" / "annotation_yaml"
 VALID_PATTERNS = [
     ("ordinary_ast", 1, 0, 0, 0),
     ("ordinary_sequence", 2, 0, 0, 0),
-    ("string_literal", 0, 1, 0, 0),
-    ("string_regex", 0, 1, 0, 0),
-    ("string_combined", 0, 1, 0, 0),
-    ("string_regex_first", 0, 1, 0, 0),
-    ("string_omitted_files", 0, 1, 0, 0),
-    ("string_empty_files", 0, 1, 0, 0),
+    ("raw_literal", 0, 1, 0, 0),
+    ("raw_regex", 0, 1, 0, 0),
+    ("raw_combined", 0, 1, 0, 0),
+    ("raw_regex_first", 0, 1, 0, 0),
+    ("raw_omitted_files", 0, 1, 0, 0),
+    ("raw_empty_files", 0, 1, 0, 0),
     ("base_inheritance", 1, 1, 2, 1),
     ("base_reset", 0, 2, 1, 0),
     ("base_override", 0, 1, 1, 0),
@@ -56,9 +56,9 @@ INVALID_PATTERNS = [
     ("empty_dynamic_value", "value is required"),
     ("invalid_dynamic_options", "unknown"),
     ("invalid_dynamic_regex", "regex"),
-    ("string_language", "does not support language"),
-    ("invalid_string_regex", "invalid regex"),
-    ("missing_string_condition", "expression"),
+    ("raw_language", "does not support language"),
+    ("invalid_raw_regex", "invalid regex"),
+    ("missing_raw_condition", "expression"),
     ("unknown_component", "unknown component"),
     ("unknown_group", "unknown rule group"),
     ("dynamic_null", "non-empty string"),
@@ -68,7 +68,7 @@ INVALID_PATTERNS = [
     ("dynamic_mapping", "non-empty string"),
     ("empty_apply_selectors", "must not be empty"),
     ("invalid_apply_selector", "selector list"),
-    ("string_component", "not supported"),
+    ("raw_component", "not supported"),
     ("unknown_engine", "engine must be"),
 ]
 
@@ -126,13 +126,13 @@ def test_pattern_fixture_prepares_only_its_declared_routes(
     assert scan.rule_file.is_scan_rule
     assert scan.rule_file.base_path == tmp_path / "target"
     assert len(scan.normal_rule_entries()) == ast_count
-    assert len(scan.string_rule_entries()) == len(prepared.string_inputs) == string_count
+    assert len(scan.raw_rule_entries()) == len(prepared.raw_inputs) == string_count
     assert len(prepared.dynamic_inputs) == dynamic_count
     assert sum(len(statement.apply_yaml_annotations) for statement in scan.dispatch_statements) == apply_count
     assert set(loader.component_registry.components) == {"first", "second"}
     assert not common.normal_rule_entries()[0].associated_apply_directives
     assert len({plan.identity for plan in prepared.dynamic_inputs}) == dynamic_count
-    for plan in prepared.string_inputs:
+    for plan in prepared.raw_inputs:
         assert plan.search_base_path == tmp_path / "native"
         assert plan.entry is next(entry for entry in scan.rule_entries if entry.rule_id == plan.entry.rule_id)
     for plan in prepared.dynamic_inputs:
@@ -182,42 +182,42 @@ def test_apply_fixture_associates_canonical_components_once(
             association = entry.associated_apply_directives[0]
             assert association.base_path == tmp_path / "target"
             assert association.files == ("./src/*.js",)
-    assert prepared.string_inputs == prepared.dynamic_inputs == ()
+    assert prepared.raw_inputs == prepared.dynamic_inputs == ()
 
 
 @pytest.mark.parametrize(("name", "conditions", "matches"), [
-    ("string_literal", (("a.b", False),), [["a.b"]]),
-    ("string_regex", (("a.b", False), ("a.b", True)), [["a.b"], ["a.b", "aXb"]]),
-    ("string_combined", (("needle", False), ("a.b", False), ("a.b", True)), [["needle"], ["a.b"], ["a.b", "aXb"]]),
-    ("string_regex_first", (("a.b", False), ("a.b", True), ("needle", False)), [["a.b"], ["a.b", "aXb"], ["needle"]]),
+    ("raw_literal", (("a.b", False),), [["a.b"]]),
+    ("raw_regex", (("a.b", False), ("a.b", True)), [["a.b"], ["a.b", "aXb"]]),
+    ("raw_combined", (("needle", False), ("a.b", False), ("a.b", True)), [["needle"], ["a.b"], ["a.b", "aXb"]]),
+    ("raw_regex_first", (("a.b", False), ("a.b", True), ("needle", False)), [["a.b"], ["a.b", "aXb"], ["needle"]]),
 ])
 def test_string_fixture_keeps_condition_order_through_real_search(
     tmp_path: Path, name: str, conditions: tuple[tuple[str, bool], ...], matches: list[list[str]],
 ) -> None:
     prepared, _loader = _prepare_pattern(tmp_path, name)
-    plan = prepared.string_inputs[0]
+    plan = prepared.raw_inputs[0]
     spec = plan.path_specs[0]
 
     assert spec.path_globs == ("../target/src/*.js",)
     assert tuple((rule.search_value, rule.is_regex) for rule in spec.rules) == conditions
-    results = StringSearcher().search(list(plan.path_specs), base_path=plan.search_base_path)
+    results = RawSearcher().search(list(plan.path_specs), base_path=plan.search_base_path)
     assert [[match.matched_text for match in result.matches] for result in results[0]] == matches
     assert all(Path(match.source_path) == (tmp_path / "target" / "src" / "source.js").resolve()
                for result in results[0] for match in result.matches)
 
 
 @pytest.mark.parametrize(("name", "glob", "paths"), [
-    ("string_omitted_files", "../target/**", {"src/source.js", "src/extra.txt", "other/source.js"}),
-    ("string_empty_files", "../target/**", {"src/source.js", "src/extra.txt", "other/source.js"}),
+    ("raw_omitted_files", "../target/**", {"src/source.js", "src/extra.txt", "other/source.js"}),
+    ("raw_empty_files", "../target/**", {"src/source.js", "src/extra.txt", "other/source.js"}),
 ])
 def test_string_fixture_uses_owner_for_omitted_and_empty_files(
     tmp_path: Path, name: str, glob: str, paths: set[str],
 ) -> None:
     prepared, _loader = _prepare_pattern(tmp_path, name)
-    plan = prepared.string_inputs[0]
+    plan = prepared.raw_inputs[0]
 
     assert plan.path_specs[0].path_globs == (glob,)
-    results = StringSearcher().search(list(plan.path_specs), base_path=plan.search_base_path)
+    results = RawSearcher().search(list(plan.path_specs), base_path=plan.search_base_path)
     actual = {Path(match.source_path).relative_to(tmp_path / "target").as_posix() for match in results[0][0].matches}
     assert actual == paths
 
@@ -283,7 +283,7 @@ def test_base_fixture_inherits_only_route_supported_defaults(tmp_path: Path) -> 
     prepared, loader = _prepare_pattern(tmp_path, "base_inheritance")
     group = prepared.rule_groups[1]
     ast = group.normal_rule_entries()[0]
-    string = prepared.string_inputs[0]
+    string = prepared.raw_inputs[0]
     expected_globs = ("../target/src/**/*.js", "../target/src/**/*.txt")
 
     assert ast.data["languages"] == ["JavaScript", "Python"]
@@ -302,7 +302,7 @@ def test_base_fixture_inherits_only_route_supported_defaults(tmp_path: Path) -> 
 
 def test_base_reset_fixture_clears_defaults_for_later_routes(tmp_path: Path) -> None:
     prepared, _loader = _prepare_pattern(tmp_path, "base_reset")
-    before, after = prepared.string_inputs
+    before, after = prepared.raw_inputs
     statement = prepared.rule_groups[1].dispatch_statements[0]
 
     assert before.path_specs[0].path_globs == ("../target/src/**/*.js",)
@@ -381,7 +381,7 @@ def test_discovery_fixture_keeps_common_scan_and_nested_rule_bases(tmp_path: Pat
 def test_base_override_fixture_replaces_files_and_dispatch_languages(tmp_path: Path) -> None:
     prepared, _loader = _prepare_pattern(tmp_path, "base_override")
     statement = prepared.rule_groups[1].dispatch_statements[0]
-    string = prepared.string_inputs[0]
+    string = prepared.raw_inputs[0]
     dynamic = prepared.dynamic_inputs[0]
 
     assert string.path_specs[0].path_globs == ("../target/other/**/*.js",)

@@ -140,7 +140,7 @@ def test_closed_stdout_pipe_is_quiet(tmp_path: Path) -> None:
 
 
 @pytest.mark.parametrize(("sample", "scan_status", "kind"), [
-    ("basics/ast", 0, "match"), ("basics/text", 0, "match"),
+    ("basics/ast", 0, "match"), ("basics/raw", 0, "match"),
     ("basics/yaml", 1, "match"), ("basics/comment", 0, "origin"),
     ("configuration/report-metadata", 0, "match"),
 ])

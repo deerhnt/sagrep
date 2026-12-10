@@ -1,13 +1,13 @@
 base: {language: JavaScript, files: [./src], file_extensions: [js]}
 ---
 id: before
-engine: text
+engine: raw
 pattern: needle
 ---
 base: {}
 ---
 id: after
-engine: text
+engine: raw
 files: [./other/*.js]
 pattern: needle
 ---

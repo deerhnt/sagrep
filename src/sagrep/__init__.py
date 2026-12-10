@@ -1,4 +1,4 @@
-"""Lint and validate source code with AST rules, text-search rules, and annotations."""
+"""Lint and validate source code with AST engine rules, Raw engine rules, and annotations."""
 
 from .shared.exceptions import (
     SaGrepExecutionError,
@@ -15,7 +15,7 @@ from .config_rule.config_models import Config
 from .process.runner import SagrepRunner
 from .extended_directive.occurs import OccursFilter
 from .command import AstGrepCommand, FindBuilder
-from .string_search import StringSearcher
+from .raw_search import RawSearcher
 
 __all__ = [
     "SagrepRunner",
@@ -30,5 +30,5 @@ __all__ = [
     "SaGrepOutputParseError",
     "OccursFilter",
     "FindBuilder",
-    "StringSearcher",
+    "RawSearcher",
 ]

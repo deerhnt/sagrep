@@ -1,6 +1,6 @@
 # Native AST Occurrence Fixtures
 
-These are actual AST rule declarations, not Text rules converted at test time.
+These are actual AST rule declarations, not Raw rules converted at test time.
 Executable samples explicitly declare `engine: ast`. Sagrep accepts this
 route and removes the discriminator before native YAML output; omitting it
 continues to select AST. Dispatch control documents do not declare `method`.
@@ -68,4 +68,4 @@ python -m pytest tests/occurs -q -k ast -m "detailed or not detailed"
 ```
 
 All native integration tests require ast-grep on PATH. Existing shared
-AST/Text tests remain in place.
+AST/Raw tests remain in place.

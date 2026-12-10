@@ -1,0 +1,75 @@
+base:
+  files: ['source/**/*.ts', 'source/**/*.js']
+---
+id: server-js-no-eval
+languages: [TypeScript, JavaScript]
+severity: error
+message: Do not use eval() in server-side code; it enables arbitrary code execution.
+rule:
+  pattern: eval($$$ARGS)
+---
+id: server-js-no-new-function
+languages: [TypeScript, JavaScript]
+severity: error
+message: Do not use new Function() to construct executable code dynamically.
+rule:
+  pattern: new Function($$$ARGS)
+---
+id: server-js-no-child-process-exec
+languages: [TypeScript, JavaScript]
+severity: error
+message: Avoid child_process.exec(); use execFile() or spawn() with argument arrays instead.
+rule:
+  pattern: child_process.exec($$$ARGS)
+---
+id: server-js-template-sql
+languages: [TypeScript, JavaScript]
+severity: error
+message: Do not interpolate expressions into SQL template literals; use parameterized queries.
+rule:
+  pattern: $DB.query($SQL)
+  has:
+    kind: template_string
+    stopBy: end
+    has:
+      kind: template_substitution
+      stopBy: end
+---
+id: server-js-unverified-jwt-decode
+languages: [TypeScript, JavaScript]
+severity: error
+message: Do not trust jwt.decode() for authentication; verify signatures with jwt.verify().
+rule:
+  pattern: jwt.decode($$$ARGS)
+---
+id: server-js-cookie-httponly-false
+engine: raw
+severity: error
+message: "Session cookies must not set `httpOnly: false`."
+regex: '\bhttpOnly\s*:\s*false\b'
+---
+id: server-js-cookie-secure-false
+engine: raw
+severity: warning
+message: "Production cookies should not set `secure: false`."
+regex: '\bsecure\s*:\s*false\b'
+---
+id: server-js-tls-reject-unauthorized-false
+engine: raw
+severity: error
+message: "Do not disable TLS certificate verification with `rejectUnauthorized: false`."
+regex: '\brejectUnauthorized\s*:\s*false\b'
+---
+id: server-js-wildcard-cors
+engine: raw
+severity: warning
+message: "Avoid wildcard CORS (`origin: \"*\"`); allow only trusted origins."
+regex: '\borigin\s*:\s*["'']\*["'']'
+---
+id: server-js-require-helmet
+engine: raw
+severity: warning
+message: Express applications should register `helmet()` security-header middleware.
+pattern: 'helmet()'
+occurs:
+  eq: 0

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Portal</title>
+  </head>
+  <body>
+    <main id="app"></main>
+    <!-- Vulnerable: plaintext HTTP asset URL -->
+    <script src="http://cdn.insecure.example/widget.js"></script>
+    <!-- Safe: HTTPS asset URL (nonmatching) -->
+    <script src="https://cdn.example.com/analytics.js"></script>
+    <script type="module" src="./app.ts"></script>
+  </body>
+</html>

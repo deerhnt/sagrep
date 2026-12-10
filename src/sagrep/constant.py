@@ -30,7 +30,7 @@ CONFIG_FILTER = "filter"
 RULE_FILE_RELATIVE_PATH_KEEP = "="
 
 ENGINE_AST = "ast"
-ENGINE_TEXT = "text"
+ENGINE_RAW = "raw"
 
 LANGUAGE_RAW = "raw"
 

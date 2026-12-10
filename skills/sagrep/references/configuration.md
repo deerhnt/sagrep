@@ -10,57 +10,24 @@ files or source comments, never inside `sag-config.json` or generated `.gen/` fi
 | --- | --- |
 | `sag-config.json` | Source roots, rule environment, filters, execution controls, executable paths, and report limits. |
 | `sgconfig.yml` | Native ast-grep project configuration whose `ruleDirs` points to sagrep's generated directory. |
-| `.rules/*.yml` | Authored AST/Text rules, reusable AST components, and source-local Scan `dispatch` files. |
+| `.rules/*.yml` | Authored AST/Raw rules, reusable AST components, and source-local Scan `dispatch` files. |
 | `.gen/` | Generated native AST rules written by Scan; never maintain edits here. |
 
 `sag-config.json` uses strict JSON (`true`/`false` booleans and numeric literals, with no comments
 or trailing commas). It is unrelated to `--json` report output and to JSON source files. Annotation
-grammars do not parse JSON source, but ordinary Text rules and Run Text mode can search it.
+grammars do not parse JSON source, but ordinary Raw rules and Run Raw mode can search it.
 
-Minimal runnable project in `project/`:
+Minimal project layout (`project/`):
 
 ```text
 project/
-  sag-config.json
-  sgconfig.yml
-  .rules/checks.yml
-  source/example.py
+  sag-config.json   # {"env_path": ".", "scan_paths": ["source"], "no_annotations": true}
+  sgconfig.yml      # ruleDirs: [.gen]
+  .rules/checks.yml # authored AST/Raw rules
+  source/example.py # target source
 ```
 
-`sag-config.json`:
-
-```json
-{
-  "env_path": ".",
-  "scan_paths": ["source"],
-  "no_annotations": true
-}
-```
-
-`sgconfig.yml`:
-
-```yaml
-ruleDirs: [.gen]
-```
-
-`.rules/checks.yml`:
-
-```yaml
-id: no-print
-language: Python
-severity: warning
-message: Replace debug output.
-files: [source/*.py]
-rule: {pattern: 'print($A)'}
-```
-
-`source/example.py`:
-
-```python
-print("hello")
-```
-
-Run from the directory containing `project/` (requires `sagrep` and `ast-grep`):
+Run from the parent directory of `project/` (requires `sagrep` and `ast-grep`):
 
 ```sh
 sagrep --config=project/ --dry-run
@@ -70,8 +37,8 @@ sagrep --config=project/ --no-rules-generation --json
 
 - `--dry-run` previews the command and exits `0` without creating `.gen/` or validating native rule
   execution.
-- Normal Scan creates `project/.gen/`, reports one warning finding, and exits `0`.
-- `--no-rules-generation` validates and reuses `project/.gen/` without rewriting it.
+- Normal Scan writes `project/.gen/` and evaluates rules; `--no-rules-generation` validates and
+  reuses `project/.gen/` without rewriting it.
 
 If `env_path` is omitted or `null`, it defaults to `.sag` (`project/.sag/.rules` and
 `project/.sag/.gen`), so a root `sgconfig.yml` needs `ruleDirs: [.sag/.gen]`.
@@ -88,7 +55,7 @@ Settings resolve in order: **built-in defaults -> `sag-config.json` -> explicit 
   Ignores and never creates `sag-config.json`, uses cwd as the source root, and uses `.sag`
   (`.sag/.rules` and `.sag/.gen`) as the environment. Native `sgconfig.yml` in cwd is still required
   (normally `ruleDirs: [.sag/.gen]`).
-- **Direct Run (`--run=ast` / `--run=text`):** Loads `sag-config.json` **only** when `--config` is
+- **Direct Run (`--run=ast` / `--run=raw`):** Loads `sag-config.json` **only** when `--config` is
   passed explicitly. Consumes only `scan_paths`, `find_opts`, `find_bin_path`, `ast_grep_bin_path`,
   `use_gitignore`, `output_text_max`, `output_lines_max`, `output_excerpt_lines_max`, `json_output`,
   `color`, and `meta`; other Scan keys are ignored. Positional CLI targets are literal paths (no
@@ -96,7 +63,7 @@ Settings resolve in order: **built-in defaults -> `sag-config.json` -> explicit 
 
   ```sh
   sagrep --run --pattern='print($A)' --config=project/ --json
-  sagrep --run=text --pattern=hello --config=project/ --json
+  sagrep --run=raw --pattern=hello --config=project/ --json
   ```
 
 | Value | Relative base |
@@ -159,7 +126,7 @@ Truncation limits change rendered text only, never finding counts. Explicit `fin
 - **`legacy_path`:** Keep `false` unless native ast-grep path matching needs compatibility with
   leading `./` paths (ast-grep `<= 0.25.3`). Setting `true` (actual JSON boolean only) emits both
   `src/**` and `./src/**` in generated relative AST `files` and `ignores` without changing search
-  roots, Text/dynamic matching, or report paths.
+  roots, Raw/dynamic matching, or report paths.
 - **Generated-rule reuse:** After changing `legacy_path`, `filter` / `--rule-filter`, rule scopes,
   or authored rules, run a normal Scan once to regenerate `.gen/` before using `no_rules_gen: true`
   or `--no-rules-generation`. Reuse validates existing generated files against the currently

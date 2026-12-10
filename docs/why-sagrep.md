@@ -20,21 +20,21 @@ rule:
   pattern: emit($A)
 ```
 
-The [sample command and report](rules/yaml_extend.md#share-settings-across-rules-and-languages) show findings in both languages. Use separate rules when syntax or node kinds differ. AST matching uses the languages supported by the installed ast-grep, which are not limited to the annotation catalog; text rules search text files without selecting a language.
+The [sample command and report](rules/yaml_extend.md#share-settings-across-rules-and-languages) show findings in both languages. Use separate rules when syntax or node kinds differ. AST matching uses the languages supported by the installed ast-grep, which are not limited to the annotation catalog; raw rules search text files without selecting a language.
 
 ## How sagrep uses ast-grep
 
-sagrep delegates structural matches to [ast-grep](https://ast-grep.github.io/). For example, the pattern `emit($A)` matches calls with one argument. A YAML Text rule that searches for `emit` can also match mentions in comments and strings.
+sagrep delegates structural matches to [ast-grep](https://ast-grep.github.io/). For example, the pattern `emit($A)` matches calls with one argument. A YAML Raw rule that searches for `emit` can also match mentions in comments and strings.
 
 The YAML settings apply at different levels. Use `occurs` when a rule needs a total across its selected files, such as reporting a required call that never appears. Use `base` to share files, extensions, or languages among subsequent rules in one YAML file. Use `component: true` with `apply` when a named AST rule should run only where an annotation selects it. A dynamic Comment Annotation can express a requirement scoped to a single method.
 
 During [Scan](workflows/scan.md), sagrep handles the project workflow:
 
-1. **Select files and prepare checks.** Project settings determine which files and rule directories to use. sagrep prepares native AST rules for ast-grep and loads the YAML Text rules and annotation declarations.
-2. **Evaluate checks.** sagrep uses the AST matches returned by ast-grep, searches file contents for Text rules, and evaluates annotations in their declared scope. Match-count conditions can report a violation even when the AST matcher returns zero results.
+1. **Select files and prepare checks.** Project settings determine which files and rule directories to use. sagrep prepares native AST rules for ast-grep and loads the YAML Raw rules and annotation declarations.
+2. **Evaluate checks.** sagrep uses the AST matches returned by ast-grep, searches file contents for Raw rules, and evaluates annotations in their declared scope. Match-count conditions can report a violation even when the AST matcher returns zero results.
 3. **Combine findings and set the exit status.** Each finding has a severity and, when available, a source or declaration location. An error finding makes Scan exit with status `1`. [Report format and exit codes](reports/output.md)
 
-Use [Direct Run](workflows/run.md) to try a single AST or Text condition from the command line. Run AST mode uses ast-grep for structural matching. The results can help you refine a pattern before saving it as a YAML rule for repeated use.
+Use [Direct Run](workflows/run.md) to try a single AST or Raw condition from the command line. Run AST mode uses ast-grep for structural matching. The results can help you refine a pattern before saving it as a YAML rule for repeated use.
 
 | Your review rule | What sagrep adds | Section |
 | --- | --- | --- |
@@ -209,7 +209,7 @@ Summary: 1 finding in 1 file
 
 ---
 [Error] Annotation (@deny / yaml)
-  Disallowed text "return 1" was found in path "examples/basics/yaml/source/".
+  Disallowed raw "return 1" was found in path "examples/basics/yaml/source/".
   at examples/basics/yaml/source/example.py:2:5
 
   2 | return 1
@@ -264,13 +264,13 @@ Summary: 2 findings in 1 file
 
 ---
 [Info] Annotation (@require / class)
-  Required text "MISSING" was not found in "Example" class.
+  Required raw "MISSING" was not found in "Example" class.
   declared at examples/annotations/comments/common/source/sample.js:2:1
 
   - | MISSING
 
 [Error] Annotation (@require / method)
-  Required text "method-missing" was not found in "run" method.
+  Required raw "method-missing" was not found in "run" method.
   declared at examples/annotations/comments/common/source/sample.js:6:5
 
   - | method-missing
@@ -283,7 +283,7 @@ Completed.
 
 ## Search without setup
 
-For a one-off AST or Text condition, use [Direct Run](workflows/run.md).
+For a one-off AST or Raw condition, use [Direct Run](workflows/run.md).
 
 ## Use the results in review and CI
 

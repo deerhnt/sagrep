@@ -10,7 +10,7 @@ import pytest
 
 from sagrep.annotation.matcher import AnnotationMatcher
 from sagrep.config_rule import RuleFileLoader, RuleGroupLoader
-from sagrep.string_search.preparation import FileSelector
+from sagrep.raw_search.preparation import FileSelector
 from tests.annotation.yaml_support import make_rule_preparation, prepare_dynamic_inputs, write_rule_file
 
 

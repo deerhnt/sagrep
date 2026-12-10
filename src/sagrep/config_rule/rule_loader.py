@@ -22,7 +22,7 @@ from pathlib import Path
 import yaml
 from yaml.nodes import MappingNode, Node, SequenceNode
 
-from ..constant import ENGINE_TEXT, RULE_APPLY
+from ..constant import ENGINE_RAW, RULE_APPLY
 from ..annotation.directive_syntax import DYNAMIC_DIRECTIVE_NAMES, MESSAGE_SEVERITIES
 from ..extended_directive.component import ComponentAssociator, ComponentRegistry
 from ..extended_directive.directives import BaseDirective, DispatchStatement, LanguagesDirective, YamlAnnotationRule
@@ -403,7 +403,7 @@ class RuleFileLoader:
         if active_base is None:
             return data
         inherited: dict[str, object] = {}
-        if active_base.languages is not None and data.get("engine") != ENGINE_TEXT:
+        if active_base.languages is not None and data.get("engine") != ENGINE_RAW:
             inherited["languages"] = list(active_base.languages)
         if active_base.files is not None:
             inherited["files"] = list(active_base.files)

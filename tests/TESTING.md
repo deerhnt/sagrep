@@ -90,7 +90,7 @@ additional language variants have been removed from selected scope, fixture,
 discovery, and explicit-language tests.
 General annotation option matching uses JavaScript in normal; its equivalent PHP cases run in detailed.
 Normal still retains supported-language grammar smoke checks, unique
-language-specific regressions, representative AST/Text, YAML, Comment, and
+language-specific regressions, representative AST/Raw, YAML, Comment, and
 combined examples, plus invalid, cache, and side-effect tests.
 The shipped example projects' generated-rule reuse checks run in detailed;
 normal retains generic generated-cache reuse checks.
@@ -189,21 +189,21 @@ Apply routes, target arguments, and read-only cache reuse. New contract tests us
 fixtures and preparation without native execution; no executable version matrix
 is required. Existing integration tests still use the installed ast-grep.
 
-## Text Search
+## Raw Search
 
 ```console
 python -m pytest tests/occurs/test_rule_pipeline.py -q -k string -m "detailed or not detailed"
-python -m pytest tests/occurs/test_string_aggregation.py -q -m "detailed or not detailed"
+python -m pytest tests/occurs/test_raw_aggregation.py -q -m "detailed or not detailed"
 ```
 
 ## Gitignore
 
 ```console
-python -m pytest tests/test_cli_gitignore.py tests/test_gitignore_matcher.py tests/test_string_search_gitignore.py tests/test_search_gitignore_integration.py -q -m "detailed or not detailed"
+python -m pytest tests/test_cli_gitignore.py tests/test_gitignore_matcher.py tests/test_raw_search_gitignore.py tests/test_search_gitignore_integration.py -q -m "detailed or not detailed"
 ```
 
-Real Git/ast-grep tests cover Scan/Run, Text/AST, literal/regex, ON/OFF/default,
-nested rules, JSON/CLI precedence, and explicit targets. AST and Text retain their
+Real Git/ast-grep tests cover Scan/Run, Raw/AST, literal/regex, ON/OFF/default,
+nested rules, JSON/CLI precedence, and explicit targets. AST and Raw retain their
 own selection rules. [CLI options](../docs/configuration/cli.md) · [File and rule filtering](../docs/search/filtering.md)
 
 ## Conditions
@@ -242,7 +242,7 @@ python -m pytest tests/annotation/test_pipeline_usage_patterns.py -q -m "detaile
 The pipeline usage suite checks four-route combinations with JavaScript/Python.
 
 Comment pattern tests follow discovery through scoped matching, counts, and findings
-for `@fire`, `@require`, and `@deny`, without ordinary AST/Text rules.
+for `@fire`, `@require`, and `@deny`, without ordinary AST/Raw rules.
 Coverage includes literal/regex and quoted patterns, flags/captures, Unicode/CRLF
 positions, zero-width matches, excluded comments, scopes, counts, and errors.
 
@@ -304,7 +304,7 @@ Levels: 1 summary, 2 decisions, 3 internal details and default raw native output
 
 ## References
 
-Default rule messages and search hints across AST, Text, and Annotation routes:
+Default rule messages and search hints across AST, Raw, and Annotation routes:
 
 ```console
 python -m pytest tests/occurs/test_search_hints.py -q
@@ -317,16 +317,16 @@ python -m pytest tests/occurs/test_search_hints.py -q
 
 These examples run without pytest and include expected findings:
 
-- General search examples in [AST](../examples/engines/ast/README.md) and [Text](../examples/engines/text/README.md)
-- [Text regex rules](../docs/rules/text.md#literal-and-regex-conditions) and [occurrence checks](../examples/extends/README.md)
+- General search examples in [AST](../examples/engines/ast/README.md) and [Raw](../examples/engines/raw/README.md)
+- [Raw regex rules](../docs/rules/raw.md#literal-and-regex-conditions) and [occurrence checks](../examples/extends/README.md)
 - Annotation examples in [YAML](../examples/annotations/yaml/README.md) and [comments](../examples/annotations/comments/README.md)
 - [Configuration path bases](../examples/configuration/paths/README.md) and [Annotation path scopes](../examples/annotations/path-scopes/README.md)
 - [YAML rule extensions](../examples/extends/README.md) and [Annotation inheritance](../examples/annotations/inheritance/README.md)
 
-## Shared AST/Text occurrence counting
+## Shared AST/Raw occurrence counting
 
 ```console
 python -m pytest tests/occurs/test_shared_counting.py -q
 ```
 
-Checks AST/Text parity, repeated batches, zero results, unknown/duplicate IDs, and order.
+Checks AST/Raw parity, repeated batches, zero results, unknown/duplicate IDs, and order.

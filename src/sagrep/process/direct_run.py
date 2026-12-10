@@ -1,10 +1,10 @@
-"""Execute caller-supplied conditions through AST or Text search."""
+"""Execute caller-supplied conditions through AST or Raw search."""
 
 from collections.abc import Callable
 import glob
 from pathlib import Path
 
-from ..arguments import DirectTextArguments
+from ..arguments import DirectRawArguments
 from ..command import FindBuilder, FindCommand
 from ..config_rule.config_models import DirectRunSettings
 from ..config_rule.rule_converter import FilePathConverter
@@ -12,15 +12,15 @@ from ..diagnostics import Diagnostics
 from ..output_build.models import Finding, Report
 from ..output_build.report_builder import ReportBuilder
 from ..output_build.transformer import FindingConverter, PreTransformer
-from ..string_search import StringSearcher
-from ..string_search.models import PathSpec, SearchRule
-from ..string_search.preparation import FileSelector, SearchInputBuilder
-from ..string_search.result_assembly import SearchResultAssembler
+from ..raw_search import RawSearcher
+from ..raw_search.models import PathSpec, SearchRule
+from ..raw_search.preparation import FileSelector, SearchInputBuilder
+from ..raw_search.result_assembly import SearchResultAssembler
 from .ast_search import AstSearch
 
 
 class DirectRun:
-    """Coordinate one direct AST or Text search and its report."""
+    """Coordinate one direct AST or Raw search and its report."""
 
     def __init__(
         self, working_path: Path, diagnostics: Diagnostics, *, finding_converter: FindingConverter | None = None,
@@ -53,13 +53,13 @@ class DirectRun:
         findings = self.finding_converter.transform_direct_run_ast(raw, expression, input_base_path=self._working_path)
         return self._report(findings, selected if settings.find_opts else None)
 
-    def run_text(
+    def run_raw(
         self, settings: DirectRunSettings, rule: SearchRule, *, preview: Callable[[str], None] | None = None,
     ) -> Report | None:
-        """Execute or preview Text search with the validated condition."""
-        self._log_configuration(settings, "text")
+        """Execute or preview Raw search with the validated condition."""
+        self._log_configuration(settings, "raw")
         find_builder = self._find_builder(settings)
-        description = DirectTextArguments().preview(rule, settings.scan_paths, use_gitignore=settings.use_gitignore)
+        description = DirectRawArguments().preview(rule, settings.scan_paths, use_gitignore=settings.use_gitignore)
         if find_builder is not None:
             description = f"{find_builder.build_find_command()} => {description}"
         if self._preview(description, preview):
@@ -68,12 +68,12 @@ class DirectRun:
         targets = selected if selected is not None else tuple(settings.scan_paths)
         patterns = tuple(glob.escape(str(path)) + "/**/*" if path.is_dir() else glob.escape(str(path)) for path in targets)
         inputs = SearchInputBuilder(file_selector=FileSelector(diagnostics=self._diagnostics, preserve_rule_aliases=True))
-        results = StringSearcher(use_gitignore=settings.use_gitignore, input_builder=inputs).search(
+        results = RawSearcher(use_gitignore=settings.use_gitignore, input_builder=inputs).search(
             [PathSpec(patterns, (rule,))], self._working_path,
         ) if targets else ()
         eligible = SearchResultAssembler().exclude_rules_sources(results, self._working_path)
-        findings = self.finding_converter.transform_direct_run_text(eligible)
-        self._diagnostics.log_stage("direct.text", matches=len(findings))
+        findings = self.finding_converter.transform_direct_run_raw(eligible)
+        self._diagnostics.log_stage("direct.raw", matches=len(findings))
         return self._report(findings, selected if settings.find_opts else None)
 
     def _preview(self, command: str, preview: Callable[[str], None] | None) -> bool:

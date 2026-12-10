@@ -88,7 +88,7 @@ def test_string_occurrence_filtering_reaches_public_output(
     tmp_path: Path, source: str, condition: str, expected: int,
 ) -> None:
     runner=_runner(tmp_path,
-        'id: text-rule\nengine: text\npattern: token\nfiles: [source/*.js]\n'
+        'id: text-rule\nengine: raw\npattern: token\nfiles: [source/*.js]\n'
         'message: String result\nseverity: warning\noccurs: {'+condition+'}\n',source,
     )
 
@@ -124,7 +124,7 @@ def test_comment_condition_defaults_and_overrides(
         assert item["location"]["path"]=='source/source.js'
         name = directive.partition("(")[0]
         assert item["annotation"] == name
-        prefix = {"fire": "Found text ", "require": "Required text ", "deny": "Disallowed text "}[name]
+        prefix = {"fire": "Found raw ", "require": "Required raw ", "deny": "Disallowed raw "}[name]
         predicate = "" if name == "fire" else " was not found" if value == "missing" else " was found"
         assert item["message"] == f'{prefix}"{value}"{predicate} in "source/source.js".'
         if value=='missing':
@@ -150,7 +150,7 @@ def test_comment_condition_defaults_and_overrides(
     ),
 ])
 @pytest.mark.parametrize(("options", "message_prefix"), [
-    ("", "Found text"),
+    ("", "Found raw"),
     ("(regex)", "Matched regex"),
 ])
 def test_comment_annotation_output_uses_the_resolved_scope(
@@ -170,8 +170,8 @@ def test_comment_annotation_output_uses_the_resolved_scope(
 
 
 @pytest.mark.parametrize(("directive", "message"), [
-    ("fire", 'Found text "token" in path "source/".'),
-    ("deny", 'Disallowed text "token" was found in path "source/".'),
+    ("fire", 'Found raw "token" in path "source/".'),
+    ("deny", 'Disallowed raw "token" was found in path "source/".'),
 ])
 def test_yaml_aggregation_and_repeated_directive_identity(tmp_path: Path, directive: str, message: str) -> None:
     runner=_runner(tmp_path,'','const value = "token";\n')
@@ -261,14 +261,14 @@ def test_yaml_zero_match_uses_directive_origin_with_no_targets(tmp_path: Path) -
     }
     assert item["matched_text"] == ''
     assert item["language"] == 'JavaScript'
-    assert item["message"] == 'Required text "required" was not found in path "source/".'
+    assert item["message"] == 'Required raw "required" was not found in path "source/".'
     from sagrep.output_build.renderers import TextRenderer
     assert "Annotation (@require / yaml)" in TextRenderer().render(result)
 
 
-def test_string_literal_and_regex_conditions_both_count_the_same_span(tmp_path: Path) -> None:
+def test_raw_literal_and_regex_conditions_both_count_the_same_span(tmp_path: Path) -> None:
     runner=_runner(tmp_path,
-        'id: text-rule\nengine: text\nregex: token\nfiles: [source/*.js]\n'
+        'id: text-rule\nengine: raw\nregex: token\nfiles: [source/*.js]\n'
         'occurs: {eq: 2}\n','const value = "token";',
     )
 
@@ -336,7 +336,7 @@ def test_comment_count_uses_its_method_scope(tmp_path: Path) -> None:
 
 def test_string_and_dynamic_unicode_crlf_positions_are_one_based(tmp_path: Path) -> None:
     runner=_runner(tmp_path,
-        'id: text-rule\nengine: text\npattern: token\nfiles: [source/*.js]\n',
+        'id: text-rule\nengine: raw\npattern: token\nfiles: [source/*.js]\n',
         '// @fire: token\r\nconst value = "cafétoken";\r\n',
     )
     source=tmp_path / 'source' / 'source.js'
@@ -356,9 +356,9 @@ def test_string_and_dynamic_unicode_crlf_positions_are_one_based(tmp_path: Path)
 
 
 @pytest.mark.parametrize("no_annotations", [False,True])
-def test_disabled_comment_processing_keeps_string_results(tmp_path: Path, no_annotations: bool) -> None:
+def test_disabled_comment_processing_keeps_raw_results(tmp_path: Path, no_annotations: bool) -> None:
     runner=_runner(tmp_path,
-        'id: text-rule\nengine: text\npattern: token\nfiles: [source/*.js]\n',
+        'id: text-rule\nengine: raw\npattern: token\nfiles: [source/*.js]\n',
         '// @fire: token\nconst value = "token";',
     )
     runner.config=replace(runner.config,no_annotations=no_annotations)
@@ -404,7 +404,7 @@ def test_normal_scan_without_any_ast_rules_keeps_other_branches(tmp_path: Path, 
     runner=_runner(tmp_path,'','// @fire: token\nconst value="token";')
     rules=tmp_path / '.rules' / 'rules.yml'
     if branch=='string':
-        rules.write_text('id: text-rule\nengine: text\npattern: token\nfiles: [source/*.js]\n',encoding='utf-8')
+        rules.write_text('id: text-rule\nengine: raw\npattern: token\nfiles: [source/*.js]\n',encoding='utf-8')
     else:
         rules.unlink()
 
@@ -421,7 +421,7 @@ def test_all_branches_share_one_report_across_renderers(tmp_path: Path) -> None:
     runner = _runner(tmp_path,
         'id: ast\nlanguage: JavaScript\nrule: {kind: string, regex: token}\n---\n'
         'id: zero\nlanguage: JavaScript\nrule: {kind: string, regex: missing}\noccurs: {eq: 0}\n---\n'
-        'id: text\nengine: text\npattern: token\nfiles: [source/*.js]\n',
+        'id: text\nengine: raw\npattern: token\nfiles: [source/*.js]\n',
         '// @fire: token\nconst value = "token";', rules_dir=".checks",
     )
     rules = tmp_path / "source" / ".checks"

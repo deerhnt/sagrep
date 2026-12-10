@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) / Rule authoring
 
-Use `occurs` in a saved [AST rule](ast.md) or [Text rule](text.md) when the number of matches determines whether to report a finding. Put it at the top level of the authored rule beside `id` and `message`. The AST pattern stays under `rule`; a Text `pattern` or `regex` stays at the top level.
+Use `occurs` in a saved [AST rule](ast.md) or [Raw rule](raw.md) when the number of matches determines whether to report a finding. Put it at the top level of the authored rule beside `id` and `message`. The AST pattern stays under `rule`; a Raw `pattern` or `regex` stays at the top level.
 
 `occurs` evaluates one total across the files that the rule selects. Two matches in one file and one in another give a total of three. Write the condition that should produce a finding. For example, to allow at most two calls, use `gt: 2` to report the violation. Without `occurs`, positive matches are reported normally and a count of zero produces no finding.
 
@@ -48,11 +48,11 @@ The middle column shows the comparison to put under `occurs`.
 | 0 | No `occurs` | No findings from this rule. |
 | 0 | `eq: 0` | The count passes. The report shows one finding without a source location. |
 
-For an AST or Text rule with `occurs`, the text report numbers its matches in report order as `(position/total)`. For example, two matches appear under `occurs-either (1/2)` and `occurs-either (2/2)`. The total is the actual number of matches for the rule across the scan. JSON keeps the original `rule_id` and provides the same values in `found_hint.occurs`. Zero-match findings are not numbered and omit `found_hint`.
+For an AST or Raw rule with `occurs`, the text report numbers its matches in report order as `(position/total)`. For example, two matches appear under `occurs-either (1/2)` and `occurs-either (2/2)`. The total is the actual number of matches for the rule across the scan. JSON keeps the original `rule_id` and provides the same values in `found_hint.occurs`. Zero-match findings are not numbered and omit `found_hint`.
 
 Read the raw count in the finding message, such as `Found 2 matches`. The `Summary` counts the findings that remain after evaluation. A zero-match finding contributes one finding and zero files to that summary. The exit status depends on the resulting severities: a run with Error findings exits `1`, even if those findings have no match location. See [Output and exit codes](../reports/output.md#exit-status-and-automation).
 
-File selection changes what contributes to the count. By default (`--separate=1`), AST results are split into individual pattern occurrences before counting; `--separate=0` counts each AST node once. For Text rules, each match from [literal and regex expansion](text.md#literal-and-regex-conditions) counts toward the total, including duplicate or equal-span conditions. See [rule selection and separation](filters-and-counts.md#separation-and-file-ignore-behavior). For a requirement scoped to one method, use a [Comment Annotation](../annotations/comments.md) such as `@require: validate` inside the method.
+File selection changes what contributes to the count. By default (`--separate=1`), AST results are split into individual pattern occurrences before counting; `--separate=0` counts each AST node once. For Raw rules, each match from [literal and regex expansion](raw.md#literal-and-regex-conditions) counts toward the total, including duplicate or equal-span conditions. See [rule selection and separation](filters-and-counts.md#separation-and-file-ignore-behavior). For a requirement scoped to one method, use a [Comment Annotation](../annotations/comments.md) such as `@require: validate` inside the method.
 
 ## AST example: require a call and set a call limit
 
@@ -125,9 +125,9 @@ Summary: 1 finding in 0 files
 Completed.
 ```
 
-## Text example: count a token across files
+## Raw example: count a token across files
 
-The [Text count sample](../../examples/engines/text/.sag/.rules/occurs.yml) shares two input files through `base`. Each file contains one `TOKEN`:
+The [Raw count sample](../../examples/engines/raw/.sag/.rules/occurs.yml) shares two input files through `base`. Each file contains one `TOKEN`:
 
 ```yaml
 base:
@@ -137,7 +137,7 @@ base:
 ---
 id: string-occurs-eq
 message: Check match count.
-engine: text
+engine: raw
 pattern: TOKEN
 occurs:
   eq: 2
@@ -146,7 +146,7 @@ occurs:
 From the sagrep project directory, run the selected rule:
 
 ```console
-$ sagrep --config=examples/engines/text/ --rule-filter='^string-occurs-eq$'
+$ sagrep --config=examples/engines/raw/ --rule-filter='^string-occurs-eq$'
 ```
 
 The total is two, so the rule reports both matches. Both are errors, so the command exits `1`:
@@ -162,13 +162,13 @@ Summary: 2 findings in 2 files
 ---
 [Error] string-occurs-eq (1/2)
   Check match count. (Found 2 matches; Condition: == 2)
-  at examples/engines/text/source/first.txt:1:1
+  at examples/engines/raw/source/first.txt:1:1
 
   1 | TOKEN a.b aXb
 
 [Error] string-occurs-eq (2/2)
   Check match count. (Found 2 matches; Condition: == 2)
-  at examples/engines/text/source/second.txt:1:1
+  at examples/engines/raw/source/second.txt:1:1
 
   1 | TOKEN
 
@@ -195,4 +195,4 @@ No findings.
 Completed.
 ```
 
-The [Text rule walkthrough](text.md#write-text-rules) also shows a zero-count check for a missing license marker. Adding the marker to any selected file makes the count positive and clears that finding.
+The [Raw rule walkthrough](raw.md#write-raw-rules) also shows a zero-count check for a missing license marker. Adding the marker to any selected file makes the count positive and clears that finding.

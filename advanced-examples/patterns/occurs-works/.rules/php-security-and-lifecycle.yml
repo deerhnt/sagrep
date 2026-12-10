@@ -1,0 +1,44 @@
+id: php-phpstan-ignore-ratchet
+engine: raw
+severity: warning
+message: "More than two `@phpstan-ignore` suppressions remain. Resolve an existing suppression before adding another."
+files: ['source/**/*.php']
+regex: '@phpstan-ignore(?:-next-line|-line)?\b'
+occurs:
+  gt: 2
+---
+id: php-session-start-singleton
+engine: raw
+severity: error
+message: "Call session_start() exactly once in the request bootstrap. Multiple calls cause header warnings and session lock contention."
+files: ['source/**/*.php']
+regex: '\bsession_start\s*\('
+occurs:
+  ne: 1
+---
+id: php-session-regenerate-required
+engine: raw
+severity: error
+message: "Authentication flows must call session_regenerate_id() to prevent session fixation."
+files: ['source/**/*.php']
+regex: '\bsession_regenerate_id\s*\('
+occurs:
+  eq: 0
+---
+id: php-hash-equals-required
+engine: raw
+severity: error
+message: "Token and signature verification must use hash_equals() for constant-time comparison."
+files: ['source/**/*.php']
+regex: '\bhash_equals\s*\('
+occurs:
+  eq: 0
+---
+id: php-strict-types-coverage
+engine: raw
+severity: error
+message: "Every PHP file in this module (2 files) must declare strict_types=1."
+files: ['source/**/*.php']
+regex: 'declare\s*\(\s*strict_types\s*=\s*1\s*\)\s*;'
+occurs:
+  lt: 2

@@ -1,0 +1,4 @@
+id: text
+engine: raw
+files: [./src/*.js]
+pattern: a.b

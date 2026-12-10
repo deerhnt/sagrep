@@ -7,8 +7,8 @@ from .rule_selection import RuleSelector
 from .rule_loader import RuleGroupLoader
 from .rule_models import RuleFile, RuleGroup
 from .rule_converter import FilePathConverter
-from ..string_search.models import PathSpec
-from .string_rule_converter import StringRuleConverter, StringRuleInputs
+from ..raw_search.models import PathSpec
+from .raw_rule_converter import RawRuleConverter, RawRuleInputs
 from .yaml_dynamics import YamlDynamicInputs, YamlDynamicRulePreparer
 
 
@@ -17,13 +17,13 @@ class PreparedRules:
     """Retain distinct typed outputs from one successfully validated input batch."""
 
     rule_groups: tuple[RuleGroup, ...]
-    string_inputs: tuple[StringRuleInputs, ...]
+    raw_inputs: tuple[RawRuleInputs, ...]
     dynamic_inputs: tuple[YamlDynamicInputs, ...]
 
     @property
-    def string_path_specs(self) -> list[PathSpec]:
-        """Return the ordered Text execution inputs without rebuilding rule metadata."""
-        return [spec for rule_input in self.string_inputs for spec in rule_input.path_specs]
+    def raw_path_specs(self) -> list[PathSpec]:
+        """Return the ordered Raw execution inputs without rebuilding rule metadata."""
+        return [spec for rule_input in self.raw_inputs for spec in rule_input.path_specs]
 
 
 class RulePreparation:
@@ -32,15 +32,15 @@ class RulePreparation:
     def __init__(
         self, group_loader: RuleGroupLoader, selector: RuleSelector,
         path_converter: FilePathConverter,
-        *, string_converter: StringRuleConverter | None = None,
+        *, raw_converter: RawRuleConverter | None = None,
         dynamic_preparer: YamlDynamicRulePreparer | None = None,
         diagnostics: Diagnostics | None = None,
     ) -> None:
         self._group_loader = group_loader
         self._selector = selector
         self._diagnostics = diagnostics
-        self._string_converter = (
-            string_converter if string_converter is not None else StringRuleConverter(path_converter)
+        self._raw_converter = (
+            raw_converter if raw_converter is not None else RawRuleConverter(path_converter)
         )
         self._dynamic_preparer = (
             dynamic_preparer if dynamic_preparer is not None else YamlDynamicRulePreparer(path_converter)
@@ -55,16 +55,16 @@ class RulePreparation:
         ]
         self._group_loader.validate_groups(groups)
         self._log_loaded_groups(groups)
-        string_inputs = tuple(
-            self._string_converter.convert(entry, group.rule_file, configured_path_globs)
+        raw_inputs = tuple(
+            self._raw_converter.convert(entry, group.rule_file, configured_path_globs)
             for group in groups
-            for entry in self._selector.select_rule_entries(group.string_rule_entries())
+            for entry in self._selector.select_rule_entries(group.raw_rule_entries())
         )
         dynamic_inputs = self._dynamic_preparer.prepare_batch(
             (statement, group.rule_file) for group in groups for statement in group.dispatch_statements
         )
         self._group_loader.associate_groups(groups)
-        prepared = PreparedRules(tuple(groups), string_inputs, dynamic_inputs)
+        prepared = PreparedRules(tuple(groups), raw_inputs, dynamic_inputs)
         self._log_associations(prepared)
         return prepared
 
@@ -75,13 +75,13 @@ class RulePreparation:
         entries = [entry for group in groups for entry in group.rule_entries]
         self._diagnostics.log_stage(
             "yaml_loading", files=len(groups),
-            ast=sum(not entry.is_string_rule and not entry.is_component for entry in entries),
-            text=sum(entry.is_string_rule for entry in entries),
+            ast=sum(not entry.is_raw_rule and not entry.is_component for entry in entries),
+            text=sum(entry.is_raw_rule for entry in entries),
             components=sum(entry.is_component for entry in entries),
             dispatches=sum(len(group.dispatch_statements) for group in groups),
         )
         for entry in entries:
-            route = "component" if entry.is_component else "text" if entry.is_string_rule else "ast"
+            route = "component" if entry.is_component else "raw" if entry.is_raw_rule else "ast"
             self._diagnostics.log_detail("yaml_loading", f"id={entry.rule_id} route={route} source={self._diagnostics.format_source_location(entry.source_path, entry.source_location)}")
 
     def _log_associations(self, prepared: PreparedRules) -> None:
@@ -96,7 +96,7 @@ class RulePreparation:
                 for group in prepared.rule_groups for statement in group.dispatch_statements
             ),
             dynamic_inputs=len(prepared.dynamic_inputs),
-            text_inputs=len(prepared.string_inputs),
+            raw_inputs=len(prepared.raw_inputs),
         )
         for inputs in prepared.dynamic_inputs:
             self._diagnostics.log_detail(

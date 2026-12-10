@@ -1,4 +1,4 @@
-"""Exercise the approved direct AST/Text CLI against real files and engines.
+"""Exercise the approved direct AST/Raw CLI against real files and engines.
 
 Run: python -m pytest tests/test_direct_run.py -q
 Select Text cases: python -m pytest tests/test_direct_run.py -q -k text
@@ -78,7 +78,7 @@ def test_ast_rejects_regex(capsys):
     with pytest.raises(SystemExit) as error:
         cli.main(["--run=ast", "--pattern=emit($A)", "--regex=1"])
     assert error.value.code == 2
-    assert "--regex is only available with --run text" in capsys.readouterr().err
+    assert "--regex is only available with --run raw" in capsys.readouterr().err
 
 
 def _source(root: Path) -> Path:
@@ -106,7 +106,7 @@ def test_required_ast_languages(language: str, file_name: str, source: str, auto
     assert finding["matched_text"] == "emit(1)"
 
 
-@pytest.mark.parametrize("engine", ["ast", "text", "regex"])
+@pytest.mark.parametrize("engine", ["ast", "raw", "regex"])
 def test_direct_search_without_settings(tmp_path: Path, monkeypatch, capsys, engine: str) -> None:
     """Request: implement Run plan -> direct engines work without JSON or managed rules."""
     source = _source(tmp_path)
@@ -114,7 +114,7 @@ def test_direct_search_without_settings(tmp_path: Path, monkeypatch, capsys, eng
     monkeypatch.chdir(tmp_path)
     expression = "foo($A)" if engine == "ast" else r"(?i)FOO\([0-9]+\)" if engine == "regex" else "foo"
     search_options = ["--lang", "JavaScript"] if engine == "ast" else []
-    assert cli.main(["--run", "text" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", expression, *search_options, "src", "--json"]) == 0
+    assert cli.main(["--run", "raw" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", expression, *search_options, "src", "--json"]) == 0
     observed = capsys.readouterr()
     assert observed.err == ""
     report = json.loads(observed.out)
@@ -132,22 +132,22 @@ def test_direct_search_without_settings(tmp_path: Path, monkeypatch, capsys, eng
 @pytest.mark.parametrize("options", [
     ["--run"], ["--run", "unknown"], ["--run", "regex"],
     ["--run", "ast", "--pattern", "foo", "--lang="], ["--run", "ast", "--lang", "JavaScript"],
-    ["--run=ast", "--run-pattern=foo"], ["--run=text", "--run-regex=foo"],
-    ["--run=text", "--pattern=foo", "--lang=auto"], ["--lang=auto"],
+    ["--run=ast", "--run-pattern=foo"], ["--run=raw", "--run-regex=foo"],
+    ["--run=raw", "--pattern=foo", "--lang=auto"], ["--lang=auto"],
     ["--run", "ast", "--lang", "JavaScript", "--regex", "foo"],
-    ["--run", "text"], ["--run", "text", "--pattern="], ["--run", "text", "--regex="],
-    ["--run", "text", "--regex", "["], ["--run", "text", "--regex", "(?z)foo"],
-    ["--run", "text", "--pattern", "foo", "--regex", "foo"],
-    ["--run", "text", "--pattern", "foo", "--lang", "JavaScript"],
-    ["--run", "text", "--regex", "foo", "--lang", "JavaScript"],
-    ["--run", "text", "--pattern", "foo", "--find", "name=*.js", "--strictness", "ast"],
-    ["--run", "text", "--pattern", "foo", "--rule-filter", "foo"],
+    ["--run", "raw"], ["--run", "raw", "--pattern="], ["--run", "raw", "--regex="],
+    ["--run", "raw", "--regex", "["], ["--run", "raw", "--regex", "(?z)foo"],
+    ["--run", "raw", "--pattern", "foo", "--regex", "foo"],
+    ["--run", "raw", "--pattern", "foo", "--lang", "JavaScript"],
+    ["--run", "raw", "--regex", "foo", "--lang", "JavaScript"],
+    ["--run", "raw", "--pattern", "foo", "--find", "name=*.js", "--strictness", "ast"],
+    ["--run", "raw", "--pattern", "foo", "--rule-filter", "foo"],
     ["--run", "ast", "--lang", "JavaScript", "--pattern", "foo", "--rewrite", "bar"],
     ["--run", "ast", "--lang", "JavaScript", "--pattern", "foo", "--no-ignore"],
     ["--pattern", "foo"], ["--lang", "JavaScript"], ["--regex", "foo"],
     ["--kind", "call_expression"], ["--selector", "call_expression"],
-    ["--run=text", "--pattern=foo", "--kind=call_expression"],
-    ["--run=text", "--pattern=foo", "--selector=call_expression"],
+    ["--run=raw", "--pattern=foo", "--kind=call_expression"],
+    ["--run=raw", "--pattern=foo", "--selector=call_expression"],
     ["--run=ast", "--kind="], ["--run=ast", "--kind=call_expression", "--selector=identifier"],
     ["--run=ast", "--pattern=foo", "--selector="], ["--run=ast", "--pattern=foo", "--run-lang=JavaScript"],
 ])
@@ -160,18 +160,18 @@ def test_direct_invalid_arguments_are_syntax_errors(options: list[str], capsys) 
 
 
 @pytest.mark.parametrize(("mode", "pattern", "count"), [
-    ("text", "a.b", 1), ("regex", "a.b", 2),
+    ("raw", "a.b", 1), ("regex", "a.b", 2),
     ("regex", "(?i)needle", 2), ("regex", r"(?im)^needle\r?$", 2),
     ("regex", "(?s)start.*end", 1), ("regex", "(?=needle)", 1),
-    ("text", "-flag", 1),
+    ("raw", "-flag", 1),
 ])
-def test_text_conditions_reuse_existing_semantics(tmp_path: Path, monkeypatch, capsys, mode: str, pattern: str, count: int) -> None:
-    """Request: fewer Run controls -> inline regex modifiers preserve Text matching semantics."""
+def test_raw_conditions_reuse_existing_semantics(tmp_path: Path, monkeypatch, capsys, mode: str, pattern: str, count: int) -> None:
+    """Request: fewer Run controls -> inline regex modifiers preserve Raw matching semantics."""
     source = tmp_path / "data.json"
     source.write_bytes(b"a.b axb\r\nNEEDLE\r\nneedle\r\nstart\r\nend\r\n-flag\r\n")
     monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("PATH", "")
-    assert cli.main(["--run", "text", f"{'--regex' if mode == 'regex' else '--pattern'}={pattern}", "data.json", "--json"]) == 0
+    assert cli.main(["--run", "raw", f"{'--regex' if mode == 'regex' else '--pattern'}={pattern}", "data.json", "--json"]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["summary"]["findings"] == count
     assert all(finding["rule_id"] is None and finding["language"] == "raw" for finding in report["findings"])
@@ -189,15 +189,15 @@ def test_direct_settings_only_consume_relevant_keys(tmp_path: Path, monkeypatch,
         "env_path": [], "rules_dir": {}, "append_rules_paths": ["missing"],
     }), encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["--run", "text", "--pattern", "foo", "--config", str(settings), "--json"]) == 0
+    assert cli.main(["--run", "raw", "--pattern", "foo", "--config", str(settings), "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["summary"]["findings"] == 2
     other = tmp_path / "other.txt"
     other.write_text("foo", encoding="utf-8")
-    assert cli.main(["--run", "text", "--pattern", "foo", "--config", str(settings), "other.txt", "--json"]) == 0
+    assert cli.main(["--run", "raw", "--pattern", "foo", "--config", str(settings), "other.txt", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["summary"]["findings"] == 1
 
 
-def test_text_ignores_implicit_settings_and_literal_path_globs(tmp_path: Path, monkeypatch, capsys) -> None:
+def test_raw_ignores_implicit_settings_and_literal_path_globs(tmp_path: Path, monkeypatch, capsys) -> None:
     """Request: implement Run plan -> ignore implicit settings and treat brackets/leading hyphens as paths."""
     (tmp_path / "sag-config.json").write_text("invalid JSON", encoding="utf-8")
     directory = tmp_path / "-src[1]"
@@ -206,13 +206,13 @@ def test_text_ignores_implicit_settings_and_literal_path_globs(tmp_path: Path, m
     (tmp_path / "-src1").mkdir()
     (tmp_path / "-src1" / "other.txt").write_text("needle needle", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["--run", "text", "--pattern", "needle", "--json", "--", "-src[1]"]) == 0
+    assert cli.main(["--run", "raw", "--pattern", "needle", "--json", "--", "-src[1]"]) == 0
     assert json.loads(capsys.readouterr().out)["summary"] == {
         "findings": 1, "files": 1, "by_severity": {"error": 0, "warning": 0, "info": 1, "hint": 0},
     }
 
 
-@pytest.mark.parametrize("engine", ["ast", "text", "regex"])
+@pytest.mark.parametrize("engine", ["ast", "raw", "regex"])
 def test_direct_dry_run_does_not_search(tmp_path: Path, monkeypatch, capsys, engine: str) -> None:
     """Request: implement Run plan -> retain command-only dry run without engines, source reads, or writes."""
     import builtins
@@ -235,7 +235,7 @@ def test_direct_dry_run_does_not_search(tmp_path: Path, monkeypatch, capsys, eng
     monkeypatch.setattr(builtins, "open", guarded_open)
     monkeypatch.setattr(os, "scandir", forbidden_scandir)
     options = ["--lang", "JavaScript"] if engine == "ast" else []
-    assert cli.main(["--run", "text" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "foo", *options, "src", "--dry-run", "--write", "report.json"]) == 0
+    assert cli.main(["--run", "raw" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "foo", *options, "src", "--dry-run", "--write", "report.json"]) == 0
     captured = capsys.readouterr()
     assert captured.err == ""
     assert "foo" in captured.out and "src" in captured.out and captured.out.count("\n") == 1
@@ -243,14 +243,14 @@ def test_direct_dry_run_does_not_search(tmp_path: Path, monkeypatch, capsys, eng
     assert not (tmp_path / "report.json").exists()
 
 
-@pytest.mark.parametrize("engine", ["ast", "text", "regex"])
+@pytest.mark.parametrize("engine", ["ast", "raw", "regex"])
 @pytest.mark.parametrize("flag", ["--no-rules-generation", "--no-annotations"])
 def test_protected_flags_keep_direct_results_unchanged(tmp_path: Path, monkeypatch, capsys, engine: str, flag: str) -> None:
     """Request: preserve both protected flags -> accepted with identical direct reports."""
     _source(tmp_path)
     monkeypatch.chdir(tmp_path)
     expression = "foo($A)" if engine == "ast" else "foo"
-    options = ["--run", "text" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", expression, "src", "--json"]
+    options = ["--run", "raw" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", expression, "src", "--json"]
     if engine == "ast":
         options += ["--lang", "JavaScript"]
     assert cli.main(options) == 0
@@ -260,14 +260,14 @@ def test_protected_flags_keep_direct_results_unchanged(tmp_path: Path, monkeypat
     assert not (tmp_path / ".sag").exists()
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 @pytest.mark.parametrize("name", ["-data[1].json", "café space [1].json", " leading.json"])
 def test_direct_json_and_literal_option_like_paths(tmp_path: Path, monkeypatch, capsys, engine: str, name: str) -> None:
     """Request: literal paths and native Json remain independent of Annotation language support."""
     source = tmp_path / name
     source.write_text('{"name":"needle"}', encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    options = ["--run", "text" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", '"needle"', "--json"]
+    options = ["--run", "raw" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", '"needle"', "--json"]
     if engine == "ast":
         options += ["--lang", "Json"]
     assert cli.main([*options, "--", source.name]) == 0
@@ -282,17 +282,17 @@ def test_explicit_direct_settings_errors_are_reported(tmp_path: Path, monkeypatc
     (tmp_path / "invalid.json").write_text("[", encoding="utf-8")
     (tmp_path / "bad-values.json").write_text('{"use_gitignore":"false"}', encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["--run", "text", "--pattern", "needle", "--config", settings]) == 1
+    assert cli.main(["--run", "raw", "--pattern", "needle", "--config", settings]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
     assert "sagrep error:" in captured.err
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 def test_missing_direct_target_is_not_zero_matches(tmp_path: Path, monkeypatch, capsys, engine: str) -> None:
     """Request: missing explicit targets -> fail before searching instead of an empty report."""
     monkeypatch.chdir(tmp_path)
-    options = ["--run", "text" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "needle", "missing.txt"]
+    options = ["--run", "raw" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "needle", "missing.txt"]
     if engine == "ast":
         options += ["--lang", "JavaScript"]
     assert cli.main(options) == 1
@@ -301,7 +301,7 @@ def test_missing_direct_target_is_not_zero_matches(tmp_path: Path, monkeypatch, 
     assert "search target" in captured.err
 
 
-def test_text_defaults_to_cwd_and_deduplicates_roots(tmp_path: Path, monkeypatch, capsys) -> None:
+def test_raw_defaults_to_cwd_and_deduplicates_roots(tmp_path: Path, monkeypatch, capsys) -> None:
     """Request: cwd fallback and overlapping literal targets -> preserve Text deduplication and single read."""
     import builtins
 
@@ -316,22 +316,22 @@ def test_text_defaults_to_cwd_and_deduplicates_roots(tmp_path: Path, monkeypatch
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(builtins, "open", counted_open)
-    options = ["--run", "text", "--pattern", "foo", "--json"]
+    options = ["--run", "raw", "--pattern", "foo", "--json"]
     assert cli.main(options) == 0
     baseline = capsys.readouterr().out
     reads.clear()
     assert cli.main([*options, "src", str(source), "src"]) == 0
     assert capsys.readouterr().out == baseline
     assert reads == [str(source)]
-    assert cli.main(["--run", "text", "--pattern", "absent", "--json"]) == 0
+    assert cli.main(["--run", "raw", "--pattern", "absent", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["summary"]["findings"] == 0
 
 
-def test_text_invalid_utf8_positions_can_be_written_as_json(tmp_path: Path, monkeypatch, capsys) -> None:
+def test_raw_invalid_utf8_positions_can_be_written_as_json(tmp_path: Path, monkeypatch, capsys) -> None:
     """Request: preserve invalid-UTF8 Text positions -> write valid UTF-8 JSON with escaped source bytes."""
     (tmp_path / "source.txt").write_bytes(b"\xff needle\r\n")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["--run", "text", "--pattern", "needle", "source.txt", "--json", "--write", "report.json"]) == 0
+    assert cli.main(["--run", "raw", "--pattern", "needle", "source.txt", "--json", "--write", "report.json"]) == 0
     captured = capsys.readouterr()
     assert captured.err == ""
     assert captured.out == ""
@@ -339,12 +339,12 @@ def test_text_invalid_utf8_positions_can_be_written_as_json(tmp_path: Path, monk
     assert report["findings"][0]["location"] == {"kind": "match", "path": "source.txt", "line": 1, "column": 3, "byte_offset": 2}
 
 
-@pytest.mark.parametrize("engine", ["ast", "text", "regex"])
+@pytest.mark.parametrize("engine", ["ast", "raw", "regex"])
 def test_direct_verbose_keeps_reports_identical(tmp_path: Path, monkeypatch, capsys, engine: str) -> None:
     """Request: direct diagnostics -> preserve reports across levels and raw-output choices."""
     _source(tmp_path)
     monkeypatch.chdir(tmp_path)
-    options = ["--run", "text" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "foo($A)" if engine == "ast" else "foo", "src", "--json"]
+    options = ["--run", "raw" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "foo($A)" if engine == "ast" else "foo", "src", "--json"]
     if engine == "ast":
         options += ["--lang", "JavaScript"]
     assert cli.main(options) == 0
@@ -353,16 +353,16 @@ def test_direct_verbose_keeps_reports_identical(tmp_path: Path, monkeypatch, cap
         assert cli.main([*options, f"--verbose={level}", "--log-output", "none"]) == 0
         captured = capsys.readouterr()
         assert captured.out == baseline
-        execution_engine = "ast" if engine == "ast" else "text"
+        execution_engine = "ast" if engine == "ast" else "raw"
         assert f"Stage direct.{execution_engine}" in captured.err
 
 
-def test_text_verbose_counts_unmatched_target_files(tmp_path: Path, monkeypatch, capsys) -> None:
+def test_raw_verbose_counts_unmatched_target_files(tmp_path: Path, monkeypatch, capsys) -> None:
     """Request: measured direct target counts -> include selected files that have no matches."""
     _source(tmp_path)
     (tmp_path / "src" / "clean.txt").write_text("absent", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["--run", "text", "--pattern", "foo", "src", "--verbose", "--json"]) == 0
+    assert cli.main(["--run", "raw", "--pattern", "foo", "src", "--verbose", "--json"]) == 0
     captured = capsys.readouterr()
     assert "Stage source_selection -> candidates=2, selected=2, excluded=0" in captured.err
     assert json.loads(captured.out)["summary"] == {
@@ -381,7 +381,7 @@ def test_ast_missing_native_executable_is_reported(tmp_path: Path, monkeypatch, 
     assert "executable not found" in captured.err
 
 
-def test_text_read_error_is_reported(tmp_path: Path, monkeypatch, capsys) -> None:
+def test_raw_read_error_is_reported(tmp_path: Path, monkeypatch, capsys) -> None:
     """Request: direct read failures -> propagate an I/O error instead of a zero-match report."""
     import builtins
 
@@ -395,13 +395,13 @@ def test_text_read_error_is_reported(tmp_path: Path, monkeypatch, capsys) -> Non
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(builtins, "open", guarded_open)
-    assert cli.main(["--run", "text", "--pattern", "foo", "src"]) == 1
+    assert cli.main(["--run", "raw", "--pattern", "foo", "src"]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
     assert "direct fixture read denied" in captured.err
 
 
-@pytest.mark.parametrize("engine", ["ast", "auto", "text"])
+@pytest.mark.parametrize("engine", ["ast", "auto", "raw"])
 @pytest.mark.parametrize("ignore", [True, False])
 def test_direct_nested_ignore_and_explicit_file_policy(tmp_path: Path, monkeypatch, capsys, engine: str, ignore: bool) -> None:
     """Request: detailed Run tests -> preserve nested negation and each engine's explicit-file policy."""
@@ -413,8 +413,8 @@ def test_direct_nested_ignore_and_explicit_file_policy(tmp_path: Path, monkeypat
     for name in ("src/main.js", "src/ignored.js", "src/nested/skip.js", "src/nested/keep.js"):
         (tmp_path / name).write_text("foo(1);", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    options = ["--run", "text" if engine == "text" else "ast", "--pattern",
-               "foo" if engine == "text" else "foo($A)", "--json", f"--gitignore={int(ignore)}"]
+    options = ["--run", "raw" if engine == "raw" else "ast", "--pattern",
+               "foo" if engine == "raw" else "foo($A)", "--json", f"--gitignore={int(ignore)}"]
     if engine == "ast":
         options += ["--lang", "JavaScript"]
     assert cli.main([*options, "src"]) == 0
@@ -425,10 +425,10 @@ def test_direct_nested_ignore_and_explicit_file_policy(tmp_path: Path, monkeypat
     assert paths == expected
     status = cli.main([*options, "src/ignored.js"])
     assert status == 0
-    assert json.loads(capsys.readouterr().out)["summary"]["findings"] == (0 if engine == "text" and ignore else 1)
+    assert json.loads(capsys.readouterr().out)["summary"]["findings"] == (0 if engine == "raw" and ignore else 1)
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 def test_direct_paths_from_other_working_directory(tmp_path: Path, monkeypatch, capsys, engine: str) -> None:
     """Request: relative coordinates -> settings targets keep their base when invocation cwd changes."""
     _source(tmp_path)
@@ -436,7 +436,7 @@ def test_direct_paths_from_other_working_directory(tmp_path: Path, monkeypatch, 
     invocation = tmp_path / "invocation"
     invocation.mkdir()
     monkeypatch.chdir(invocation)
-    options = ["--run", "text" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "foo($A)" if engine == "ast" else "foo", "--config", "../sag-config.json", "--json"]
+    options = ["--run", "raw" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "foo($A)" if engine == "ast" else "foo", "--config", "../sag-config.json", "--json"]
     if engine == "ast":
         options += ["--lang", "JavaScript"]
     assert cli.main(options) == 0
@@ -455,15 +455,15 @@ def test_ast_option_like_pattern_is_a_value(tmp_path: Path, monkeypatch, capsys)
     assert json.loads(captured.out)["summary"]["findings"] == 0
 
 
-@pytest.mark.parametrize("mode", ["text", "regex"])
-def test_text_dry_run_preview_preserves_option_like_condition(tmp_path: Path, monkeypatch, capsys, mode: str) -> None:
+@pytest.mark.parametrize("mode", ["raw", "regex"])
+def test_raw_dry_run_preview_preserves_option_like_condition(tmp_path: Path, monkeypatch, capsys, mode: str) -> None:
     """Request: equivalent Text preview -> option-like conditions survive command reconstruction."""
     import shlex
 
     source = tmp_path / "source.txt"
     source.write_text("-flag", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["--run", "text", f"{'--regex' if mode == 'regex' else '--pattern'}=-flag", str(source), "--dry-run"]) == 0
+    assert cli.main(["--run", "raw", f"{'--regex' if mode == 'regex' else '--pattern'}=-flag", str(source), "--dry-run"]) == 0
     command = shlex.split(capsys.readouterr().out)
     assert cli.main(["--json", *command[1:]]) == 0
     assert json.loads(capsys.readouterr().out)["summary"]["findings"] == 1
@@ -488,14 +488,14 @@ def test_direct_ignored_settings_report_only_unused_explicit_keys(tmp_path: Path
     assert result.ignored_settings == expected
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 @pytest.mark.parametrize("path_first", [True, False])
 def test_direct_interspersed_options_preserve_literal_paths(tmp_path: Path, monkeypatch, capsys, engine: str, path_first: bool) -> None:
     """Request: simplify Run parsing -> keep paths before options and option-like paths after the separator."""
     (tmp_path / "first.js").write_text("foo(1);", encoding="utf-8")
     (tmp_path / "--run.js").write_text("foo(2);", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    options = ["--run", "text" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "foo($A)" if engine == "ast" else "foo", "--json"]
+    options = ["--run", "raw" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "foo($A)" if engine == "ast" else "foo", "--json"]
     if engine == "ast":
         options += ["--lang", "JavaScript"]
     arguments = ["first.js", *options] if path_first else [*options, "first.js"]
@@ -521,7 +521,7 @@ def test_scan_native_forwarding_survives_cli_parse_simplification(tmp_path: Path
     assert command[command.index("--strictness") + 1] == "signature"
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 def test_direct_json_flags_and_unlimited_output(tmp_path: Path, monkeypatch, capsys, engine: str) -> None:
     """Request: recheck omissions -> protected JSON names remain accepted and direct limits take effect."""
     source = _source(tmp_path)
@@ -531,7 +531,7 @@ def test_direct_json_flags_and_unlimited_output(tmp_path: Path, monkeypatch, cap
         "output_text_max": 0, "output_lines_max": -1,
     }), encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    options = ["--run", "text" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "foo($A)" if engine == "ast" else "foo", "--config", "settings.json", "--json=pretty"]
+    options = ["--run", "raw" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", "foo($A)" if engine == "ast" else "foo", "--config", "settings.json", "--json=pretty"]
     if engine == "ast":
         options += ["--lang", "JavaScript"]
     assert cli.main(options) == 0
@@ -552,20 +552,20 @@ def test_direct_invalid_consumed_limits_fail(tmp_path: Path, monkeypatch, capsys
     settings = tmp_path / "settings.json"
     settings.write_text(json.dumps({key: value}), encoding="utf-8")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["--run", "text", "--pattern", "foo", "--config", "settings.json"]) == 1
+    assert cli.main(["--run", "raw", "--pattern", "foo", "--config", "settings.json"]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
     assert f"{key} must be an integer" in captured.err
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 def test_direct_configured_limits_preserve_hints_and_coordinates(tmp_path: Path, monkeypatch, capsys, engine: str) -> None:
     """Request: recheck direct output -> limits shorten text without changing hints or positions."""
     _source(tmp_path)
     (tmp_path / "settings.json").write_text('{"output_text_max":5,"output_lines_max":6}', encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     expression = "foo($A)" if engine == "ast" else "foo(1)"
-    options = ["--run", "text" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", expression, "--config", "settings.json", "src", "--json"]
+    options = ["--run", "raw" if engine == "regex" else engine, "--regex" if engine == "regex" else "--pattern", expression, "--config", "settings.json", "src", "--json"]
     if engine == "ast":
         options += ["--lang", "JavaScript"]
     assert cli.main(options) == 0
@@ -587,7 +587,7 @@ def test_help_describes_run_options(capsys) -> None:
     help_text = capsys.readouterr().out
     assert set(re.findall(r"--run(?:-[a-z]+)?", help_text)) == {"--run"}
     assert re.search(r"-p PATTERN, --pattern PATTERN\s+Direct Run only", help_text)
-    assert re.search(r"--regex EXPRESSION\s+For --run=text only", help_text)
+    assert re.search(r"--regex EXPRESSION\s+For --run=raw only", help_text)
     assert re.search(r"-l LANG, --lang LANG\s+For --run=ast only", help_text)
     assert re.search(r"--selector KIND\s+For --run=ast only", help_text)
     assert re.search(r"-k KIND, --kind KIND\s+For --run=ast only", help_text)

@@ -10,7 +10,7 @@ import pytest
 from sagrep.annotation.models import AnnotationDirective, AnnotationFindRule, AnnotationResult
 from sagrep.config_rule.rule_converter import FilePathConverter
 from sagrep.config_rule.rule_models import RuleEntry
-from sagrep.extended_directive.occurs import OccursFilter, StringRuleResults, ZeroMatchFinding
+from sagrep.extended_directive.occurs import OccursFilter, RawRuleResults, ZeroMatchFinding
 from sagrep.output_build.renderers import JsonRenderer, TextRenderer
 from sagrep.output_build.report_builder import ReportBuilder
 from sagrep.output_build.transformer import FindingConverter
@@ -34,8 +34,8 @@ def _native(message: str = "") -> dict:
 ])
 def test_empty_string_message_uses_one_configured_expression(tmp_path, message, condition, expression, is_regex):
     # Request A/B: empty messages and one representative condition use the same expression.
-    entry = RuleEntry({"id": "check", "engine": "text", "message": message, **condition})
-    result = FindingConverter(FilePathConverter(tmp_path)).transform_strings((StringRuleResults(entry, (), "", ZeroMatchFinding(entry.rule_id, "error", message if isinstance(message, str) else "")),))[0]
+    entry = RuleEntry({"id": "check", "engine": "raw", "message": message, **condition})
+    result = FindingConverter(FilePathConverter(tmp_path)).transform_raw((RawRuleResults(entry, (), "", ZeroMatchFinding(entry.rule_id, "error", message if isinstance(message, str) else "")),))[0]
     assert result["message"] == f"Triggered - {expression}"
     assert result["search_hint"] == {"expression": expression, "regex": is_regex}
 
@@ -104,10 +104,10 @@ def test_dynamic_zero_result_retains_expression(tmp_path):
 
 
 def test_real_scan_reuses_hints_without_changing_generated_rules(occurs_project: Path):
-    # Request A/B: use effective AST/Text rules without changing native rule storage.
+    # Request A/B: use effective AST/Raw rules without changing native rule storage.
     write_rules(occurs_project, [
         {"id": "check", "languages": ["JavaScript"], "rule": {"kind": "string", "regex": "TOKEN"}, "occurs": {"eq": 3}},
-        {"id": "literal", "engine": "text", "pattern": "TOKEN", "files": ["source/*.js"]},
+        {"id": "literal", "engine": "raw", "pattern": "TOKEN", "files": ["source/*.js"]},
     ])
     runner = make_runner(occurs_project)
     findings = runner.run()["findings"]
@@ -123,17 +123,17 @@ def test_real_scan_reuses_hints_without_changing_generated_rules(occurs_project:
 
 
 @pytest.mark.parametrize(("rule", "condition"), [
-    ({"engine": "text", "pattern": "WORD"}, "WORD"),
+    ({"engine": "raw", "pattern": "WORD"}, "WORD"),
     ({"language": "JavaScript", "rule": {"pattern": "missing($A)"}}, "missing($A)"),
     ({"language": "JavaScript", "rule": {"kind": "call_expression"}}, '{"kind":"call_expression"}'),
 ])
 def test_zero_rule_text_report_shows_search_condition(occurs_project, rule, condition):
     write_rules(occurs_project, [{
-        "id": "zero", "message": "Required text missing.", "occurs": {"eq": 0}, **rule,
+        "id": "zero", "message": "Required raw missing.", "occurs": {"eq": 0}, **rule,
     }])
     report = make_runner(occurs_project).run()
     assert TextRenderer().render(report).endswith(
-        "---\n[Error] zero\n  Required text missing. (Found 0 matches; Condition: == 0)\n\n"
+        "---\n[Error] zero\n  Required raw missing. (Found 0 matches; Condition: == 0)\n\n"
         f"  - | {condition}\n\n\nCompleted.\n"
     )
     finding, = json.loads(JsonRenderer().render(report))["findings"]
@@ -166,9 +166,9 @@ def test_real_dynamic_results_keep_their_search_hint(occurs_project, route, dire
     assert findings[0]["annotation"] == directive
     context = 'in path "source/"' if route == "yaml" else 'in "source/dynamic.js"'
     assert findings[0]["message"] == (
-        f'Required text "ABSENT" was not found {context}.' if directive == "require"
+        f'Required raw "ABSENT" was not found {context}.' if directive == "require"
         else f'Matched regex "token" {context}.' if is_regex
-        else f'Found text "TOKEN" {context}.'
+        else f'Found raw "TOKEN" {context}.'
     )
     text = TextRenderer().render(report)
     if directive == "require":

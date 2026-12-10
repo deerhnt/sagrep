@@ -18,7 +18,7 @@ from tests.annotation.yaml_support import write_rule_file, make_rule_preparation
 
 
 def test_prepared_writer_reuses_loaded_groups_and_keeps_ast_output(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    file = write_rule_file(tmp_path, "mixed.yml", "id: text\nengine: text\npattern: hello\n---\nid: ast\nengine: ast\nlanguage: JavaScript\nseverity: warning\nrule: {pattern: hello}\n")
+    file = write_rule_file(tmp_path, "mixed.yml", "id: text\nengine: raw\npattern: hello\n---\nid: ast\nengine: ast\nlanguage: JavaScript\nseverity: warning\nrule: {pattern: hello}\n")
     generator = make_generator(loader=RuleFileLoader(), converter=make_converter(tmp_path), output_path=tmp_path / ".gen")
     prepared = make_rule_preparation(tmp_path, generator.group_loader).prepare([file], ("*.js",))
 

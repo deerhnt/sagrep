@@ -267,11 +267,11 @@ def test_known_id_empty_message_has_only_id_and_location() -> None:
 
 def test_zero_result_displays_rule_id_above_occurrence_message() -> None:
     finding = _finding(rule_id="string-zero", source_excerpt="",
-                       message="Required text missing. (Found 0 matches; Condition: == 0)")
+                       message="Required raw missing. (Found 0 matches; Condition: == 0)")
     finding["location"] = None
     assert renderers.TextRenderer().render(_report(finding)) == (
         _summary(errors=1, files=0) + "[Error] string-zero\n"
-        "  Required text missing. (Found 0 matches; Condition: == 0)\n\n\nCompleted.\n"
+        "  Required raw missing. (Found 0 matches; Condition: == 0)\n\n\nCompleted.\n"
     )
 
 

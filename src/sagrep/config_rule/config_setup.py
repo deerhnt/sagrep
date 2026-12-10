@@ -17,7 +17,7 @@ from .config_models import Config
 from ..constant import CONFIG_SAG_DIR, CONFIG_SGCONFIG_FILENAME, DIR_GIT, DIR_RULES, DIR_RULES_GEN
 from ..diagnostics import Diagnostics
 from ..languages import source_language_name_for
-from ..string_search.gitignore import GitIgnoreMatcher
+from ..raw_search.gitignore import GitIgnoreMatcher
 
 
 @dataclass(frozen=True, slots=True)

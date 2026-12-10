@@ -1,12 +1,12 @@
 """Command-line entry point for sagrep.
 
 Usage:
-    python -m sagrep --config sag-config.json
-    python -m sagrep --config sag-config.json --json=pretty
-    python -m sagrep --config sag-config.json --json --write result.json
-    python -m sagrep --config examples/combined/
-    python -m sagrep --run ast --lang JavaScript --pattern 'foo($A)' src
-    python -m sagrep --run text --regex '(?im)^needle$' src
+    python -m sagrep --config=sag-config.json
+    python -m sagrep --config=sag-config.json --json=pretty
+    python -m sagrep --config=sag-config.json --json --write result.json
+    python -m sagrep --config=examples/combined/
+    python -m sagrep --run=ast --lang JavaScript --pattern 'foo($A)' src
+    python -m sagrep --run=raw --regex '(?im)^needle$' src
 """
 
 from __future__ import annotations
@@ -29,7 +29,7 @@ from .output_build.models import Report
 from .output_build.renderers import JsonRenderer, ReportRenderer, TextRenderer
 from .process.runner import SagrepRunner
 from .shared.exceptions import SaGrepError, SaGrepExecutionError
-from .string_search.models import SearchRule
+from .raw_search.models import SearchRule
 
 
 def build_arg_parser() -> argparse.ArgumentParser:
@@ -49,15 +49,15 @@ class CliApplication:
 
     def run(self, argv: list[str]) -> int:
         """Parse the invocation and configure its diagnostic context."""
-        args, extra_args, text_rule = self._parser.parse(argv)
+        args, extra_args, raw_rule = self._parser.parse(argv)
         diagnostics = Diagnostics(log_output=args.log_output)
         with diagnostics.configure(args.verbose, args.log_level):
             diagnostics.log_mode(args.verbose, args.log_level)
-            return self._run(args, extra_args, text_rule, diagnostics)
+            return self._run(args, extra_args, raw_rule, diagnostics)
 
     def _run(
         self, args: argparse.Namespace, extra_args: list[str],
-        text_rule: SearchRule | None, diagnostics: Diagnostics,
+        raw_rule: SearchRule | None, diagnostics: Diagnostics,
     ) -> int:
         """Resolve settings, run the selected workflow, and publish its report."""
         working_path = Path.cwd()
@@ -73,7 +73,7 @@ class CliApplication:
             if args.run is None:
                 settings, result = self._run_rule_scan(args, extra_args, working_path, diagnostics, preview)
             else:
-                settings, result = self._run_direct(args, text_rule, working_path, diagnostics, preview)
+                settings, result = self._run_direct(args, raw_rule, working_path, diagnostics, preview)
         except SaGrepExecutionError as exc:
             print(f"sagrep error: {exc} (return code: {exc.returncode})", file=sys.stderr)
             if exc.stderr:
@@ -113,7 +113,7 @@ class CliApplication:
         return config, runner.run()
 
     def _run_direct(
-        self, args: argparse.Namespace, text_rule: SearchRule | None, working_path: Path,
+        self, args: argparse.Namespace, raw_rule: SearchRule | None, working_path: Path,
         diagnostics: Diagnostics, preview: Callable[[str], None] | None,
     ) -> tuple[DirectRunSettings, Report | None]:
         """Resolve Direct Run settings and run or preview the specified condition."""
@@ -129,8 +129,8 @@ class CliApplication:
                 verbose=args.verbose, preview=preview,
             )
         else:
-            assert text_rule is not None
-            report = SagrepRunner.run_direct_text(settings, working_path, diagnostics, text_rule, preview=preview)
+            assert raw_rule is not None
+            report = SagrepRunner.run_direct_raw(settings, working_path, diagnostics, raw_rule, preview=preview)
         return settings, report
 
     def _publish(

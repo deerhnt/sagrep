@@ -113,7 +113,7 @@ def test_ignore_config_protected_setup_never_writes(tmp_path, monkeypatch, capsy
         assert "Create missing configuration files?" not in output.getvalue()
 
 
-@pytest.mark.parametrize("arguments", [["--config", "other.json"], ["--run", "text", "--pattern", "needle"], ["--run", "ast", "--pattern", "foo($A)", "--lang", "JavaScript"]])
+@pytest.mark.parametrize("arguments", [["--config", "other.json"], ["--run", "raw", "--pattern", "needle"], ["--run", "ast", "--pattern", "foo($A)", "--lang", "JavaScript"]])
 def test_ignore_config_rejects_incompatible_modes(tmp_path, monkeypatch, capsys, arguments):
     # Request: Scan-only defaults mode -> Test: reject conflicting config/Run options before filesystem work.
     monkeypatch.chdir(tmp_path)
@@ -133,7 +133,7 @@ def test_ignore_config_runs_ast_text_and_both_annotation_routes(tmp_path, monkey
     (tmp_path / "sgconfig.yml").write_text("ruleDirs: [.sag/.gen]\n")
     (rules / "checks.yml").write_text(
         "id: ast-check\nlanguage: JavaScript\nrule: {pattern: 'emit($A)'}\n"
-        "---\nid: text-check\nengine: text\npattern: TOKEN\nfiles: [source/sample.js]\n",
+        "---\nid: text-check\nengine: raw\npattern: TOKEN\nfiles: [source/sample.js]\n",
         encoding="utf-8",
     )
     (tmp_path / "source/.rules").mkdir()

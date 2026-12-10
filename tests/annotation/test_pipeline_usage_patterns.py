@@ -43,7 +43,7 @@ def _ordinary_rules(language: str, count: int) -> list[JsonObject]:
     return [
         {"id": "ast", "language": language, "severity": "warning", "message": "AST",
          "rule": {"pattern": "token()"}, "occurs": {"eq": count}},
-        {"id": "text", "engine": "text", "severity": "warning", "message": "Text",
+        {"id": "text", "engine": "raw", "severity": "warning", "message": "Text",
          "files": [f"source/*.{extension}"], "pattern": "token()", "occurs": {"eq": count}},
     ]
 
@@ -266,7 +266,7 @@ def test_ast_normalization_does_not_change_other_route_counts(tmp_path: Path, la
     source = f"{comment} @fire(=2): token\n{statement}\n"
     documents: list[JsonObject] = [
         {"id": "ast", "language": language, "severity": "warning", "rule": {"kind": "string", "regex": "token"}, "metadata": {"find": "token"}, "occurs": {"eq": 2}},
-        {"id": "text", "engine": "text", "files": [f"source/*.{extension}"], "pattern": "token token", "occurs": {"eq": 1}},
+        {"id": "text", "engine": "raw", "files": [f"source/*.{extension}"], "pattern": "token token", "occurs": {"eq": 1}},
     ]
     runner = _project(tmp_path, language, source, documents, [_dispatch(language, "fire(=2)")])
     runner.config = replace(runner.config, separate=separate)
@@ -282,7 +282,7 @@ def test_ast_normalization_does_not_change_other_route_counts(tmp_path: Path, la
 
 
 @pytest.mark.parametrize("language", list(LANGUAGES))
-def test_text_regex_slots_count_equal_spans_with_other_routes(tmp_path: Path, language: str) -> None:
+def test_raw_regex_slots_count_equal_spans_with_other_routes(tmp_path: Path, language: str) -> None:
     """Request P10: literal and regex slots remain separate even when all routes match the same span."""
     extension, comment = LANGUAGES[language]
     source = f"{comment} @fire(=1): token\ntoken()\n"
@@ -388,7 +388,7 @@ def test_four_routes_keep_yaml_and_comment_quote_semantics(tmp_path: Path, langu
     source = f'{comment} @fire(=1): "/text/"\n{statement}\n'
     documents: list[JsonObject] = [
         {"id": "ast", "language": language, "severity": "warning", "rule": {"pattern": "value"}, "occurs": {"eq": 1}},
-        {"id": "text", "engine": "text", "files": [f"source/*.{extension}"], "pattern": "/text/ text", "occurs": {"eq": 1}},
+        {"id": "text", "engine": "raw", "files": [f"source/*.{extension}"], "pattern": "/text/ text", "occurs": {"eq": 1}},
     ]
     runner = _project(tmp_path, language, source, documents, [_dispatch(language, "fire(=2)", "/text/")])
 

@@ -3,5 +3,5 @@ language: JavaScript
 rule: {kind: string}
 ---
 id: repeated
-engine: text
+engine: raw
 pattern: needle

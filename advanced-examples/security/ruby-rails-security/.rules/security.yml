@@ -1,0 +1,80 @@
+base:
+  files: ['source/**/*.rb']
+---
+id: rails-no-code-command-exec
+language: Ruby
+severity: error
+message: Avoid dangerous Ruby code/command execution and unsafe deserialization (eval, instance_eval, class_eval, send with params, system, exec, Marshal.load, YAML.load).
+rule:
+  any:
+    - pattern: eval($$$ARGS)
+    - pattern: $OBJ.instance_eval($$$ARGS)
+    - pattern: $OBJ.class_eval($$$ARGS)
+    - pattern: $OBJ.send(params[$KEY])
+    - pattern: $OBJ.send(params[$KEY], $$$REST)
+    - pattern: $OBJ.public_send(params[$KEY])
+    - pattern: $OBJ.public_send(params[$KEY], $$$REST)
+    - pattern: system($$$ARGS)
+    - pattern: exec($$$ARGS)
+    - pattern: Marshal.load($$$ARGS)
+    - pattern: YAML.load($$$ARGS)
+---
+id: rails-no-mass-assignment-permit-all
+language: Ruby
+severity: error
+message: Do not allow unrestricted mass assignment with params.permit!; explicitly allow-list attributes.
+rule:
+  pattern: params.permit!
+---
+id: rails-no-skip-csrf
+language: Ruby
+severity: error
+message: Do not disable Rails CSRF protection with skip_before_action :verify_authenticity_token.
+rule:
+  pattern: skip_before_action :verify_authenticity_token
+---
+id: rails-no-openssl-verify-none
+language: Ruby
+severity: error
+message: Do not disable TLS certificate verification with OpenSSL::SSL::VERIFY_NONE.
+rule:
+  pattern: OpenSSL::SSL::VERIFY_NONE
+---
+id: rails-sql-interpolation
+engine: raw
+severity: error
+message: Do not interpolate Ruby expressions into SQL queries (where, find_by_sql, execute); use bind parameters.
+files: ['source/**/*.rb']
+regex: '\b(?:where|find_by_sql|execute)\s*\(\s*"[^"\n]*#\{'
+---
+id: rails-unsafe-html-output
+engine: raw
+severity: warning
+message: Avoid unescaped HTML output (.html_safe, raw()) on untrusted content.
+files: ['source/**/*.rb', 'source/**/*.erb']
+regex: '(?:\.html_safe\b|\braw\s*\()'
+---
+id: rails-insecure-force-ssl
+engine: raw
+severity: warning
+message: Do not disable TLS enforcement with `config.force_ssl = false`.
+files: ['source/**/*.rb']
+regex: '(?m)^\s*config\.force_ssl\s*=\s*false\b'
+---
+id: rails-require-protect-from-forgery
+engine: raw
+severity: error
+message: Rails controllers must enable CSRF protection via `protect_from_forgery`.
+files: ['source/**/*.rb']
+regex: '(?m)^\s*protect_from_forgery\b'
+occurs:
+  eq: 0
+---
+id: rails-require-force-ssl-true
+engine: raw
+severity: warning
+message: Production Rails configuration must enable `config.force_ssl = true`.
+files: ['source/**/*.rb']
+regex: '(?m)^\s*config\.force_ssl\s*=\s*true\b'
+occurs:
+  eq: 0

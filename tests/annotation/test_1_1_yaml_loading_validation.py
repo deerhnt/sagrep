@@ -20,7 +20,7 @@ def test_one_read_and_one_composition_per_document(tmp_path: Path, monkeypatch: 
         tmp_path, "mixed.yml",
         "base: {language: JavaScript, files: [src]}\n"
         "---\nid: ast\nrule: {pattern: hello}\n"
-        "---\nid: text\nengine: text\npattern: hello\n"
+        "---\nid: text\nengine: raw\npattern: hello\n"
         "---\ndispatch: {require: hello}\n", scan=True,
     )
     reads: list[Path] = []
@@ -47,7 +47,7 @@ def test_one_read_and_one_composition_per_document(tmp_path: Path, monkeypatch: 
     prepared = make_rule_preparation(tmp_path, RuleGroupLoader(RuleFileLoader())).prepare([rule_file], ())
     assert reads == [rule_file.file_path]
     assert len(compositions) == 4
-    assert len(prepared.string_inputs) == len(prepared.dynamic_inputs) == 1
+    assert len(prepared.raw_inputs) == len(prepared.dynamic_inputs) == 1
 
 
 def test_nested_entries_keep_document_and_declaration_marks(tmp_path: Path) -> None:
@@ -70,7 +70,7 @@ def test_duplicate_ids_across_all_routes_fail_before_registration(
 ) -> None:
     def document(route: str) -> str:
         if route == "string":
-            return "id: repeated\nengine: text\npattern: text\n"
+            return "id: repeated\nengine: raw\npattern: text\n"
         return "id: repeated\nlanguage: JavaScript\nrule: {pattern: a}\n" + (
             "component: true\n" if route == "component" else ""
         )
@@ -87,17 +87,17 @@ def test_duplicate_ids_across_all_routes_fail_before_registration(
 
 def test_duplicate_ids_survive_common_scan_calls_and_clear_resets_them(tmp_path: Path) -> None:
     common = write_rule_file(tmp_path, "common.yml", "id: same\nlanguage: JavaScript\nrule: {pattern: a}\n")
-    scan = write_rule_file(tmp_path, "scan.yml", "id: same\nengine: text\npattern: a\n", scan=True)
+    scan = write_rule_file(tmp_path, "scan.yml", "id: same\nengine: raw\npattern: a\n", scan=True)
     loader = RuleGroupLoader(RuleFileLoader())
     loader.load_groups([common])
     with pytest.raises(RuleLoadError, match="common.yml.*scan.yml"):
         loader.load_groups([scan])
     loader.clear()
-    assert loader.load_groups([scan])[0].string_rule_entries()[0].rule_id == "same"
+    assert loader.load_groups([scan])[0].raw_rule_entries()[0].rule_id == "same"
 
 
 def test_id_filter_cannot_hide_duplicate_declarations(tmp_path: Path) -> None:
-    file = write_rule_file(tmp_path, "duplicate.yml", "id: hidden\nengine: text\npattern: a\n---\nid: hidden\nengine: text\npattern: b\n")
+    file = write_rule_file(tmp_path, "duplicate.yml", "id: hidden\nengine: raw\npattern: a\n---\nid: hidden\nengine: raw\npattern: b\n")
     preparation = make_rule_preparation(tmp_path, RuleGroupLoader(RuleFileLoader()), RuleSelector(rule_filter_ids=[re.compile("other")]))
     with pytest.raises(RuleLoadError, match="document 1.*document 2"):
         preparation.prepare([file], ("src/**/*",))
@@ -124,9 +124,9 @@ def test_base_languages_only_enter_ast_entries(tmp_path: Path) -> None:
     file = write_rule_file(
         tmp_path, "base.yml",
         "base: {language: JavaScript, files: [src], file_extensions: [js]}\n"
-        "---\nid: text\nengine: text\npattern: a\n"
+        "---\nid: text\nengine: raw\npattern: a\n"
         "---\nid: ast\nrule: {pattern: a}\n"
-        "---\nid: explicit\nengine: text\npattern: b\nfiles: []\n",
+        "---\nid: explicit\nengine: raw\npattern: b\nfiles: []\n",
     )
     group = RuleFileLoader().load_group(file)
     text, ast, explicit = group.rule_entries
@@ -135,8 +135,8 @@ def test_base_languages_only_enter_ast_entries(tmp_path: Path) -> None:
     assert ast.data["languages"] == ["JavaScript"]
     assert "language" not in explicit.data and explicit.data["files"] == []
     with file.file_path.open("a", encoding="utf-8") as source:
-        source.write("---\nid: invalid-language\nengine: text\npattern: b\nlanguage: 123\n")
-    with pytest.raises(RuleLoadError, match="base.yml document 5.*Text Search does not support"):
+        source.write("---\nid: invalid-language\nengine: raw\npattern: b\nlanguage: 123\n")
+    with pytest.raises(RuleLoadError, match="base.yml document 5.*Raw Search does not support"):
         RuleFileLoader().load_group(file)
 
 
@@ -152,7 +152,7 @@ def test_single_safe_constructor_rejects_unsafe_or_invalid_input(tmp_path: Path,
 
 def test_entry_list_loader_also_rejects_component_string_id_conflicts(tmp_path: Path) -> None:
     common = write_rule_file(tmp_path, "common.yml", "id: repeated\ncomponent: true\nlanguage: JavaScript\nrule: {pattern: a}\n")
-    string = write_rule_file(tmp_path, "string.yml", "id: repeated\nengine: text\npattern: a\n")
+    string = write_rule_file(tmp_path, "string.yml", "id: repeated\nengine: raw\npattern: a\n")
     with pytest.raises(RuleLoadError, match="common.yml document 1.*string.yml document 1"):
         RuleFileLoader().load([common.file_path, string.file_path])
 
@@ -162,7 +162,7 @@ def test_entry_list_loader_also_rejects_component_string_id_conflicts(tmp_path: 
 def test_idless_engine_declarations_are_not_silently_skipped(
     tmp_path: Path, scan: bool, sequence: bool,
 ) -> None:
-    text = "engine: text\npattern: TOKEN\n"
+    text = "engine: raw\npattern: TOKEN\n"
     if sequence:
         text = "- " + text.replace("\n", "\n  ").rstrip() + "\n"
     file = write_rule_file(tmp_path, "idless.yml", text, scan=scan)
@@ -173,7 +173,7 @@ def test_idless_engine_declarations_are_not_silently_skipped(
 
 def test_duplicate_engine_keys_are_rejected(tmp_path: Path) -> None:
     file = write_rule_file(
-        tmp_path, "duplicate.yml", "id: duplicate\nengine: ast\nengine: text\npattern: TOKEN\n",
+        tmp_path, "duplicate.yml", "id: duplicate\nengine: ast\nengine: raw\npattern: TOKEN\n",
     )
     with pytest.raises(RuleLoadError, match="duplicate YAML key: engine"):
         RuleFileLoader().load_group(file)

@@ -59,7 +59,7 @@ def test_separate_precedence_uses_the_existing_config_merge(
     assert config.separate is expected
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 @pytest.mark.parametrize("value", ["0", "1"])
 @pytest.mark.parametrize("dryrun", [False, True])
 def test_run_rejects_the_scan_only_separate_option(engine: str, value: str, dryrun: bool, capsys) -> None:
@@ -88,7 +88,7 @@ def test_run_rejects_the_scan_only_separate_option(engine: str, value: str, dryr
 def test_run_validation_keeps_the_existing_first_error(options: list[str], message: str, capsys) -> None:
     """Request: preserve validation contracts -> existing Run restrictions keep their precedence."""
     with pytest.raises(SystemExit) as error:
-        cli.main(["--run", "text", "--separate", "0", *options])
+        cli.main(["--run", "raw", "--separate", "0", *options])
     assert error.value.code == 2
     assert message in capsys.readouterr().err
 
@@ -170,7 +170,7 @@ def test_cli_separate_leaves_text_and_both_annotation_counts_unchanged(
     path = occurs_project / "source" / "chunks.js"
     path.write_bytes(b"// @fire(=3): TOKEN\n" + path.read_bytes())
     write_rules(occurs_project, [{
-        "id": "text-control", "engine": "text", "pattern": "TOKEN", "files": ["source/chunks.js"],
+        "id": "text-control", "engine": "raw", "pattern": "TOKEN", "files": ["source/chunks.js"],
     }])
     write_rules(occurs_project, [{"dispatch": {
         "language": "JavaScript", "files": ["./chunks.js"], "fire(=3)": "TOKEN",

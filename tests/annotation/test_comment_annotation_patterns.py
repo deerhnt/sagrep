@@ -77,7 +77,7 @@ def test_comment_patterns_preserve_defaults_and_original_positions(
         assert finding["message"] == (
             f'Matched regex {quoted} in "case.js".'
             if raw[0].find_rule.is_regex
-            else f'Found text {quoted} in "case.js".'
+            else f'Found raw {quoted} in "case.js".'
         )
         location = finding["location"]
         assert location is not None
@@ -165,12 +165,12 @@ def test_comment_scope_follows_the_marker_syntax(
     ),
 ])
 @pytest.mark.parametrize(("directive", "options", "body", "message"), [
-    ("fire", "", "TOKEN", 'Found text "TOKEN"'),
-    ("fire", "(=0)", "OTHER", 'Text "TOKEN" was not found'),
-    ("require", "", "OTHER", 'Required text "TOKEN" was not found'),
-    ("require", "(>=1)", "TOKEN", 'Required text "TOKEN" was found'),
-    ("deny", "", "TOKEN", 'Disallowed text "TOKEN" was found'),
-    ("deny", "(=0)", "OTHER", 'Disallowed text "TOKEN" was not found'),
+    ("fire", "", "TOKEN", 'Found raw "TOKEN"'),
+    ("fire", "(=0)", "OTHER", 'Raw "TOKEN" was not found'),
+    ("require", "", "OTHER", 'Required raw "TOKEN" was not found'),
+    ("require", "(>=1)", "TOKEN", 'Required raw "TOKEN" was found'),
+    ("deny", "", "TOKEN", 'Disallowed raw "TOKEN" was found'),
+    ("deny", "(=0)", "OTHER", 'Disallowed raw "TOKEN" was not found'),
 ])
 def test_comment_condition_messages_retain_class_and_method_context(
     tmp_path: Path, scope_source: str, context: str,
@@ -198,7 +198,7 @@ def test_python_comment_result_retains_the_resolved_method_name(tmp_path: Path) 
 
     assert raw[0].scope_kind == "method"
     assert raw[0].scope_names == ("run",)
-    assert findings[0]["message"] == 'Found text "TOKEN" in "run" method.'
+    assert findings[0]["message"] == 'Found raw "TOKEN" in "run" method.'
 
 
 @pytest.mark.parametrize("name", ["fire", "require", "deny"])

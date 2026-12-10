@@ -28,7 +28,7 @@ from sagrep.config_rule.rule_loader import RuleFileDiscover, RuleFileLoader, Rul
 from sagrep.config_rule.rule_preparation import RulePreparation
 from sagrep.config_rule.rule_scope_filter import RuleScopeFilter
 from sagrep.config_rule.rule_selection import RuleSelector
-from sagrep.config_rule.string_rule_converter import StringRuleConverter
+from sagrep.config_rule.raw_rule_converter import RawRuleConverter
 from sagrep.config_rule.yaml_dynamics import YamlDynamicRuleParser, YamlDynamicRulePreparer
 from sagrep.diagnostics import Diagnostics
 from sagrep.extended_directive.comment_apply import CommentApplyResolver
@@ -40,10 +40,10 @@ from sagrep.output_build.transformer import FindingConverter
 from sagrep.process.runner import SagrepRunner
 from sagrep.process.source_scanner import SourceScanner
 from sagrep.shared.parallel import ParallelRunner
-from sagrep.string_search import PathSpec, SearchRule, StringSearcher
-from sagrep.string_search.matching import PositionResolver, RuleCompiler, TextMatcher
-from sagrep.string_search.preparation import FileSelector, SearchInputBuilder
-from sagrep.string_search.result_assembly import SearchResultAssembler
+from sagrep.raw_search import PathSpec, SearchRule, RawSearcher
+from sagrep.raw_search.matching import PositionResolver, RuleCompiler, RawMatcher
+from sagrep.raw_search.preparation import FileSelector, SearchInputBuilder
+from sagrep.raw_search.result_assembly import SearchResultAssembler
 
 
 @pytest.mark.parametrize("module_name", ["module", "parallel", "exceptions"])
@@ -76,9 +76,9 @@ def dependency_truthiness(request: pytest.FixtureRequest, monkeypatch: pytest.Mo
     if request.param:
         for dependency_type in (
             DirectiveSyntaxParser, CommentDirectiveParser, AnnotationScopeResolver, ScopeTextSearcher,
-            ParallelRunner, CommentMarkerDiscovery, TextMatcher, PositionResolver, RuleCompiler,
+            ParallelRunner, CommentMarkerDiscovery, RawMatcher, PositionResolver, RuleCompiler,
             FileSelector, SearchInputBuilder, SearchResultAssembler, YamlDynamicRuleParser,
-            StringRuleConverter, YamlDynamicRulePreparer, OccursEvaluator, RuleSelector,
+            RawRuleConverter, YamlDynamicRulePreparer, OccursEvaluator, RuleSelector,
             YamlRuleWriter, RuleScopeFilter, RuleFileLoader, RuleFileDiscover, AstGrepCommand,
             ReportBuilder, AnnotationMatcher,
         ):
@@ -123,18 +123,18 @@ class TestCollaboratorRetention:
         assert matcher._text_searcher is searcher
         assert matcher._file_selector is selector
 
-    def test_text_matcher_accepts_position_resolver(self) -> None:
+    def test_raw_matcher_accepts_position_resolver(self) -> None:
         resolver = PositionResolver()
-        assert TextMatcher(positions=resolver)._positions is resolver
+        assert RawMatcher(positions=resolver)._positions is resolver
 
     def test_search_builder_accepts_file_selector(self) -> None:
         selector = FileSelector()
         assert SearchInputBuilder(file_selector=selector)._file_selector is selector
 
-    def test_string_searcher_accepts_search_collaborators(self) -> None:
-        compiler, builder, matcher = RuleCompiler(), SearchInputBuilder(), TextMatcher()
+    def test_raw_searcher_accepts_search_collaborators(self) -> None:
+        compiler, builder, matcher = RuleCompiler(), SearchInputBuilder(), RawMatcher()
         runner, assembler = ParallelRunner(1), SearchResultAssembler()
-        searcher = StringSearcher(
+        searcher = RawSearcher(
             compiler=compiler, input_builder=builder, matcher=matcher, runner=runner, result_assembler=assembler,
         )
         assert searcher._compiler is compiler
@@ -150,12 +150,12 @@ class TestCollaboratorRetention:
 
     def test_rule_preparation_accepts_route_preparers(self, tmp_path: Path) -> None:
         converter = FilePathConverter(tmp_path)
-        string_converter, dynamic_preparer = StringRuleConverter(converter), YamlDynamicRulePreparer(converter)
+        raw_converter, dynamic_preparer = RawRuleConverter(converter), YamlDynamicRulePreparer(converter)
         preparation = RulePreparation(
             RuleGroupLoader(RuleFileLoader()), RuleSelector(), converter,
-            string_converter=string_converter, dynamic_preparer=dynamic_preparer,
+            raw_converter=raw_converter, dynamic_preparer=dynamic_preparer,
         )
-        assert preparation._string_converter is string_converter
+        assert preparation._raw_converter is raw_converter
         assert preparation._dynamic_preparer is dynamic_preparer
 
     def test_rule_generator_accepts_generation_policies(self, configuration: tuple[Config, Env]) -> None:
@@ -175,7 +175,7 @@ class TestCollaboratorRetention:
         assert OccursFilter(evaluator=evaluator).evaluator is evaluator
 
     def test_source_scanner_accepts_stage_collaborators(self, tmp_path: Path) -> None:
-        discovery, matcher, runner = CommentMarkerDiscovery(), TextMatcher(), ParallelRunner(1)
+        discovery, matcher, runner = CommentMarkerDiscovery(), RawMatcher(), ParallelRunner(1)
         builder, selector, assembler = SearchInputBuilder(), FileSelector(), SearchResultAssembler()
         scanner = SourceScanner(
             tmp_path, (), (), discovery=discovery, matcher=matcher, runner=runner,
@@ -230,7 +230,7 @@ def test_injected_compiler_controls_file_and_memory_search(tmp_path: Path) -> No
 
     source = tmp_path / "source.txt"
     source.write_text("replacement", encoding="utf-8")
-    searcher = StringSearcher(compiler=ReplacementCompiler())
+    searcher = RawSearcher(compiler=ReplacementCompiler())
     rule = SearchRule("needle")
     assert len(searcher.search_text("replacement", "memory.txt", [rule])[0].matches) == 1
     assert len(searcher.search([PathSpec(("*.txt",), (rule,))], tmp_path)[0][0].matches) == 1

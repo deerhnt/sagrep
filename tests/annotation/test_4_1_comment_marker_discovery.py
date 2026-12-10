@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from sagrep.annotation import CommentAnnotationRuleExtractor, CommentMarkerRouter
-from sagrep.string_search.preparation import FileSelector
+from sagrep.raw_search.preparation import FileSelector
 
 from sagrep.annotation import CommentMarkerDiscovery
 

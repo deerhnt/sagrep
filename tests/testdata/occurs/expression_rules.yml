@@ -1,73 +1,73 @@
 id: literal-total
-engine: text
+engine: raw
 pattern: TOKEN
 files: [source/*.js]
 occurs: {eq: 3}
 ---
 # Literal and regex condition slots both count the same three spans.
 id: regex-double
-engine: text
+engine: raw
 regex: TOKEN
 files: [source/*.js]
 occurs: {eq: 6}
 ---
 # The literal metacharacter expression is absent; only its regex matches.
 id: regex-metacharacters
-engine: text
+engine: raw
 regex: T.KEN
 files: [source/*.js]
 occurs: {eq: 3}
 ---
 id: combined-conditions
-engine: text
+engine: raw
 pattern: TOKEN
 regex: T.KEN
 files: [source/*.js]
 occurs: {eq: 6}
 ---
 id: overlapping-scopes
-engine: text
+engine: raw
 pattern: TOKEN
 files: [source/*.js, source/first.js]
 occurs: {eq: 3}
 ---
 id: empty-targets
-engine: text
+engine: raw
 pattern: TOKEN
 files: [source/missing/*.js]
 occurs: {eq: 0}
 ---
 id: clean-file
-engine: text
+engine: raw
 pattern: TOKEN
 files: [source/clean.js]
 occurs: {lt: 1}
 ---
 id: absent-pattern
-engine: text
+engine: raw
 pattern: ABSENT
 files: [source/*.js]
 occurs: {ne: 1}
 ---
 id: positive-rejected
-engine: text
+engine: raw
 pattern: TOKEN
 files: [source/*.js]
 occurs: {eq: 0}
 ---
 id: below-minimum
-engine: text
+engine: raw
 pattern: TOKEN
 files: [source/*.js]
 occurs: {gte: 4}
 ---
 id: absent-without-condition
-engine: text
+engine: raw
 pattern: ABSENT
 files: [source/*.js]
 ---
 id: independent-rule
-engine: text
+engine: raw
 pattern: TOKEN
 files: [source/second.js]
 occurs: {eq: 1}

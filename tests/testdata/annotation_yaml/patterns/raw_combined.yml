@@ -1,0 +1,5 @@
+id: text
+engine: raw
+files: [./src/*.js]
+pattern: needle
+regex: a.b

@@ -1,0 +1,68 @@
+base:
+  files:
+  - source/regex/*.txt
+---
+id: string-regex-word-boundary
+message: Word found.
+engine: raw
+regex: \bTOKEN\b
+---
+id: string-regex-ignore-case
+message: Text found.
+engine: raw
+regex: (?i)\btoken\b
+---
+id: string-regex-line-anchor
+engine: raw
+regex: (?m)^foo$
+---
+id: string-regex-dotall
+message: Block found.
+engine: raw
+regex: (?s)BEGIN.*?END
+---
+id: string-regex-alternation
+engine: raw
+regex: foo|baz
+---
+id: string-regex-digits
+engine: raw
+regex: item-[0-9]+
+---
+id: string-regex-optional
+engine: raw
+regex: colou?r
+---
+id: string-regex-capture
+message: Price found.
+engine: raw
+regex: price=([0-9]+)\.([0-9]{2})
+---
+id: string-regex-lookahead
+engine: raw
+regex: TOKEN(?=42)
+---
+id: string-regex-lookbehind
+engine: raw
+regex: (?<=prefix_)TOKEN(?=_suffix)
+---
+id: string-regex-escaped-dot
+engine: raw
+regex: a\.b
+---
+id: string-regex-zero-width
+message: Line start found.
+engine: raw
+regex: (?m)(?=^foo)
+---
+id: string-regex-unicode
+engine: raw
+regex: café=[0-9]+
+---
+id: string-regex-literal-double
+engine: raw
+regex: TOKEN
+---
+id: string-regex-no-match
+engine: raw
+regex: ^NO_MATCH$

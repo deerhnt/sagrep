@@ -1,5 +1,5 @@
 id: draft-marker
-engine: text
+engine: raw
 severity: warning
 message: Remove the draft marker before release.
 pattern: 'DRAFT:'

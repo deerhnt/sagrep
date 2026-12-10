@@ -1,14 +1,14 @@
 # Direct Run: Specification and Executable Examples
 
 Run these commands from the `sagrep` project root with the package installed in
-its Python environment. AST examples require ast-grep on PATH. Text examples do
+its Python environment. AST examples require ast-grep on PATH. Raw examples do
 not require ast-grep. Sample finding/file counts were previously checked against
 `tests/testdata/run` on Windows, Python 3.11.0, ast-grep 0.42.1.
 Exit expectations below follow the current severity-based output contract.
 
 ## Contract
 
-| Option | AST search | Text search |
+| Option | AST search | Raw search |
 | --- | --- | --- |
 | `--run` | `ast` | `text` |
 | `-p, --pattern PATTERN` | Structural AST pattern | Literal condition; exclusive with --regex |
@@ -24,7 +24,7 @@ no direct-search effect. Direct Run skips managed YAML, generation, Annotation,
 and occurrence evaluation. Source files are never rewritten.
 
 Repeated `--find` predicates replace JSON `find_opts` and select files once.
-Run AST mode consumes xargs batches; Run Text mode searches selected files in-process
+Run AST mode consumes xargs batches; Run Raw mode searches selected files in-process
 without ast-grep or xargs. Both modes accept `find_bin_path` and
 `ast_grep_bin_path` from explicit JSON settings. See [Find Execution](find_execution.md).
 
@@ -32,7 +32,7 @@ without ast-grep or xargs. Both modes accept `find_bin_path` and
 including dry run. JSON `separate` remains ignored. Run AST mode output retains
 native node result units without managed splitting.
 
-Run AST mode requires a pattern or kind. A selector requires a pattern. Kind queries with explicit language use an inline rule. Text uses the Python regex engine.
+Run AST mode requires a pattern or kind. A selector requires a pattern. Kind queries with explicit language use an inline rule. Raw uses the Python regex engine.
 
 JSON settings are read only with explicit `--config`. CLI targets replace JSON
 `scan_paths`; otherwise nonempty configured targets apply, then cwd is the
@@ -40,15 +40,15 @@ fallback. CLI targets are cwd-relative literal paths; configured targets are
 settings-file-relative. Missing explicit targets are errors. Brackets in target
 paths are literal. Auto delegates language detection to ast-grep.
 
-Direct output shares the normal report schema. IDs are null; Text language is
-`raw`. Text regex hints set `regex: true`. AST hints use the pattern or the kind. Coordinates retain original bytes and
+Direct output shares the normal report schema. IDs are null; Raw language is
+`raw`. Raw regex hints set `regex: true`. AST hints use the pattern or the kind. Coordinates retain original bytes and
 one-based public line/column positions.
 
 Direct matches use `info`, so successful direct reports are PASSED/exit 0,
 including nonempty reports. Exit 1 means an
 execution/configuration/I/O failure; use stderr to distinguish errors. Syntax,
-invalid combinations, and invalid Text regex exit 2. Dry run validates arguments/settings/paths
-and Text regex syntax, but does not validate native pattern/language syntax,
+invalid combinations, and invalid Raw regex exit 2. Dry run validates arguments/settings/paths
+and Raw regex syntax, but does not validate native pattern/language syntax,
 match sources, enumerate directories, run processes, generate rules, or write
 reports. Output format does not change preview text. Native previews use the
 existing shell-style display quoting; they are descriptive and not a guarantee
@@ -62,7 +62,7 @@ single quotes that work in PowerShell and POSIX shells.
 | `sample.js` | Three real foo calls, one console call, one commented foo call |
 | `sample.py` | One print call and two greet calls |
 | `notes.txt` | Case, literal dots, regex, multiline, zero-width, and hyphen values |
-| `data.json` | Text and native Json searching |
+| `data.json` | Raw and native Json searching |
 | `space [1]/-sample.js` | Literal special-character target paths |
 | `sag-config.json` | Relative target roots and unlimited excerpt settings |
 
@@ -71,7 +71,7 @@ exists in the project. Automated example tests execute the exact commands in an
 isolated project-layout copy, verify the stated status/counts, and check source
 snapshots. Inline comments before each command carry those checked expectations.
 
-## Literal Text
+## Literal Raw
 
 ### text-literal
 
@@ -79,7 +79,7 @@ Case-sensitive literal search. Exit 0; 1 finding(s), 1 file(s).
 
 <!-- run-example text-literal exit=0 findings=1 files=1 -->
 ```console
-python -m sagrep --run text --pattern Needle tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --pattern Needle tests/testdata/run/notes.txt --json
 ```
 
 ### text-literal-dot
@@ -88,7 +88,7 @@ A dot remains literal. Exit 0; 1 finding(s), 1 file(s).
 
 <!-- run-example text-literal-dot exit=0 findings=1 files=1 -->
 ```console
-python -m sagrep --run text --pattern a.b tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --pattern a.b tests/testdata/run/notes.txt --json
 ```
 
 ### text-dash
@@ -97,10 +97,10 @@ Use equals for a condition starting with a hyphen. Exit 0; 1 finding(s), 1 file(
 
 <!-- run-example text-dash exit=0 findings=1 files=1 -->
 ```console
-python -m sagrep --run text --pattern=-flag tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --pattern=-flag tests/testdata/run/notes.txt --json
 ```
 
-## Regex Text
+## Regex Raw
 
 ### text-regex-dot
 
@@ -108,7 +108,7 @@ A dot is a regex wildcard. Exit 0; 2 finding(s), 1 file(s).
 
 <!-- run-example text-regex-dot exit=0 findings=2 files=1 -->
 ```console
-python -m sagrep --run text --regex a.b tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --regex a.b tests/testdata/run/notes.txt --json
 ```
 
 ### text-regex-case
@@ -117,7 +117,7 @@ Ignore case with an inline modifier. Exit 0; 2 finding(s), 1 file(s).
 
 <!-- run-example text-regex-case exit=0 findings=2 files=1 -->
 ```console
-python -m sagrep --run text --regex '(?i)needle' tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --regex '(?i)needle' tests/testdata/run/notes.txt --json
 ```
 
 ### text-regex-lines
@@ -126,7 +126,7 @@ Match complete lines with case and multiline modifiers. Exit 0; 2 finding(s), 1 
 
 <!-- run-example text-regex-lines exit=0 findings=2 files=1 -->
 ```console
-python -m sagrep --run text --regex '(?im)^needle$' tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --regex '(?im)^needle$' tests/testdata/run/notes.txt --json
 ```
 
 ### text-regex-dotall
@@ -135,25 +135,25 @@ Match across newlines with dot-all. Exit 0; 1 finding(s), 1 file(s).
 
 <!-- run-example text-regex-dotall exit=0 findings=1 files=1 -->
 ```console
-python -m sagrep --run text --regex '(?s)start.*end' tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --regex '(?s)start.*end' tests/testdata/run/notes.txt --json
 ```
 
 ### text-regex-zero
 
-Text supports a zero-width look-ahead match. Exit 0; 1 finding(s), 1 file(s).
+Raw supports a zero-width look-ahead match. Exit 0; 1 finding(s), 1 file(s).
 
 <!-- run-example text-regex-zero exit=0 findings=1 files=1 -->
 ```console
-python -m sagrep --run text --regex '(?=needle)' tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --regex '(?=needle)' tests/testdata/run/notes.txt --json
 ```
 
 ### text-comments
 
-Text includes the JavaScript comment as ordinary source text. Exit 0; 3 finding(s), 1 file(s).
+Raw includes the JavaScript comment as ordinary source text. Exit 0; 3 finding(s), 1 file(s).
 
 <!-- run-example text-comments exit=0 findings=3 files=1 -->
 ```console
-python -m sagrep --run text --regex 'foo\([0-9]+\)' tests/testdata/run/sample.js --json
+python -m sagrep --run raw --regex 'foo\([0-9]+\)' tests/testdata/run/sample.js --json
 ```
 
 ## Paths and settings
@@ -164,7 +164,7 @@ Search two literal files in one invocation. Exit 0; 2 finding(s), 2 file(s).
 
 <!-- run-example text-roots exit=0 findings=2 files=2 -->
 ```console
-python -m sagrep --run text --pattern Needle tests/testdata/run/notes.txt tests/testdata/run/data.json --json
+python -m sagrep --run raw --pattern Needle tests/testdata/run/notes.txt tests/testdata/run/data.json --json
 ```
 
 ### text-directory
@@ -173,7 +173,7 @@ Recursively search a literal directory containing spaces and brackets. Exit 0; 1
 
 <!-- run-example text-directory exit=0 findings=1 files=1 -->
 ```console
-python -m sagrep --json --run text --pattern foo -- 'tests/testdata/run/space [1]'
+python -m sagrep --json --run raw --pattern foo -- 'tests/testdata/run/space [1]'
 ```
 
 ### text-config
@@ -182,7 +182,7 @@ Resolve configured targets relative to the settings file. Exit 0; 4 finding(s), 
 
 <!-- run-example text-config exit=0 findings=4 files=1 -->
 ```console
-python -m sagrep --run text --pattern foo --config tests/testdata/run/sag-config.json --json
+python -m sagrep --run raw --pattern foo --config tests/testdata/run/sag-config.json --json
 ```
 
 ### ast-path
@@ -229,7 +229,7 @@ No finding is a successful empty report. Exit 0; 0 finding(s), 0 file(s).
 
 <!-- run-example text-empty exit=0 findings=0 files=0 -->
 ```console
-python -m sagrep --run text --pattern absent-token tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --pattern absent-token tests/testdata/run/notes.txt --json
 ```
 
 ### ast-empty
@@ -249,7 +249,7 @@ Omit format to get the default human-readable report. Exit 0; 1 finding(s), 1 fi
 
 <!-- run-example text-default-output exit=0 findings=1 files=1 -->
 ```console
-python -m sagrep --run text --pattern Needle tests/testdata/run/notes.txt
+python -m sagrep --run raw --pattern Needle tests/testdata/run/notes.txt
 ```
 
 ### text-verbose
@@ -259,7 +259,7 @@ Exit 0; 2 finding(s), 1 file(s).
 
 <!-- run-example text-verbose exit=0 findings=2 files=1 -->
 ```console
-python -m sagrep --run text --regex '(?i)needle' tests/testdata/run/notes.txt --verbose=2 --log-output none --json
+python -m sagrep --run raw --regex '(?i)needle' tests/testdata/run/notes.txt --verbose=2 --log-output none --json
 ```
 
 ### text-pretty-write
@@ -268,17 +268,17 @@ Write pretty JSON; the parent directory already exists. Exit 0; 1 finding(s), 1 
 
 <!-- run-example text-pretty-write exit=0 findings=1 files=1 -->
 ```console
-python -m sagrep --run text --pattern Needle tests/testdata/run/notes.txt --json=pretty --write reports/run-reference-report.json
+python -m sagrep --run raw --pattern Needle tests/testdata/run/notes.txt --json=pretty --write reports/run-reference-report.json
 ```
 
 ### text-system-verbose
 
 Level 3 shows full direct settings without inventing native inspection or raw
-ast-grep output for Text Search. Exit 0; 2 finding(s), 1 file(s).
+ast-grep output for Raw Search. Exit 0; 2 finding(s), 1 file(s).
 
 <!-- run-example text-system-verbose exit=0 findings=2 files=1 -->
 ```console
-python -m sagrep --run text --regex '(?i)needle' tests/testdata/run/notes.txt --verbose=3 --json
+python -m sagrep --run raw --regex '(?i)needle' tests/testdata/run/notes.txt --verbose=3 --json
 ```
 
 ### ast-summary-verbose
@@ -342,11 +342,11 @@ python -m sagrep --run ast --lang JavaScript --pattern 'foo("Needle")' tests/tes
 
 ### text-preview
 
-Preview a regex Text command without matching. Exit 0; command preview, no report.
+Preview a regex Raw command without matching. Exit 0; command preview, no report.
 
 <!-- run-example text-preview exit=0 findings=- files=- -->
 ```console
-python -m sagrep --run text --regex '(?im)^needle$' tests/testdata/run/notes.txt --dry-run --json
+python -m sagrep --run raw --regex '(?im)^needle$' tests/testdata/run/notes.txt --dry-run --json
 ```
 
 ### ast-preview
@@ -371,16 +371,16 @@ python -m sagrep --run regex --pattern needle tests/testdata/run/notes.txt --jso
 
 ### invalid-text-both
 
-Text rejects simultaneous literal and regex conditions. Exit 2; expected error on stderr.
+Raw rejects simultaneous literal and regex conditions. Exit 2; expected error on stderr.
 
 <!-- run-example invalid-text-both exit=2 findings=- files=- -->
 ```console
-python -m sagrep --run text --pattern needle --regex needle tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --pattern needle --regex needle tests/testdata/run/notes.txt --json
 ```
 
 ### invalid-ast-missing-pattern
 
-Run AST mode rejects the Text-only regex option. Exit 2; expected error on stderr.
+Run AST mode rejects the Raw-only regex option. Exit 2; expected error on stderr.
 
 <!-- run-example invalid-ast-missing-pattern exit=2 findings=- files=- -->
 ```console
@@ -389,11 +389,11 @@ python -m sagrep --run ast --lang JavaScript --regex foo tests/testdata/run/samp
 
 ### invalid-text-regex
 
-Text validates regex syntax before reading targets. Exit 2; expected error on stderr.
+Raw validates regex syntax before reading targets. Exit 2; expected error on stderr.
 
 <!-- run-example invalid-text-regex exit=2 findings=- files=- -->
 ```console
-python -m sagrep --run text --regex '[' tests/testdata/run/notes.txt --json
+python -m sagrep --run raw --regex '[' tests/testdata/run/notes.txt --json
 ```
 
 ### invalid-ast-regex

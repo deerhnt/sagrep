@@ -13,7 +13,7 @@ from .languages import LanguageConfig, language_config_for
 from .models import (
     AnnotationFindRule, AnnotationFoundResult, AnnotationResult, CommentDynamicInputs, FoundMatch,
 )
-from ..string_search.preparation import FileSelector
+from ..raw_search.preparation import FileSelector
 from ..diagnostics import Diagnostics
 from ..shared.module import PathResolver
 

@@ -7,7 +7,7 @@ id: inherited-ast
 rule: {kind: string}
 ---
 id: text
-engine: text
+engine: raw
 pattern: needle
 ---
 dispatch:

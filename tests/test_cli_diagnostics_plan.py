@@ -208,7 +208,7 @@ def test_verbose_preserves_native_report(tmp_path: Path, capsys, verbose: str) -
 def test_dry_run_reads_no_rule_source_or_cache_contents(tmp_path: Path, monkeypatch, capsys, verbose: int | None) -> None:
     settings = _project(tmp_path)
     (tmp_path / ".rules" / "text.yml").write_text(
-        "id: text\nengine: text\npattern: foo\n", encoding="utf-8",
+        "id: text\nengine: raw\npattern: foo\n", encoding="utf-8",
     )
     (tmp_path / "source" / ".rules").mkdir()
     (tmp_path / "source" / ".rules" / "dynamic.yml").write_text(
@@ -252,7 +252,7 @@ def test_dry_run_reads_no_rule_source_or_cache_contents(tmp_path: Path, monkeypa
 
 
 @pytest.mark.parametrize("document", [
-    "id: text\nengine: text\nregex: '['\n",
+    "id: text\nengine: raw\nregex: '['\n",
     "dispatch:\n  language: Json\n  files: [./missing.json]\n  fire: needle\n",
     "dispatch:\n  language: JavaScript\n  fire(regex): '['\n",
 ])
@@ -307,7 +307,7 @@ def test_verbose_all_routes_preserves_report_and_source_read_counts(tmp_path: Pa
     source = tmp_path / "source" / "sample.js"
     source.write_text("// @fire: foo\nfoo(1); foo(2);\n", encoding="utf-8")
     (tmp_path / ".rules" / "text.yml").write_text(
-        "id: text\nengine: text\npattern: foo\n", encoding="utf-8",
+        "id: text\nengine: raw\npattern: foo\n", encoding="utf-8",
     )
     rules = tmp_path / "source" / ".rules"
     rules.mkdir()

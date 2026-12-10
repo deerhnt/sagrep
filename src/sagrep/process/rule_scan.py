@@ -26,7 +26,7 @@ from ..output_build.report_builder import ReportBuilder
 from ..output_build.transformer import FindingConverter, PreTransformer
 from .ast_search import AstSearch
 from .source_scanner import SourceScanResults, SourceScanner
-from ..string_search.result_assembly import SearchResultAssembler
+from ..raw_search.result_assembly import SearchResultAssembler
 
 
 @dataclass(frozen=True, slots=True)
@@ -128,9 +128,9 @@ class RuleScan:
             matches=sum(len(result.matches) for result in annotation_matches),
         )
         ast_findings, zero_match_findings = self.occurs_filter.process(rule_entries, ast_matches)
-        string_results = self.occurs_filter.process_string(
-            inputs.rules.string_inputs,
-            SearchResultAssembler().exclude_rules_sources(inputs.sources.string_results, self.env.sgconfig_base_path),
+        raw_results = self.occurs_filter.process_raw(
+            inputs.rules.raw_inputs,
+            SearchResultAssembler().exclude_rules_sources(inputs.sources.raw_results, self.env.sgconfig_base_path),
         )
         annotation_results = AnnotationEvaluator(
             self.occurs_filter.evaluator, diagnostics=self.diagnostics,
@@ -142,11 +142,11 @@ class RuleScan:
                 if result.directive.directive_name in self.config.rule_filter_annotations
             )
         findings = self.finding_converter.transform_branches(
-            ast_findings, zero_match_findings, string_results, annotation_results,
+            ast_findings, zero_match_findings, raw_results, annotation_results,
             input_base_path=self._command.working_path,
             rule_entries=rule_entries,
         )
-        return findings, len(rule_entries) + len(inputs.rules.string_inputs)
+        return findings, len(rule_entries) + len(inputs.rules.raw_inputs)
 
     def _merge_annotation_messages(self, results: tuple[AnnotationResult, ...], inputs: ScanInputs) -> tuple[AnnotationResult, ...]:
         """Merge terminal messages into their route's declaration order after dynamic evaluation."""
@@ -205,7 +205,7 @@ class RuleScan:
             use_gitignore=self.config.use_gitignore,
             diagnostics=self.diagnostics,
             selected_paths=selected_paths,
-        ).scan(rules.string_path_specs)
+        ).scan(rules.raw_path_specs)
         routes = self._route_comment_sources(sources)
         selections = CommentApplyResolver(self.component_registry).resolve_sources(
             routes, self.env.sgconfig_base_path,

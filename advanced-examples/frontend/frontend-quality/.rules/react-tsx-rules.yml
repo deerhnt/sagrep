@@ -1,0 +1,41 @@
+id: frontend-quality-react-no-reactdom-render
+language: Tsx
+severity: error
+message: "Migrate ReactDOM.render() to createRoot() from react-dom/client."
+rule:
+  pattern: ReactDOM.render($$$ARGS)
+---
+id: frontend-quality-react-no-async-use-effect
+language: Tsx
+severity: error
+message: "Do not pass an async callback directly to useEffect(); it returns a Promise instead of a cleanup function."
+rule:
+  pattern: useEffect(async ($$$PARAMS) => $BODY, $$$DEPS)
+---
+id: frontend-quality-react-no-dangerously-set-inner-html
+engine: raw
+severity: error
+message: "Avoid dangerouslySetInnerHTML in application components to prevent XSS. Render structured JSX or sanitize explicitly."
+files: ['source/**/*.tsx']
+regex: '\bdangerouslySetInnerHTML\b'
+---
+id: frontend-quality-react-no-index-key
+engine: raw
+severity: warning
+message: "Use a stable domain identifier instead of the array index as a React key."
+files: ['source/**/*.tsx']
+regex: '\bkey\s*=\s*\{\s*(?:index|idx|i)\s*\}'
+---
+id: frontend-quality-react-no-unsafe-target-blank
+engine: raw
+severity: error
+message: "Links with target=\"_blank\" must specify rel=\"noopener noreferrer\"."
+files: ['source/**/*.tsx']
+regex: '<a\b(?![^>]*\brel\s*=)[^>]*\btarget\s*=\s*["'']_blank["'']'
+---
+id: frontend-quality-react-require-img-alt
+engine: raw
+severity: error
+message: "Every <img> element must include an alt attribute for screen readers (use alt=\"\" for decorative images)."
+files: ['source/**/*.tsx']
+regex: '<img\b(?![^>]*\balt\s*=)[^>]*>'

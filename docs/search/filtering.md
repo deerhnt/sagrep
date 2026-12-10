@@ -8,7 +8,7 @@
 - [Rule filter](#rule-filter): `--rule-filter` selects **rule files, rule IDs, or annotations** in Scan. For example, `--rule-filter='^ast-call-pattern$'` selects a rule ID. It does not select source files.
 - [Combine both](#combining-filters) in Scan to choose which rules run on which source files.
 
-The text report shows active selection counts above `Summary:`, for example `Filtered: 1 files, 1 rules`. Files are paths returned by GNU find outside `.rules`; rules are prepared AST and Text rules. These are not finding counts. A selection of zero is shown as `0`. See [Reports](../reports/output.md) for the optional JSON `filters_hint` field.
+The text report shows active selection counts above `Summary:`, for example `Filtered: 1 files, 1 rules`. Files are paths returned by GNU find outside `.rules`; rules are prepared AST and Raw rules. These are not finding counts. A selection of zero is shown as `0`. See [Reports](../reports/output.md) for the optional JSON `filters_hint` field.
 
 ## Find
 
@@ -54,7 +54,7 @@ For `mtime` and `mmin`, GNU find counts completed 24-hour periods and minutes, r
 | CLI arguments | Selects |
 | --- | --- |
 | `--find=name=*.js --find=not --find=name=*.test.js` | `.js` files except `.test.js` files |
-| `--find=name=*.txt --find=not --find=path=*/source/regex/*` | Text files outside the `source/regex` subtree |
+| `--find=name=*.txt --find=not --find=path=*/source/regex/*` | Raw files outside the `source/regex` subtree |
 | `--find=name=*.js --find=path=*/source/* --find=mtime=-7` | `.js` files under `source` modified less than seven days ago |
 | `--find=newermt=2026-01-01 --find=not --find=newermt=2026-02-01` | Files modified after the first timestamp and at or before the second |
 
@@ -254,9 +254,9 @@ Completed.
 
 </details>
 
-For Run AST mode and Run Text mode examples using `--find`, see [Direct Run](../workflows/run.md#filter-direct-run-targets).
+For Run AST mode and Run Raw mode examples using `--find`, see [Direct Run](../workflows/run.md#filter-direct-run-targets).
 
-Scan selects candidate source files once and shares that selection across AST, Text, and file-scoped annotations. It still discovers rules from the original Scan roots. Run AST mode batches selected paths through GNU xargs; Run Text mode searches them in-process and needs neither xargs nor ast-grep. A successful empty selection starts no search engine. A nonzero find exit, output on stderr, or malformed nonempty NUL-delimited output is an execution error.
+Scan selects candidate source files once and shares that selection across AST, Raw, and file-scoped annotations. It still discovers rules from the original Scan roots. Run AST mode batches selected paths through GNU xargs; Run Raw mode searches them in-process and needs neither xargs nor ast-grep. A successful empty selection starts no search engine. A nonzero find exit, output on stderr, or malformed nonempty NUL-delimited output is an execution error.
 
 ### find on Windows
 
@@ -293,7 +293,7 @@ relative paths resolve from the settings directory, omitted or null values use
 
 ## Rule filter
 
-Use `--rule-filter=EXPRESSION` in Scan to select AST and Text rules or annotation findings. It does not select source files and is not available in Direct Run.
+Use `--rule-filter=EXPRESSION` in Scan to select AST and Raw rules or annotation findings. It does not select source files and is not available in Direct Run.
 
 ### Choose what to match
 
@@ -318,7 +318,7 @@ For a multi-language AST rule, a match on the authored ID selects all language v
 
 Separate alternatives with `;` or `,`. Alternatives in the same category use OR. If both filename and ID alternatives are present, a rule must pass both categories. For example, `file:^patterns\.yml$;^ast-call-pattern$;^ast-inside$` selects either ID, but only from files named `patterns.yml`.
 
-Filename filtering happens before YAML loading; ID filtering selects rules from the loaded files, including generated AST variants. If either category matches nothing, no ordinary AST or Text rules are selected. An invalid regex or malformed filter is an error. Empty alternatives between separators are ignored.
+Filename filtering happens before YAML loading; ID filtering selects rules from the loaded files, including generated AST variants. If either category matches nothing, no ordinary AST or Raw rules are selected. An invalid regex or malformed filter is an error. Empty alternatives between separators are ignored.
 
 Separators are split before regex parsing, including inside regex groups or character classes. Braces are reserved for the filename wrapper and cannot be used inside a pattern, including regex quantifiers such as `{2}`. Use another regex form when necessary; for example, `aa` instead of `a{2}`.
 
@@ -373,11 +373,11 @@ The IDs are alternatives: each matching rule can run. To select a filename inste
 
 Rule filename and ID filters exclude standalone annotation findings unless the expression also names an annotation.
 
-The report's `Filtered` rule count is the number of prepared AST and Text rules, not the number of findings. Use `--verbose=2` to inspect filename and rule-ID selection decisions; see [Verbose Output](../configuration/verbose.md).
+The report's `Filtered` rule count is the number of prepared AST and Raw rules, not the number of findings. Use `--verbose=2` to inspect filename and rule-ID selection decisions; see [Verbose Output](../configuration/verbose.md).
 
 ### Select annotations
 
-Use `@name` to match an exact annotation directive name in Comment or YAML findings. Separate names with `;` or `,`. Annotation-only expressions omit AST and Text findings and do not show a rule count.
+Use `@name` to match an exact annotation directive name in Comment or YAML findings. Separate names with `;` or `,`. Annotation-only expressions omit AST and Raw findings and do not show a rule count.
 
 ```console
 $ sagrep --config=examples/combined/ --rule-filter='@deny;@fire'

@@ -1,0 +1,17 @@
+server:
+  # Vulnerable: binds directly to all interfaces
+  bind: 0.0.0.0
+  port: 8080
+  upstream: http://127.0.0.1:8000
+
+routes:
+  # Safe public routes (nonmatching)
+  health: /health
+  orders: /api/v1/orders
+  users: /api/v1/users
+
+  # Vulnerable: diagnostic and interactive API routes left enabled
+  diagnostics: /__debug__/metrics
+  profiler: /debug/pprof
+  graphql_ide: /graphiql
+  docs: /swagger

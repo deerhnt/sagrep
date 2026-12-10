@@ -40,12 +40,12 @@ def test_repeated_scan_uses_current_dynamic_matches_and_messages(tmp_path: Path)
     runner = _runner(tmp_path, '// @fire: TOKEN\n// @doc: First\nconst value = "TOKEN";\n')
     first = runner.run()
     assert [finding["matched_text"] for finding in first["findings"]] == ["TOKEN", ""]
-    assert [finding["message"] for finding in first["findings"]] == ['Found text "TOKEN" in "source/case.js".', "First"]
+    assert [finding["message"] for finding in first["findings"]] == ['Found raw "TOKEN" in "source/case.js".', "First"]
 
     source = tmp_path / "source/case.js"
     source.write_text('// @require: TOKEN\n// @info: Second\nconst value = "OTHER";\n', encoding="utf-8")
     second = runner.run()
-    assert [finding["message"] for finding in second["findings"]] == ['Required text "TOKEN" was not found in "source/case.js".', "Second"]
+    assert [finding["message"] for finding in second["findings"]] == ['Required raw "TOKEN" was not found in "source/case.js".', "Second"]
     assert all(finding["location"]["kind"] == "origin" for finding in second["findings"])
 
     source.write_text('const value = "OTHER";\n', encoding="utf-8")
@@ -106,8 +106,8 @@ def test_messages_keep_yaml_and_comment_directive_order(tmp_path: Path) -> None:
         '    - info: yaml first\n    - fire: token\n    - error: yaml last\n')
     findings = runner.run()["findings"]
     assert [f["message"] for f in findings] == [
-        "yaml first", 'Found text "token" in path "source/".', "yaml last",
-        "first", 'Found text "token" in "source/case.js".', "last",
+        "yaml first", 'Found raw "token" in path "source/".', "yaml last",
+        "first", 'Found raw "token" in "source/case.js".', "last",
     ]
 
 
@@ -216,7 +216,7 @@ def test_cli_messages_are_findings_not_execution_errors(tmp_path: Path, capsys, 
 
     assert main(["--config", str(tmp_path), "--dry-run"]) == 0
     assert "Message" not in capsys.readouterr().out
-    assert main(["--config", str(tmp_path), "--run", "text", "--pattern", "absent-token", "--json"]) == 0
+    assert main(["--config", str(tmp_path), "--run", "raw", "--pattern", "absent-token", "--json"]) == 0
     assert json.loads(capsys.readouterr().out)["findings"] == []
 
 
@@ -228,7 +228,7 @@ def test_messages_merge_after_ast_apply_and_text_results(tmp_path: Path) -> None
         encoding="utf-8",
     )
     (tmp_path / ".checks/text.yml").write_text(
-        'id: text\nengine: text\nfiles: ["source/*.js"]\npattern: token()\n', encoding="utf-8",
+        'id: text\nengine: raw\nfiles: ["source/*.js"]\npattern: token()\n', encoding="utf-8",
     )
     findings = runner.run()["findings"]
     assert len(findings) == 4

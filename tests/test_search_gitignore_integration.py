@@ -43,9 +43,9 @@ def _write_project(root: Path, git_template: Path, engine: str, with_gitignore: 
         (root / "source/nested/.gitignore").write_text("*.py\n!keep.py\n", encoding="utf-8")
     rules = root / ".rules"
     rules.mkdir()
-    if engine == "text":
+    if engine == "raw":
         expression = "pattern: needle()" if condition == "pattern" else r"regex: 'needle\(\)'"
-        rule = f"id: tokens\nengine: text\nfiles: ['source/**/*.py']\n{expression}\n"
+        rule = f"id: tokens\nengine: raw\nfiles: ['source/**/*.py']\n{expression}\n"
     else:
         expression = "{pattern: 'needle()'}" if condition == "pattern" else r"{all: [{pattern: 'needle()'}, {regex: '^needle\(\)$'}]}"
         rule = f"id: tokens\nlanguage: Python\nseverity: info\nrule: {expression}\n"
@@ -72,7 +72,7 @@ def _search_options(mode: str, engine: str, condition: str) -> list[str]:
     return options
 
 
-@pytest.mark.parametrize("engine", ["text", "ast"])
+@pytest.mark.parametrize("engine", ["raw", "ast"])
 @pytest.mark.parametrize("mode", ["scan", "run"])
 @pytest.mark.parametrize(("condition", "use_gitignore", "with_gitignore"), [
     pytest.param(condition, use_gitignore, True,
@@ -100,7 +100,7 @@ def test_real_search_gitignore_results(
 
     output = capsys.readouterr()
     assert output.err == ""
-    assert result == int(mode == "scan" and engine == "text")
+    assert result == int(mode == "scan" and engine == "raw")
     report = json.loads(output.out)
     expected = [
         name for name in SOURCE_FILES
@@ -109,14 +109,14 @@ def test_real_search_gitignore_results(
     assert sorted(finding["location"]["path"] for finding in report["findings"]) == expected
     assert report["summary"] == {
         "findings": len(expected), "files": len(expected),
-        "by_severity": {"error": len(expected) if mode == "scan" and engine == "text" else 0,
-                        "warning": 0, "info": 0 if mode == "scan" and engine == "text" else len(expected), "hint": 0},
+        "by_severity": {"error": len(expected) if mode == "scan" and engine == "raw" else 0,
+                        "warning": 0, "info": 0 if mode == "scan" and engine == "raw" else len(expected), "hint": 0},
     }
     assert all(finding["matched_text"] == "needle()" for finding in report["findings"])
 
 
 @pytest.mark.parametrize("mode", ["scan", pytest.param("run", marks=pytest.mark.detailed)])
-@pytest.mark.parametrize("engine", ["text", "ast"])
+@pytest.mark.parametrize("engine", ["raw", "ast"])
 @pytest.mark.parametrize("configured", [True, False], ids=["json-on", "json-off"])
 @pytest.mark.parametrize("override", [None, 0, 1], ids=["inherit", "cli-off", "cli-on"])
 def test_real_search_gitignore_configuration_precedence(
@@ -131,7 +131,7 @@ def test_real_search_gitignore_configuration_precedence(
     options = [] if override is None else [f"--gitignore={override}"]
     enabled = configured if override is None else bool(override)
 
-    assert cli.main(["--config", str(settings), "--json", *_search_options(mode, engine, "pattern"), *options]) == int(mode == "scan" and engine == "text")
+    assert cli.main(["--config", str(settings), "--json", *_search_options(mode, engine, "pattern"), *options]) == int(mode == "scan" and engine == "raw")
 
     captured = capsys.readouterr()
     assert captured.err == ""
@@ -140,13 +140,13 @@ def test_real_search_gitignore_configuration_precedence(
     assert sorted(finding["location"]["path"] for finding in report["findings"]) == expected
     assert report["summary"] == {
         "findings": len(expected), "files": len(expected),
-        "by_severity": {"error": len(expected) if mode == "scan" and engine == "text" else 0,
-                        "warning": 0, "info": 0 if mode == "scan" and engine == "text" else len(expected), "hint": 0},
+        "by_severity": {"error": len(expected) if mode == "scan" and engine == "raw" else 0,
+                        "warning": 0, "info": 0 if mode == "scan" and engine == "raw" else len(expected), "hint": 0},
     }
 
 
 @pytest.mark.parametrize("mode", ["scan", "run"])
-@pytest.mark.parametrize("engine", ["text", "ast"])
+@pytest.mark.parametrize("engine", ["raw", "ast"])
 @pytest.mark.parametrize("condition", ["pattern", pytest.param("regex", marks=pytest.mark.detailed)])
 @pytest.mark.parametrize("enabled", [True, False], ids=["enabled", "disabled"])
 def test_real_search_gitignore_all_sources_ignored(
@@ -164,19 +164,19 @@ def test_real_search_gitignore_all_sources_ignored(
 
     captured = capsys.readouterr()
     assert captured.err == ""
-    assert status == int(not enabled and mode == "scan" and engine == "text")
+    assert status == int(not enabled and mode == "scan" and engine == "raw")
     report = json.loads(captured.out)
     expected = [] if enabled else list(SOURCE_FILES)
     assert sorted(finding["location"]["path"] for finding in report["findings"]) == expected
     assert report["summary"] == {
         "findings": len(expected), "files": len(expected),
-        "by_severity": {"error": len(expected) if mode == "scan" and engine == "text" else 0,
-                        "warning": 0, "info": 0 if mode == "scan" and engine == "text" else len(expected), "hint": 0},
+        "by_severity": {"error": len(expected) if mode == "scan" and engine == "raw" else 0,
+                        "warning": 0, "info": 0 if mode == "scan" and engine == "raw" else len(expected), "hint": 0},
     }
 
 
 @pytest.mark.parametrize("run_mode", [False, pytest.param(True, marks=pytest.mark.detailed)], ids=["scan", "run"])
-@pytest.mark.parametrize("engine", ["text", "ast"])
+@pytest.mark.parametrize("engine", ["raw", "ast"])
 @pytest.mark.parametrize("condition", ["pattern", pytest.param("regex", marks=pytest.mark.detailed)])
 @pytest.mark.parametrize("use_gitignore", [True, False, None], ids=["enabled", "disabled", "default"])
 def test_real_explicit_file_gitignore_policy(
@@ -187,13 +187,13 @@ def test_real_explicit_file_gitignore_policy(
     configuration = json.loads(settings.read_text(encoding="utf-8"))
     configuration["scan_paths"] = ["source/ignored.py"]
     settings.write_text(json.dumps(configuration), encoding="utf-8")
-    if engine == "text" and not run_mode:
+    if engine == "raw" and not run_mode:
         rule_path = tmp_path / ".rules/tokens.yml"
         rule = rule_path.read_text(encoding="utf-8")
         rule_path.write_text(rule.replace("source/**/*.py", "source/ignored.py"), encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     options = [] if use_gitignore is None else [f"--gitignore={int(use_gitignore)}"]
-    expected = 0 if engine == "text" and use_gitignore is not False else 1
+    expected = 0 if engine == "raw" and use_gitignore is not False else 1
 
     status = cli.main([
         "--config", str(settings), "--json",
@@ -202,18 +202,18 @@ def test_real_explicit_file_gitignore_policy(
 
     captured = capsys.readouterr()
     assert captured.err == ""
-    assert status == int(bool(expected) and not run_mode and engine == "text")
+    assert status == int(bool(expected) and not run_mode and engine == "raw")
     report = json.loads(captured.out)
     assert report["summary"] == {
         "findings": expected, "files": expected,
-        "by_severity": {"error": expected if not run_mode and engine == "text" else 0, "warning": 0,
-                        "info": 0 if not run_mode and engine == "text" else expected, "hint": 0},
+        "by_severity": {"error": expected if not run_mode and engine == "raw" else 0, "warning": 0,
+                        "info": 0 if not run_mode and engine == "raw" else expected, "hint": 0},
     }
     assert [finding["location"]["path"] for finding in report["findings"]] == (["source/ignored.py"] if expected else [])
 
 
 @pytest.mark.parametrize("run_mode", [False, True], ids=["scan", "run"])
-@pytest.mark.parametrize("engine", ["text", "ast"])
+@pytest.mark.parametrize("engine", ["raw", "ast"])
 @pytest.mark.parametrize("enabled", [True, False], ids=["enabled", "disabled"])
 def test_real_explicit_ignored_directory_policy(
     tmp_path: Path, git_template: Path, monkeypatch, capsys, run_mode: bool, engine: str, enabled: bool,
@@ -224,7 +224,7 @@ def test_real_explicit_ignored_directory_policy(
     monkeypatch.chdir(tmp_path)
     expected = list(SOURCE_FILES)
     if enabled:
-        expected = [] if engine == "text" else [name for name in SOURCE_FILES if name != "source/nested/drop.py"]
+        expected = [] if engine == "raw" else [name for name in SOURCE_FILES if name != "source/nested/drop.py"]
 
     status = cli.main([
         "--config", str(settings), "--json",
@@ -233,13 +233,13 @@ def test_real_explicit_ignored_directory_policy(
 
     captured = capsys.readouterr()
     assert captured.err == ""
-    assert status == int(bool(expected) and not run_mode and engine == "text")
+    assert status == int(bool(expected) and not run_mode and engine == "raw")
     report = json.loads(captured.out)
     assert sorted(finding["location"]["path"] for finding in report["findings"]) == expected
     assert report["summary"] == {
         "findings": len(expected), "files": len(expected),
-        "by_severity": {"error": len(expected) if not run_mode and engine == "text" else 0, "warning": 0,
-                        "info": 0 if not run_mode and engine == "text" else len(expected), "hint": 0},
+        "by_severity": {"error": len(expected) if not run_mode and engine == "raw" else 0, "warning": 0,
+                        "info": 0 if not run_mode and engine == "raw" else len(expected), "hint": 0},
     }
 
 

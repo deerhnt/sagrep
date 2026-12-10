@@ -1,5 +1,5 @@
 id: invalid-extensions
-engine: text
+engine: raw
 files: [./source/selected/]
 file_extensions: [js, "*.py"]
 pattern: TOKEN

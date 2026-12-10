@@ -25,7 +25,7 @@ def test_invalid_conditions_retain_declaration_context(occurs_project: Path, rou
         directory = occurs_project / "source" / ".rules" if scan else occurs_project / ".rules"
         directory.mkdir(exist_ok=True)
         path = directory / "invalid.yml"
-        declaration = 'engine: text\npattern: TOKEN\n' if route == "string" else 'language: JavaScript\nrule: {pattern: TOKEN}\n'
+        declaration = 'engine: raw\npattern: TOKEN\n' if route == "string" else 'language: JavaScript\nrule: {pattern: TOKEN}\n'
         path.write_text('id: valid\n' + declaration + '---\nid: invalid\n' + declaration + INVALID_FRAGMENTS[case] + '\n', encoding="utf-8")
         original = (occurs_project / "source" / "first.js").read_bytes()
 

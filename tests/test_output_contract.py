@@ -16,7 +16,7 @@ from sagrep.output_build.report_builder import ReportBuilder
 from sagrep.output_build.renderers import JsonRenderer, TextRenderer
 from sagrep.annotation.models import AnnotationDirective, AnnotationFindRule, AnnotationResult, FoundMatch
 from sagrep.annotation.source import SourceText
-from sagrep.string_search.matching import PositionResolver
+from sagrep.raw_search.matching import PositionResolver
 
 
 def test_native_report_uses_only_shared_contract(tmp_path: Path) -> None:
@@ -102,12 +102,12 @@ def test_custom_dynamic_message_keeps_text_but_uses_scope_in_title(tmp_path: Pat
 
 
 @pytest.mark.parametrize(("name", "present", "regex", "expected"), [
-    ("fire", True, False, 'Found text "TOKEN".'),
-    ("require", False, False, 'Required text "TOKEN" was not found.'),
-    ("deny", True, False, 'Disallowed text "TOKEN" was found.'),
-    ("fire", False, False, 'Text "TOKEN" was not found.'),
-    ("require", True, False, 'Required text "TOKEN" was found.'),
-    ("deny", False, False, 'Disallowed text "TOKEN" was not found.'),
+    ("fire", True, False, 'Found raw "TOKEN".'),
+    ("require", False, False, 'Required raw "TOKEN" was not found.'),
+    ("deny", True, False, 'Disallowed raw "TOKEN" was found.'),
+    ("fire", False, False, 'Raw "TOKEN" was not found.'),
+    ("require", True, False, 'Required raw "TOKEN" was found.'),
+    ("deny", False, False, 'Disallowed raw "TOKEN" was not found.'),
     ("fire", True, True, 'Matched regex "TOKEN".'),
     ("require", False, True, 'Required regex "TOKEN" did not match.'),
     ("deny", True, True, 'Disallowed regex "TOKEN" matched.'),

@@ -91,8 +91,8 @@ def test_json_annotation_language_is_rejected() -> None:
 
 
 def test_json_sources_remain_available_to_text_search(tmp_path: Path) -> None:
-    from sagrep.string_search import PathSpec, SearchRule, StringSearcher
+    from sagrep.raw_search import PathSpec, SearchRule, RawSearcher
 
     (tmp_path / "sample.json").write_text('{"name":"needle"}', encoding="utf-8")
-    results = StringSearcher().search([PathSpec(("*.json",), (SearchRule("needle"),))], tmp_path)
+    results = RawSearcher().search([PathSpec(("*.json",), (SearchRule("needle"),))], tmp_path)
     assert len(results[0][0].matches) == 1

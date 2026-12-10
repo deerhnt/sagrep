@@ -4,7 +4,7 @@
 
 AST Search finds code by structure. For example, `emit($A)` finds calls with one argument even when spacing differs; it does not find the same text inside a comment. Save AST conditions in YAML to reuse them across a project, assign messages and severity, and combine their findings with findings from other rules and annotations. Sagrep also provides [extended directives](#configure-ast-rules-with-extended-directives) to share defaults, select files and languages, count matches, and reuse rules.
 
-This guide builds a complete Scan project for **JavaScript, Python, and PHP**. For a one-off command without YAML, start with [Direct Run](../workflows/run.md#structural-ast-search). For Text rules and count conditions, see [Rule Filters and Counts](filters-and-counts.md).
+This guide builds a complete Scan project for **JavaScript, Python, and PHP**. For a one-off command without YAML, start with [Direct Run](../workflows/run.md#structural-ast-search). For Raw rules and count conditions, see [Rule Filters and Counts](filters-and-counts.md).
 
 ## 1. Prepare a project
 
@@ -113,7 +113,7 @@ rule:
 | `files` | Restrict the rule's targets. This Common rule resolves paths from the directory containing `sgconfig.yml`. [File scope rules](yaml_extend.md#select-files-with-files) |
 | `rule` | The native ast-grep condition. Put AST `pattern` inside this object. |
 
-`engine: ast` is optional because AST is the default. Add `engine: text` only when writing an ordinary Text rule, whose `pattern` is top-level. Do not mix those two layouts. Native fields are described in the official [rule configuration reference](https://ast-grep.github.io/reference/yaml.html).
+`engine: ast` is optional because AST is the default. Add `engine: raw` only when writing an ordinary Raw rule, whose `pattern` is top-level. Do not mix those two layouts. Native fields are described in the official [rule configuration reference](https://ast-grep.github.io/reference/yaml.html).
 
 ## 4. Execute and read the result
 
@@ -202,7 +202,7 @@ $ sagrep --config=ast-demo/ --rule-filter='^review-' --json
 
 This produces three findings in three files: `console.log("debug detail")`, `eval(expression)`, and `var_dump($value)`. The other calls do not match their respective rule. The filter prevents the earlier demo rules from adding results. These are review signals: matching a call alone does not establish whether its use is wrong, safe, or reachable at runtime.
 
-Notice the three decisions in each rule: the language chooses the grammar, the pattern chooses syntax, and the message tells the reader what to review. You can keep the rules in one multi-document file or split them into separate files while retaining globally unique IDs. Do not put an AST placeholder into a Text rule and expect structural matching.
+Notice the three decisions in each rule: the language chooses the grammar, the pattern chooses syntax, and the message tells the reader what to review. You can keep the rules in one multi-document file or split them into separate files while retaining globally unique IDs. Do not put an AST placeholder into a Raw rule and expect structural matching.
 
 ## Build a more precise pattern
 
@@ -261,7 +261,7 @@ See the official [rule object reference](https://ast-grep.github.io/reference/ru
 
 ## Configure AST rules with extended directives
 
-Use `files` to restrict the rule's targets, `file_extensions` to expand directory scopes by extension, and `base` to share defaults. The [shared YAML guide](yaml_extend.md) explains how paths resolve and how AST and Text rules inherit settings. `languages` expands a compatible AST pattern across languages. Put native ast-grep conditions under `rule`.
+Use `files` to restrict the rule's targets, `file_extensions` to expand directory scopes by extension, and `base` to share defaults. The [shared YAML guide](yaml_extend.md) explains how paths resolve and how AST and Raw rules inherit settings. `languages` expands a compatible AST pattern across languages. Put native ast-grep conditions under `rule`.
 
 ### Report missing or excess matches
 
@@ -323,4 +323,4 @@ When adapting these rules, change one dimension at a time. First choose one real
 4. Check `.gitignore`, `ignores`, and filters. A rejected `occurs` condition suppresses findings even when the AST pattern matched.
 5. Run with `--verbose=2`; use level 3 for native commands and raw output. Regenerate after editing authored rules rather than reusing stale `.gen/`.
 
-The official [Rule Essentials](https://ast-grep.github.io/guide/rule-config.html) introduces native rule authoring. sagrep adds configuration, Text rules, annotations, occurrence filtering, and report conversion; do not copy those extensions into a command intended to run a native rule directly.
+The official [Rule Essentials](https://ast-grep.github.io/guide/rule-config.html) introduces native rule authoring. sagrep adds configuration, Raw rules, annotations, occurrence filtering, and report conversion; do not copy those extensions into a command intended to run a native rule directly.

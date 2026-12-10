@@ -1,7 +1,7 @@
 # Report Metadata
 
 The [configuration](sag-config.json) sets `meta.title` so readers
-can identify the report. A small Text rule produces one warning.
+can identify the report. A small Raw rule produces one warning.
 
 Run from the sagrep project root:
 

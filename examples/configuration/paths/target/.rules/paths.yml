@@ -88,70 +88,70 @@ files: []
 ---
 id: path-scan-string-child
 message: Check selected text.
-engine: text
+engine: raw
 files:
 - ./src/source.js
 pattern: needle
 ---
 id: path-scan-string-dot
-engine: text
+engine: raw
 files:
 - ././src/source.js
 pattern: needle
 ---
 id: path-scan-string-parent
-engine: text
+engine: raw
 files:
 - ./other/../src/source.js
 pattern: needle
 ---
 id: path-scan-string-keep
-engine: text
+engine: raw
 files:
 - =../target/src/source.js
 pattern: needle
 ---
 id: path-scan-string-shallow
-engine: text
+engine: raw
 files:
 - ./src/*.js
 pattern: needle
 ---
 id: path-scan-string-recursive
 message: Check nested text.
-engine: text
+engine: raw
 files:
 - ./src/**/*.js
 pattern: needle
 ---
 id: path-scan-string-space
-engine: text
+engine: raw
 files:
 - ./space dir/*.js
 pattern: needle
 ---
 id: path-scan-string-bare
 message: Check native base.
-engine: text
+engine: raw
 files:
 - anchor.js
 pattern: needle
 ---
 id: path-scan-string-missing
 message: Check missing target.
-engine: text
+engine: raw
 files:
 - ./absent/*.js
 pattern: needle
 ---
 id: path-scan-string-omitted
-engine: text
+engine: raw
 pattern: needle
 file_extensions:
 - js
 ---
 id: path-scan-string-empty
-engine: text
+engine: raw
 pattern: needle
 file_extensions:
 - js
@@ -176,7 +176,7 @@ rule:
   pattern: emit($A)
 ---
 id: path-scan-string-bare-glob
-engine: text
+engine: raw
 files:
 - '*.js'
 pattern: needle

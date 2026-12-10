@@ -1,0 +1,34 @@
+id: frontend-quality-css-no-important
+engine: raw
+severity: warning
+message: "Remove !important and resolve selector specificity explicitly."
+files: ['source/**/*.css', 'source/**/*.scss']
+regex: '!\s*important\b'
+---
+id: frontend-quality-css-no-transition-all
+engine: raw
+severity: warning
+message: "List the animated properties explicitly instead of transition: all."
+files: ['source/**/*.css', 'source/**/*.scss']
+regex: '(?m)^\s*transition\s*:\s*all\b'
+---
+id: frontend-quality-css-no-outline-none
+engine: raw
+severity: error
+message: "Do not remove focus outlines with outline: none or outline: 0."
+files: ['source/**/*.css', 'source/**/*.scss']
+regex: '(?m)^\s*outline\s*:\s*(?:none|0)\s*;?\s*$'
+---
+id: frontend-quality-css-no-extreme-z-index
+engine: raw
+severity: warning
+message: "Avoid 4-digit z-index literals (1000+). Use the shared layering scale."
+files: ['source/**/*.css', 'source/**/*.scss']
+regex: '(?m)^\s*z-index\s*:\s*[1-9][0-9]{3,}\s*;'
+---
+id: frontend-quality-css-no-id-selector
+engine: raw
+severity: warning
+message: "Avoid styling with ID selectors (#id); use class selectors to keep specificity predictable."
+files: ['source/**/*.css', 'source/**/*.scss']
+regex: '(?m)^[ \t]*#[A-Za-z][A-Za-z0-9_-]*\s*\{'

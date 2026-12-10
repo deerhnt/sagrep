@@ -8,7 +8,7 @@ from ..annotation.directive_syntax import DirectiveSyntaxParser
 from ..annotation.directive_interpreter import AnnotationDirectiveInterpreter
 from ..annotation.models import AnnotationDirective, AnnotationFindRule
 from ..extended_directive.directives import DispatchStatement, YamlAnnotationRule
-from ..string_search.preparation import FileSelector
+from ..raw_search.preparation import FileSelector
 from .rule_converter import FileExtensionsConverter, FilePathConverter
 from .rule_models import RuleFile
 

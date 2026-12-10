@@ -1,7 +1,7 @@
 ---
 name: sagrep
 description: >-
-  Lint and search source code with sagrep (a lint tool for AST rules, text rules,
+  Lint and validate source code with sagrep (AST engine rules, Raw engine rules,
   and annotations), configure sag-config.json and sgconfig.yml, interpret JSON
   findings and exit codes, and debug unexpected results.
 ---
@@ -10,32 +10,32 @@ description: >-
 
 ## Overview
 
-`sagrep` is a lint tool for custom project rules (AST rules via `ast-grep`, text rules, and
-YAML/Comment annotations) that also supports one-off AST or text searches. Run `sagrep` with
-`--json` to get compact, machine-readable findings and decide what to fix.
+`sagrep` is a lint and validation tool for source code (AST engine rules via `ast-grep`, Raw engine
+rules, and YAML/Comment annotations) that also supports one-off AST or raw searches. Run `sagrep`
+with `--json` to get compact, machine-readable findings and decide what to fix.
 
 ## When to use
 
-Use this skill when linting source code with `sagrep`, running one-off AST or text searches,
+Use this skill when linting source code with `sagrep`, running one-off AST or raw searches,
 interpreting JSON reports and exit codes, debugging unexpected results, generating HTML reports, or
 configuring `sag-config.json` and `sgconfig.yml`.
 
 ## Choose a mode
 
-- **Scan (configured linting):** Omit `--run` to evaluate reusable AST rules, Text rules, and
+- **Scan (configured linting):** Omit `--run` to evaluate reusable AST rules, Raw rules, and
   YAML/Comment Annotations across configured source roots.
 - **Direct Run (one-off search):** Evaluate one command-line condition without loading rule YAML,
   processing annotations, applying `occurs`, or writing `.gen/`. Prefer **Run AST mode** (`--run` /
-  `--run=ast`) for code; use **Run Text mode** (`--run=text`) only when AST cannot express the search.
+  `--run=ast`) for code; use **Run Raw mode** (`--run=raw`) only when AST cannot express the search.
 
 `sagrep` and `python -m sagrep` use the same CLI. Scan and Run AST mode require the separate
-`ast-grep` executable; Run Text mode uses `sagrep` alone. Both modes automatically exclude matches and
+`ast-grep` executable; Run Raw mode uses `sagrep` alone. Both modes automatically exclude matches and
 report locations inside `.rules/` directories before counting or reporting, even for explicit
 targets or `--gitignore=0`.
 
 Shared options across Scan and Direct Run:
 
-- `--json` emits compact JSON on stdout (prefer this for structured output).
+- `--json` (`--json=pretty` for indented) emits JSON on stdout; `--write=FILE` writes the report to a file.
 - `--find` filters candidate source files; see [Find selection](references/find-selection.md).
 
 ## Scan
@@ -88,19 +88,19 @@ sagrep --run=ast -l Python -k call example.py --json
   kind searches on ast-grep releases that lack `run --kind`.
 - Single-quote patterns so the shell does not expand `$A` / `$$$ARGS`.
 
-### Run Text mode
+### Run Raw mode
 
 Use for comments, strings, config or data files, and non-code text.
 
 ```sh
-sagrep --run=text --pattern=Needle example.py --json
-sagrep --run=text --regex='(?i)\bneedle\b' example.py --json
+sagrep --run=raw --pattern=Needle example.py --json
+sagrep --run=raw --regex='(?i)\bneedle\b' example.py --json
 ```
 
 - Requires exactly one of `--pattern` (literal, case-sensitive) or `--regex` (Python `regex`,
   supports inline flags such as `(?im)`).
-- `--lang` is invalid, and `/pattern/i` annotation delimiters are treated as literal regex
-  characters.
+- `--lang`, `--kind`, and `--selector` are invalid, and `/pattern/i` annotation delimiters are
+  treated as literal regex characters.
 
 ### Targets and options
 
@@ -110,8 +110,9 @@ sagrep --run=text --regex='(?i)\bneedle\b' example.py --json
 - `sag-config.json` is read only with explicit `--config`.
 - Scan-only options (`--rule-filter`, `--strictness`, `--separate`) are rejected.
 
-Each command above returns findings with `info` severity and exits `0`; zero matches also exits `0`.
-Execution errors, such as an invalid pattern or an unsupported language, exit `1`.
+Direct Run findings use `info` severity and exit `0` (zero matches also exits `0`). Invalid CLI
+option combinations or invalid `--regex` syntax exit `2`; runtime errors (such as missing targets or
+an unsupported AST language) exit `1`.
 
 ## Read the result
 
@@ -123,7 +124,7 @@ Use `--json` and parse stdout while keeping stderr separate:
 | `1` | Failed report (`fix_required > 0`), or execution/configuration error | Check whether stdout has a valid JSON report (`"result": "failed"`) vs an error on stderr. |
 | `2` | Invalid CLI arguments | Usage error on stderr; no JSON report. |
 
-The Run Text mode `Needle` command above emits (Run AST mode findings have the same shape, with the
+The Run Raw mode `Needle` command above emits (Run AST mode findings have the same shape, with the
 pattern in `search_hint` and the matched node in `matched_text`):
 
 ```json
@@ -186,5 +187,4 @@ generated `.gen/` rules directly. For JSON keys, path bases, setup, reuse, and c
 
 ## Related skill
 
-To author or modify AST rules, Text rules, YAML extensions, or Annotations, use the **sagrep-rule**
-skill.
+To author or modify AST rules, Raw rules, YAML extensions, or Annotations, use the `sagrep-rule` SKILL.

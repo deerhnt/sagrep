@@ -1,4 +1,4 @@
-"""Integration tests: Text Search hits are analyzed by tree-sitter marker discovery and scoped matching.
+"""Integration tests: Raw Search hits are analyzed by tree-sitter marker discovery and scoped matching.
 
 Run: python -m pytest tests/annotation/test_4_to_7_comment_source_handoff.py -q
 Select cases: python -m pytest tests/annotation/test_4_to_7_comment_source_handoff.py -q -k scope
@@ -15,16 +15,16 @@ from sagrep.annotation import (
     CommentMarkerDiscovery,
     CommentMarkerRouter,
 )
-from sagrep.string_search import PathSpec, SearchMatch, SearchRule, StringSearcher
+from sagrep.raw_search import PathSpec, SearchMatch, SearchRule, RawSearcher
 
 
 _BASE_PATH = Path(__file__).parents[1] / "testdata" / "annotation"
 _DIRECTIVE_VALUE = "@fire"
 
 
-def _string_search_hits(file_name: str, search_value: str) -> tuple[SearchMatch, ...]:
+def _raw_search_hits(file_name: str, search_value: str) -> tuple[SearchMatch, ...]:
     spec = PathSpec(path_globs=(file_name,), rules=(SearchRule(search_value=search_value),))
-    return StringSearcher().search([spec], base_path=_BASE_PATH)[0][0].matches
+    return RawSearcher().search([spec], base_path=_BASE_PATH)[0][0].matches
 
 
 def _dynamic_rules(source_path: Path) -> list[AnnotationFindRule]:
@@ -44,9 +44,9 @@ def _scoped_matches(source_path: Path, search_pattern: str) -> tuple:
     ("filename", "expected_count"),
     [pytest.param("sample.py", 5, id="python"), pytest.param("sample.js", 6, id="javascript")],
 )
-def test_each_string_search_directive_hit_is_one_tree_sitter_marker(filename: str, expected_count: int) -> None:
+def test_each_raw_search_directive_hit_is_one_tree_sitter_marker(filename: str, expected_count: int) -> None:
     source_path = _BASE_PATH / filename
-    hits = _string_search_hits(filename, _DIRECTIVE_VALUE)
+    hits = _raw_search_hits(filename, _DIRECTIVE_VALUE)
     markers = CommentMarkerDiscovery().discover(source_path)
 
     assert len(markers) == len(hits) == expected_count
@@ -65,7 +65,7 @@ def test_method_scope_excludes_comments_and_other_scopes(
     filename: str, pattern: str, raw_count: int, expected_line: int,
 ) -> None:
     source_path = _BASE_PATH / filename
-    raw_hits = _string_search_hits(filename, pattern)
+    raw_hits = _raw_search_hits(filename, pattern)
 
     scoped = _scoped_matches(source_path, pattern)
 
@@ -84,7 +84,7 @@ def test_supplied_bytes_preserve_both_routes_without_reading_source(
         raise AssertionError("A caller-supplied source was read again")
 
     monkeypatch.setattr(Path, "read_bytes", forbidden)
-    results = StringSearcher().search_text(
+    results = RawSearcher().search_text(
         data.decode("utf-8", errors="surrogateescape"), str(source), [SearchRule("value")],
     )
     markers = CommentMarkerDiscovery().discover_bytes(source, data)

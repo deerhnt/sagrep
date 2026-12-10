@@ -1,0 +1,86 @@
+id: debug-py-debugger
+language: Python
+severity: error
+message: Remove Python debugger calls (breakpoint, pdb.set_trace) before release.
+files: ['source/**/*.py']
+rule:
+  any:
+    - pattern: breakpoint($$$ARGS)
+    - pattern: pdb.set_trace($$$ARGS)
+---
+id: debug-py-app-debug
+language: Python
+severity: warning
+message: Remove debug=True from Python web server startup before release.
+files: ['source/**/*.py']
+rule:
+  pattern: $APP.run($$$ARGS)
+  has:
+    pattern:
+      context: f(debug=True)
+      selector: keyword_argument
+    stopBy: end
+---
+id: debug-js-debugger
+languages: [JavaScript, TypeScript]
+severity: error
+message: Remove JavaScript/TypeScript debugger statements before release.
+files: ['source/**/*.js', 'source/**/*.ts']
+rule:
+  kind: debugger_statement
+---
+id: debug-js-console-debug
+languages: [JavaScript, TypeScript]
+severity: warning
+message: Remove console.debug() calls before release.
+files: ['source/**/*.js', 'source/**/*.ts']
+rule:
+  pattern: console.debug($$$ARGS)
+---
+id: debug-php-phpinfo
+language: Php
+severity: error
+message: Remove phpinfo() calls; they expose server environment and configuration details.
+files: ['source/**/*.php']
+rule:
+  pattern: phpinfo($$$ARGS)
+---
+id: debug-php-dump
+language: Php
+severity: warning
+message: Remove var_dump() and print_r() diagnostic calls before release.
+files: ['source/**/*.php']
+rule:
+  any:
+    - pattern: var_dump($$$ARGS)
+    - pattern: print_r($$$ARGS)
+---
+id: debug-config-flags
+engine: raw
+severity: error
+message: Disable debug configuration flags (DEBUG=True, APP_DEBUG=true, NODE_ENV=development, display_errors = On) in production.
+files: ['source/**/*.env*', 'source/**/*.ini', 'source/**/*.yml']
+regex: '(?im)^\s*(?:(?:APP_)?DEBUG\s*=\s*true|NODE_ENV\s*=\s*development|display_errors\s*=\s*On)\b'
+---
+id: debug-local-urls-and-endpoints
+engine: raw
+severity: warning
+message: Remove local/debug URLs and diagnostic endpoints (localhost, 127.0.0.1, 0.0.0.0, /__debug__/, /debug/, /graphiql, /swagger) from production assets.
+files: ['source/**/*.py', 'source/**/*.ts', 'source/**/*.js', 'source/**/*.php', 'source/**/*.yml', 'source/**/*.env*', 'source/**/*.ini']
+regex: '(?:http://(?:localhost|127\.0\.0\.1)|(?<![\d.])0\.0\.0\.0(?![\d.])|/__debug__/|/debug/|/graphiql\b|/swagger\b)'
+---
+id: debug-auth-bypass
+engine: raw
+severity: error
+message: Remove authentication bypass flags (bypass_auth, disable_auth) before release.
+files: ['source/**/*.py', 'source/**/*.ts', 'source/**/*.js', 'source/**/*.php', 'source/**/*.yml', 'source/**/*.env*', 'source/**/*.ini']
+regex: '(?i)\b(?:bypass_auth|disable_auth)\b'
+---
+id: debug-require-prod-env
+engine: raw
+severity: warning
+message: Production configuration must explicitly set `APP_ENV=production` or `NODE_ENV=production`.
+files: ['source/**/*.env*', 'source/**/*.yml']
+regex: '(?m)^\s*(?:APP_ENV|NODE_ENV)\s*=\s*production\b'
+occurs:
+  eq: 0

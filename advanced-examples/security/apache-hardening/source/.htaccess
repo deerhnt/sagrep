@@ -1,0 +1,2 @@
+# Vulnerable: enables directory listing in uploads
+Options +Indexes

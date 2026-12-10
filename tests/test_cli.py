@@ -52,7 +52,7 @@ def test_cli_application_reuses_injected_scan_loader_and_output(tmp_path, monkey
     assert destination is None
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 def test_cli_direct_run_uses_the_shared_runner(engine, tmp_path, monkeypatch, capsys):
     def preview(settings, working_path, diagnostics, *condition, preview, **options):
         assert settings.scan_paths == [tmp_path]
@@ -490,7 +490,7 @@ def test_version_spelling_after_separator_is_a_literal_target(tmp_path, monkeypa
     # Request: add aliases without breaking targets -> Test: -- protects an option-like filename.
     (tmp_path / target).write_text("needle")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["--run", "text", "--pattern", "needle", "--json", "--", target]) == 0
+    assert cli.main(["--run", "raw", "--pattern", "needle", "--json", "--", target]) == 0
     report = json.loads(capsys.readouterr().out)
     assert report["summary"] == {"findings": 1, "files": 1,
                                  "by_severity": {"error": 0, "warning": 0, "info": 1, "hint": 0}}

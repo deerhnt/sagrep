@@ -1,0 +1,27 @@
+base:
+  files: [source/first.txt, source/second.txt]
+---
+id: string-literal
+message: Text found.
+engine: raw
+pattern: TOKEN
+---
+id: string-regex
+engine: raw
+regex: a.b
+---
+id: string-combined
+engine: raw
+pattern: TOKEN
+regex: a.b
+---
+id: string-zero
+message: Required raw missing.
+engine: raw
+pattern: MISSING
+occurs: {eq: 0}
+---
+id: string-rejected
+engine: raw
+pattern: TOKEN
+occurs: {eq: 1}

@@ -174,7 +174,7 @@ def test_component_registry_associates_model_groups(tmp_path: Path) -> None:
 def test_string_and_component_rules_are_excluded_from_ast_entries(tmp_path: Path) -> None:
     ast_entry = RuleEntry({"id": "ast-rule", "language": "Html", "rule": {}})
     string_entry = RuleEntry({
-        "id": "text-rule", "engine": "text", "pattern": "text",
+        "id": "text-rule", "engine": "raw", "pattern": "text",
     })
     component_entry = RuleEntry({
         "id": "component-rule", "component": True, "language": "Html", "rule": {},
@@ -188,17 +188,17 @@ def test_string_and_component_rules_are_excluded_from_ast_entries(tmp_path: Path
     )
 
     assert group.normal_rule_entries() == [ast_entry]
-    assert group.string_rule_entries() == [string_entry]
+    assert group.raw_rule_entries() == [string_entry]
     assert group.component_rule_entries() == [component_entry]
-    assert string_entry.is_string_rule is True
-    assert ast_entry.is_string_rule is False
+    assert string_entry.is_raw_rule is True
+    assert ast_entry.is_raw_rule is False
     assert group.rule_entries == [ast_entry, string_entry, component_entry]
 
 
 @pytest.mark.parametrize("directive", ["component", "dispatch"])
-def test_string_rule_rejects_unsupported_directives(directive: str) -> None:
+def test_raw_rule_rejects_unsupported_directives(directive: str) -> None:
     with pytest.raises(ValueError, match=rf"rules.yml.*{directive}"):
         RuleEntry(
-            {"id": "text-rule", "engine": "text", "pattern": "text", directive: True},
+            {"id": "text-rule", "engine": "raw", "pattern": "text", directive: True},
             source_path=Path("rules.yml"),
         )

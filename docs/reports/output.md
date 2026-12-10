@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) / Reports
 
-Every search produces one public report, whether it contains AST matches, Text matches, Annotation origins, or messages. Choose readable text for manual review and JSON for scripts. Diagnostics are a separate stderr stream; they are not JSON findings. Examples here run from the sagrep repository root after installation.
+Every search produces one public report, whether it contains AST matches, Raw matches, Annotation origins, or messages. Choose readable text for manual review and JSON for scripts. Diagnostics are a separate stderr stream; they are not JSON findings. Examples here run from the sagrep repository root after installation.
 
 Text is the default. Use `--json` or `--json=compact` for compact JSON, or `--json=pretty` for JSON indented by two spaces. These options work for stdout and files. Reports use UTF-8 and LF line endings on both Linux and Windows. Path separators are displayed as `/`; literal filename characters follow the host filesystem. Use `--color` to color `FAILED` red and `PASSED` green, and to color Error titles red, Warning titles bright yellow, and Info titles cyan. Source excerpt lines, including line numbers and `|`, are gray. It is off by default and does not affect JSON output.
 
@@ -109,11 +109,11 @@ The Scan exits `0` and saves the complete report below to `report.json`. The `no
 | `summary.files` | Number of distinct non-null located files; a locationless finding adds no file. |
 | `summary.by_severity` | All four counts: `error`, `warning`, `info`, and `hint`. |
 | `findings[].rule_id` | Authored rule identity when available; dynamic/message directives and direct searches can have null IDs. |
-| `language` | Search language when known; direct Text uses `raw`, message annotations use null. |
+| `language` | Search language when known; direct Raw uses `raw`, message annotations use null. |
 | `severity` | Reported importance; errors cause report failure and exit 1. `hint` stays distinct from `info`. |
 | `message` | Human-readable explanation, including occurrence information when applicable. |
 | `search_hint` (optional) | Search expression and whether it is regex; null for messages. Omit with `json_output.search_hint: false`. |
-| `found_hint` (optional) | Numbered AST/Text matches use `{"occurs":{"pos":1,"total":2}}`; annotations with explicit counts also include `conditions` (and `total: 0` on zero matches). Omit with `json_output.found_hint: false`. |
+| `found_hint` (optional) | Numbered AST/Raw matches use `{"occurs":{"pos":1,"total":2}}`; annotations with explicit counts also include `conditions` (and `total: 0` on zero matches). Omit with `json_output.found_hint: false`. |
 | `location` | Match/origin path, line, column, and byte offset, or null when no location exists. |
 | `matched_text` (optional) | Matched text, or empty string when there is no match. Omit with `json_output.matched_text: false`. |
 | `source_excerpt` (optional) | Display context, subject to configured output limits. Omit with `json_output.source_excerpt: false`. |
@@ -133,7 +133,7 @@ All finding routes use `warning` in JSON and `Warning` in text:
 | --- | --- |
 | Dynamic `fire(warning)`, `require(warning)`, or `deny(warning)` in YAML or comments | `warning` |
 | Message `warning` or `todo` in YAML or comments | `warning` |
-| Native AST or ordinary Text rule with `severity: warning` | `warning` |
+| Native AST or ordinary Raw rule with `severity: warning` | `warning` |
 
 Rule generation and reports preserve `severity: warning` without translation. Use `@warning` for Comment messages and `warning` for YAML messages; there is no old-name alias. `info`, `error`, and `hint` retain their names. Only error findings cause a successful search to exit 1. Diagnostic log levels such as `WARNING` are unchanged.
 
@@ -152,7 +152,7 @@ Summary: 1 finding in 1 file
 ---
 [Info]
   Triggered - TODO
-  at examples/basics/text/source/example.txt:1:1
+  at examples/basics/raw/source/example.txt:1:1
 
   1 | TODO: handle errors
 
@@ -204,10 +204,10 @@ For an ordinary rule accepted at zero, the following fields look like this (othe
 
 Do not interpret this shape as a malformed match. Review the rule's `message` and count condition. For a message annotation, also expect `rule_id`, `language`, and `search_hint` to be null; its `origin` locates the declaration instead of pretending that the message text was found in executable code.
 
-Try a locationless absence using the included Text sample:
+Try a locationless absence using the included Raw sample:
 
 ```console
-$ sagrep --config=examples/engines/text/ --rule-filter='^string-zero$' --json
+$ sagrep --config=examples/engines/raw/ --rule-filter='^string-zero$' --json
 ```
 
 It returns one finding and zero files. Compare the YAML Annotation sample:

@@ -80,7 +80,7 @@ def test_source_local_text_scope_intersects_find(tmp_path, monkeypatch, capsys, 
     directory = source / "child/.rules"
     directory.mkdir()
     (directory / "child.yml").write_text(
-        json.dumps({"id": "child", "engine": "text", "pattern": "selection token", **scope}),
+        json.dumps({"id": "child", "engine": "raw", "pattern": "selection token", **scope}),
         encoding="utf-8",
     )
     monkeypatch.chdir(tmp_path)
@@ -92,7 +92,7 @@ def test_source_local_text_scope_intersects_find(tmp_path, monkeypatch, capsys, 
     }
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 @pytest.mark.parametrize("predicate,count", [("name=*.js", 1), ("name=absent.js", 0), (None, None)])
 def test_direct_report_counts_only_active_find_predicates(
     tmp_path: Path, gnu_tools: None, capsys, engine: str, predicate: str | None, count: int | None,
@@ -130,7 +130,7 @@ def test_scan_report_counts_selected_rules_before_matching(
     settings = make_project(tmp_path)
     write_rules(tmp_path, [
         {"id": "ast-selected", "language": "JavaScript", "rule": {"pattern": "foo($A)"}},
-        {"id": "text-selected", "engine": "text", "pattern": "never-matches"},
+        {"id": "text-selected", "engine": "raw", "pattern": "never-matches"},
         {"id": "unselected", "language": "JavaScript", "rule": {"pattern": "foo($A)"}},
     ])
     (tmp_path / "source" / "filter.js").write_text("foo(1); foo(2); foo(3);", encoding="utf-8")
@@ -162,7 +162,7 @@ def test_scan_rule_filter_selects_requested_finding_types(
     settings = make_project(tmp_path)
     saved = json.loads(settings.read_text(encoding="utf-8"))
     settings.write_text(json.dumps({**saved, "no_annotations": False}), encoding="utf-8")
-    write_rules(tmp_path, [{"id": "selected", "engine": "text", "pattern": "selected-token", "severity": "info"}])
+    write_rules(tmp_path, [{"id": "selected", "engine": "raw", "pattern": "selected-token", "severity": "info"}])
     write_rules(tmp_path, [{"dispatch": {"language": "Python", "deny": "yaml-token"}}], scan=True)
     (tmp_path / "source" / "filtered.py").write_text(
         '# @deny: comment-token\n# @fire: fire-token\n'
@@ -257,7 +257,7 @@ def test_external_execution_preserves_argument_lists_and_environment(
 def test_real_process_preserves_literal_arguments_and_locale(
     tmp_path: Path, monkeypatch, stage: str,
 ) -> None:
-    """Request: common subprocess execution -> literal text and inherited locale reach real child processes."""
+    """Request: common subprocess execution -> literal raw and inherited locale reach real child processes."""
     literal = "quote'café\\(keep\\|nested\\)"
     probe = (
         "import json, os, pathlib, sys\n"
@@ -487,7 +487,7 @@ def test_find_completion_does_not_hide_errors(tmp_path: Path, returncode: int, s
 
 
 def _selection_project(root: Path) -> Path:
-    """Write deterministic source targets and mixed AST/Text Scan rules."""
+    """Write deterministic source targets and mixed AST/Raw Scan rules."""
     for name in ("src/keep.py", "src/skip.js", "tests/keep.py"):
         path = root / name
         path.parent.mkdir(exist_ok=True)
@@ -497,7 +497,7 @@ def _selection_project(root: Path) -> Path:
     (root / ".sag" / "sgconfig.yml").write_text("ruleDirs: [.gen]\n", encoding="utf-8")
     (rules / "rules.yml").write_text(
         'id: python\nlanguage: Python\nseverity: info\nrule: {pattern: "print($A)"}\n'
-        '---\nid: text\nengine: text\nseverity: info\npattern: "print("\n',
+        '---\nid: text\nengine: raw\nseverity: info\npattern: "print("\n',
         encoding="utf-8",
     )
     settings = root / "sag-config.json"
@@ -510,10 +510,10 @@ def _mode_arguments(mode: str) -> list[str]:
         return []
     if mode == "ast":
         return ["--run", "ast", "--lang", "Python", "--pattern", "print($A)"]
-    return ["--run", "text", "--pattern", "print("]
+    return ["--run", "raw", "--pattern", "print("]
 
 
-@pytest.mark.parametrize("mode", ["scan", "ast", "text"])
+@pytest.mark.parametrize("mode", ["scan", "ast", "raw"])
 @pytest.mark.parametrize("source", ["cli", "json-list", "json-object"])
 @pytest.mark.parametrize(("predicates", "native_files", "text_files"), [
     pytest.param(["name=*.py"], {"src/keep.py", "tests/keep.py"}, {"src/keep.py", "tests/keep.py"}, id="name-match"),
@@ -581,7 +581,7 @@ def test_find_cli_selects_files_in_every_mode(
         assert not (tmp_path / ".sag" / ".gen").exists()
 
 
-@pytest.mark.parametrize("mode", ["scan", "ast", "text"])
+@pytest.mark.parametrize("mode", ["scan", "ast", "raw"])
 @pytest.mark.parametrize("predicate", ["name", "path"])
 def test_common_literal_names_preserve_exact_cli_results(
     tmp_path: Path, gnu_tools: None, monkeypatch, capsys, mode: str, predicate: str,
@@ -605,7 +605,7 @@ def test_common_literal_names_preserve_exact_cli_results(
     assert {finding["location"]["path"] for finding in findings} == {f"src/{filename}"}
 
 
-@pytest.mark.parametrize("mode", ["scan", "ast", "text"])
+@pytest.mark.parametrize("mode", ["scan", "ast", "raw"])
 @pytest.mark.parametrize("source", ["cli", "json-list", "json-object"])
 @pytest.mark.parametrize("predicate", ["name", "path"])
 @pytest.mark.parametrize("with_following", [False, True])
@@ -636,7 +636,7 @@ def test_find_missing_predicate_value_fails_in_every_mode(
     assert f"find option '{predicate}' requires a value" in output.err
 
 
-@pytest.mark.parametrize("mode", ["scan", "ast", "text"])
+@pytest.mark.parametrize("mode", ["scan", "ast", "raw"])
 @pytest.mark.parametrize("source", ["cli", "json-list", "json-object"])
 @pytest.mark.parametrize("predicates", [
     ["not"], ["name=*.py", "not"], ["path=*/src/*", "not"],
@@ -666,7 +666,7 @@ def test_find_trailing_not_fails_in_every_mode(
     assert "find option 'not' requires a following predicate" in output.err
 
 
-@pytest.mark.parametrize("mode", ["scan", "ast", "text"])
+@pytest.mark.parametrize("mode", ["scan", "ast", "raw"])
 @pytest.mark.parametrize(("predicate", "argument", "value"), [
     ("name=*.py", "-name", "*.py"),
     ("path=*/src/*", "-path", "*/src/*"),
@@ -801,7 +801,7 @@ def test_real_find_returns_exact_selected_paths(
     assert {path.relative_to(tmp_path).as_posix() for path in selected} == expected
 
 
-@pytest.mark.parametrize("mode", ["scan", "ast", "text"])
+@pytest.mark.parametrize("mode", ["scan", "ast", "raw"])
 def test_find_dry_run_identifies_configured_tools_without_launching(
     tmp_path: Path, monkeypatch, capsys, mode: str,
 ) -> None:
@@ -821,7 +821,7 @@ def test_find_dry_run_identifies_configured_tools_without_launching(
     output = capsys.readouterr()
     assert output.err == ""
     assert str(find) in output.out
-    if mode != "text":
+    if mode != "raw":
         assert str(native) in output.out
     assert not (tmp_path / "unused.json").exists()
     assert not (tmp_path / ".sag" / ".gen").exists()
@@ -855,7 +855,7 @@ def test_scan_find_restricts_annotation_sources_without_filtering_rules(
     assert any(finding["rule_id"] == "python" for finding in findings)
 
 
-def test_direct_text_find_uses_no_native_or_xargs(
+def test_direct_raw_find_uses_no_native_or_xargs(
     tmp_path: Path, gnu_tools: None, monkeypatch, capsys,
 ) -> None:
     """Request: keep Text in-process -> real selection and matching resolve only find."""
@@ -870,7 +870,7 @@ def test_direct_text_find_uses_no_native_or_xargs(
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(shutil, "which", resolve)
-    assert cli.main(["--config", str(settings), "--find", "name=*.py", "--json", *_mode_arguments("text")]) == 0
+    assert cli.main(["--config", str(settings), "--find", "name=*.py", "--json", *_mode_arguments("raw")]) == 0
     assert resolved == ["find"]
     assert json.loads(capsys.readouterr().out)["summary"]["files"] == 2
 

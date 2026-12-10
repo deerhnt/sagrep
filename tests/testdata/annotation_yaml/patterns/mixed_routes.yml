@@ -4,7 +4,7 @@ files: [./src/*.js]
 rule: {kind: string}
 ---
 id: text
-engine: text
+engine: raw
 files: [./src/*.js]
 pattern: needle
 ---

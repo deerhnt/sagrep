@@ -19,7 +19,7 @@ from ..extended_directive.directives import (
     OccursOperator,
 )
 from .rule_models import RuleEntry, RuleFile, RuleGroup
-from .string_rule_converter import StringRuleConverter, StringRuleInputs
+from .raw_rule_converter import RawRuleConverter, RawRuleInputs
 from .yaml_dynamics import YamlDynamicRuleParser, YamlDynamicRulePreparer, YamlDynamicInputs
 from .rule_preparation import RulePreparation, PreparedRules
 
@@ -40,8 +40,8 @@ __all__ = [
     "RuleGroupLoader",
     "UnknownAssociationTargetError",
     "FileExtensionsDirective",
-    "StringRuleConverter",
-    "StringRuleInputs",
+    "RawRuleConverter",
+    "RawRuleInputs",
     "YamlDynamicRuleParser",
     "YamlDynamicRulePreparer",
     "YamlDynamicInputs",

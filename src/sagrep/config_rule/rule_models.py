@@ -7,7 +7,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..shared.types import JsonObject
-from ..constant import ENGINE_AST, ENGINE_TEXT, META_OCCURS, RULE_COMPONENT
+from ..constant import ENGINE_AST, ENGINE_RAW, META_OCCURS, RULE_COMPONENT
 from ..extended_directive.directives import (
     ApplyDirective,
     DispatchStatement,
@@ -58,23 +58,23 @@ class RuleEntry:
         return location
 
     def _validate_engine(self) -> None:
-        """Validate the search engine and reject unsupported Text Search fields."""
+        """Validate the search engine and reject unsupported Raw Search fields."""
         context = f"{self.source_location}: rule {self.rule_id!r}"
         if "engine" not in self.data or self.data["engine"] == ENGINE_AST:
             return
-        if self.data["engine"] != ENGINE_TEXT:
-            raise ValueError(f"{context}: engine must be {ENGINE_AST!r} or {ENGINE_TEXT!r} when specified")
+        if self.data["engine"] != ENGINE_RAW:
+            raise ValueError(f"{context}: engine must be {ENGINE_AST!r} or {ENGINE_RAW!r} when specified")
         if "language" in self.data or "languages" in self.data:
-            raise ValueError(f"{context}: Text Search does not support language or languages")
+            raise ValueError(f"{context}: Raw Search does not support language or languages")
         if self.is_component:
-            raise ValueError(f"{context}: Text component rules are not supported")
+            raise ValueError(f"{context}: Raw component rules are not supported")
         if "dispatch" in self.data:
-            raise ValueError(f"{context}: Text dispatch is not supported")
+            raise ValueError(f"{context}: Raw dispatch is not supported")
 
     @property
-    def is_string_rule(self) -> bool:
-        """Return whether this validated entry belongs to Text Search."""
-        return self.data.get("engine") == ENGINE_TEXT
+    def is_raw_rule(self) -> bool:
+        """Return whether this validated entry belongs to Raw Search."""
+        return self.data.get("engine") == ENGINE_RAW
 
     @property
     def rule_id(self) -> str:
@@ -144,15 +144,15 @@ class RuleGroup:
         return [
             rule_entry
             for rule_entry in self.rule_entries
-            if not rule_entry.is_component and not rule_entry.is_string_rule
+            if not rule_entry.is_component and not rule_entry.is_raw_rule
         ]
 
-    def string_rule_entries(self) -> list[RuleEntry]:
-        """Return Text Search entries in their original loading order."""
+    def raw_rule_entries(self) -> list[RuleEntry]:
+        """Return Raw Search entries in their original loading order."""
         return [
             rule_entry
             for rule_entry in self.rule_entries
-            if rule_entry.is_string_rule
+            if rule_entry.is_raw_rule
         ]
 
     def component_rule_entries(self) -> list[RuleEntry]:

@@ -9,8 +9,8 @@ import regex
 
 from .constant import CONFIG_DEFAULTS, LOG_LEVEL_CHOICES, VERBOSE_LEVEL_CHOICES, VERBOSE_LEVEL_COMPACT, VERSION
 from .shared.types import JsonObject
-from .string_search.matching import RuleCompiler
-from .string_search.models import SearchRule
+from .raw_search.matching import RuleCompiler
+from .raw_search.models import SearchRule
 
 _TRUE_VALUES = frozenset({"1", "true", "t", "yes", "y", "on"})
 _FALSE_VALUES = frozenset({"0", "false", "f", "no", "n", "off"})
@@ -60,8 +60,8 @@ class CliConfigOverrides:
         return {key: values[key] for key in CONFIG_DEFAULTS if values.get(key) is not None}
 
 
-class DirectTextArguments:
-    """Translate between a Direct Text rule and its command-line condition."""
+class DirectRawArguments:
+    """Translate between a Direct Raw rule and its command-line condition."""
 
     def to_rule(self, pattern: str | None, regex_pattern: str | None) -> SearchRule:
         """Build a rule after the parser has required exactly one condition."""
@@ -71,10 +71,10 @@ class DirectTextArguments:
         return SearchRule(pattern, is_regex=False)
 
     def preview(self, rule: SearchRule, paths: Iterable[Path], *, use_gitignore: bool) -> str:
-        """Describe a Direct Text invocation without accessing its targets."""
+        """Describe a Direct Raw invocation without accessing its targets."""
         condition = "--regex" if rule.is_regex else "--pattern"
         return shlex.join([
-            "sagrep", "--run", "text", f"{condition}={rule.search_value}",
+            "sagrep", "--run", "raw", f"{condition}={rule.search_value}",
             f"--gitignore={int(use_gitignore)}", "--", *(path.as_posix() for path in paths),
         ])
 
@@ -86,7 +86,7 @@ class ArgumentParserBuilder:
         parser = argparse.ArgumentParser(
             prog="sagrep",
             allow_abbrev=False,
-            description="Lint and validate source code with AST rules, text-search rules, and annotations.",
+            description="Lint and validate source code with AST engine rules, Raw engine rules, and annotations.",
         )
         parser.add_argument("--version", "-v", action="version", version=f"%(prog)s {VERSION}", help="Show sagrep version and exit.")
         self._add_configuration_arguments(parser)
@@ -122,14 +122,14 @@ class ArgumentParserBuilder:
         )
         parser.add_argument(
             "--run",
-            choices=("ast", "text"),
+            choices=("ast", "raw"),
             nargs="?",
             const="ast",
             default=None,
-            help="Run AST or Text mode; bare --run selects AST.",
+            help="Run AST or Raw mode; bare --run selects AST.",
         )
         parser.add_argument("-p", "--pattern", dest="run_pattern", metavar="PATTERN",
-                            help="Direct Run only. Code pattern for AST or literal condition for Text.")
+                            help="Direct Run only. Code pattern for AST or literal condition for Raw.")
         parser.add_argument("-l", "--lang", dest="run_lang", metavar="LANG",
                             help="For --run=ast only. Language name or auto (default: infer from file extension).")
         parser.add_argument("--selector", metavar="KIND",
@@ -137,7 +137,7 @@ class ArgumentParserBuilder:
         parser.add_argument("-k", "--kind", metavar="KIND",
                             help="For --run=ast only. Match a node kind.")
         parser.add_argument("--regex", dest="run_regex", metavar="EXPRESSION",
-                            help="For --run=text only. Search with a regular expression.")
+                            help="For --run=raw only. Search with a regular expression.")
         parser.add_argument("--strictness", help="Native AST strictness for Scan only.")
         parser.add_argument(
             "--separate", type=int, choices=(0, 1), default=None,
@@ -166,7 +166,7 @@ class ArgumentParserBuilder:
             type=_parse_bool,
             metavar="BOOL",
             default=None,
-            help="Apply .gitignore filtering to Text and AST Search files (default: 1).",
+            help="Apply .gitignore filtering to Raw and AST Search files (default: 1).",
         )
 
     def _add_output_arguments(self, parser: argparse.ArgumentParser) -> None:
@@ -216,24 +216,24 @@ class CliArgumentParser:
     """Translate command-line tokens into validated search inputs."""
 
     def parse(self, arguments: list[str]) -> tuple[argparse.Namespace, list[str], SearchRule | None]:
-        """Return CLI options, Scan forwarding arguments, and the Direct Text rule if present."""
+        """Return CLI options, Scan forwarding arguments, and the Direct Raw rule if present."""
         parser = ArgumentParserBuilder().build()
         boundary = arguments.index("--") if "--" in arguments else len(arguments)
         # Bind the bare flag's default without consuming a following search path.
         options = ["--json=compact" if argument == "--json" else argument for argument in arguments[:boundary]]
         args, extra_args = parser.parse_known_intermixed_args(options)
         args.paths.extend(arguments[boundary + 1:])
-        text_rule = self._validate_search_arguments(parser, args, extra_args)
+        raw_rule = self._validate_search_arguments(parser, args, extra_args)
         if args.run is None:
             extra_args.extend(args.paths)
             if args.strictness is not None:
                 extra_args.extend(["--strictness", args.strictness])
-        return args, extra_args, text_rule
+        return args, extra_args, raw_rule
 
     def _validate_search_arguments(
         self, parser: argparse.ArgumentParser, args: argparse.Namespace, extra_args: list[str],
     ) -> SearchRule | None:
-        """Validate mode-specific options and return the rule for Direct Text only."""
+        """Validate mode-specific options and return the rule for Direct Raw only."""
         if args.ignore_config and (args.config is not None or args.run is not None):
             parser.error("--ignore-config is Scan-only and cannot be combined with --config or --run")
         if args.run is None:
@@ -251,7 +251,7 @@ class CliArgumentParser:
             parser.error("--regex must not be empty")
         if args.run == "ast":
             if args.run_regex is not None:
-                parser.error("--regex is only available with --run text")
+                parser.error("--regex is only available with --run raw")
             for option, value in (("--pattern", args.run_pattern), ("--kind", args.kind), ("--selector", args.selector)):
                 if value is not None and not value.strip():
                     parser.error(f"{option} must not be empty")
@@ -264,7 +264,7 @@ class CliArgumentParser:
             elif not args.run_lang.strip():
                 parser.error("--lang must not be empty")
             return None
-        return self._validate_text_arguments(parser, args)
+        return self._validate_raw_arguments(parser, args)
 
     def _validate_scan_only_options(self, parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
         if args.filter is not None:
@@ -274,14 +274,14 @@ class CliArgumentParser:
         if args.separate is not None:
             parser.error("--separate is only available in Scan")
 
-    def _validate_text_arguments(self, parser: argparse.ArgumentParser, args: argparse.Namespace) -> SearchRule:
+    def _validate_raw_arguments(self, parser: argparse.ArgumentParser, args: argparse.Namespace) -> SearchRule:
         for option, value in (("--lang", args.run_lang), ("--selector", args.selector), ("--kind", args.kind)):
             if value is not None:
                 parser.error(f"{option} is only available with --run ast")
         if (args.run_pattern is None) == (args.run_regex is None):
-            parser.error("--run text requires exactly one of --pattern or --regex")
+            parser.error("--run raw requires exactly one of --pattern or --regex")
         try:
-            rule = DirectTextArguments().to_rule(args.run_pattern, args.run_regex)
+            rule = DirectRawArguments().to_rule(args.run_pattern, args.run_regex)
             if rule.is_regex:
                 RuleCompiler().compile_rule(rule)
             return rule

@@ -19,7 +19,7 @@ def _document(route: str, condition: dict[str, int]) -> JsonObject:
     if route == "ast":
         document.update({"language": "JavaScript", "rule": {"kind": "string", "regex": "TOKEN"}})
     else:
-        document.update({"engine": "text", "pattern": "TOKEN"})
+        document.update({"engine": "raw", "pattern": "TOKEN"})
     return document
 
 

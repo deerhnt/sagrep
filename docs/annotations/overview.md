@@ -8,9 +8,9 @@ Declare lint requirements beside source code or in YAML for selected files. Anno
 | --- | --- | --- |
 | YAML Annotation | `dispatch` in a Scan `.rules/*.yml` file | Selected whole files, parsed using the declared language. |
 | Comment Annotation | `@...` in a recognized source comment | The resolved code scope for dynamic directives; the whole file for `@apply`. |
-| Ordinary Text rule | A YAML rule with `engine: text` | File text, including comments; see [Rule Filters and Counts](../rules/filters-and-counts.md). |
+| Ordinary Raw rule | A YAML rule with `engine: raw` | File text, including comments; see [Rule Filters and Counts](../rules/filters-and-counts.md). |
 
-Dynamic Annotation directives (`fire`, `require`, `deny`) search literal text or a regex **within syntax-aware source content**. They are not native AST patterns: `emit($A)` is just literal text to `@fire`, not a wildcard call. Use `apply` with an AST component when you need structural matching.
+Dynamic Annotation directives (`fire`, `require`, `deny`) search literal raw or a regex **within syntax-aware source content**. They are not native AST patterns: `emit($A)` is just literal raw to `@fire`, not a wildcard call. Use `apply` with an AST component when you need structural matching.
 
 For example, to require a `validate` reference inside one method, put `// @require: validate` inside that method. To check selected files without changing the source, use `require: validate` in a YAML dispatch. If the check needs to distinguish a call to `validate()` from other references to the same name, define a named AST component for the call and select it with `apply`. See [Workflows and engines](../workflows/scan.md#workflows-and-engines) for how these routes join the Scan report.
 
@@ -137,11 +137,11 @@ Explicit count options appear in reported YAML and Comment findings. For example
 @fire: "/sample/i"
 ```
 
-The second and third forms match `sample` case-insensitively. The last Comment form searches for the literal text `/sample/i`; quoting has different semantics in YAML, where the decoded `/sample/i` selects a regex. Inline flags alone do not select regex mode. Annotation regex uses Python `re`.
+The second and third forms match `sample` case-insensitively. The last Comment form searches for the literal raw `/sample/i`; quoting has different semantics in YAML, where the decoded `/sample/i` selects a regex. Inline flags alone do not select regex mode. Annotation regex uses Python `re`.
 
-YAML dynamic directives count matches across selected files for each directive and language. Comment directives use a resolved method or class scope when supported, otherwise the whole file. Dynamic matching excludes comments and qualifying Python docstrings; ordinary Text Search follows its own rules.
+YAML dynamic directives count matches across selected files for each directive and language. Comment directives use a resolved method or class scope when supported, otherwise the whole file. Dynamic matching excludes comments and qualifying Python docstrings; ordinary Raw Search follows its own rules.
 
-Dynamic result messages state which source scope was searched. YAML messages name the selected directory (or list distinct directories for a zero-match result with multiple scopes). Comment messages name the resolved file, class, or method. Text titles show `yaml` for YAML dynamic findings and the scope kind (`global`, `class`, or `method`) for Comment dynamic findings. Custom and message-only Annotation messages remain unchanged.
+Dynamic result messages state which source scope was searched. YAML messages name the selected directory (or list distinct directories for a zero-match result with multiple scopes). Comment messages name the resolved file, class, or method. Raw titles show `yaml` for YAML dynamic findings and the scope kind (`global`, `class`, or `method`) for Comment dynamic findings. Custom and message-only Annotation messages remain unchanged.
 
 Options such as `<5`, `>=2`, and the inclusive `1-5` range control counts; `info`, `warning`, and `error` set severity. For example, `@fire(regex, <5): (?i)sample` selects regex mode and accepts fewer than five matches. A quoted Comment value without `regex` stays literal, so `@fire: "/text/"` looks for the slashes as well.
 
@@ -178,7 +178,7 @@ The selected component keeps its own AST language, condition, severity, message,
 
 Each YAML dispatch applies its file scope to the components it selects. If a component is selected by several dispatches, it runs in their combined scopes.
 
-An unknown selector is an execution error, not an empty search result. Components are AST rules; ordinary Text rules cannot be selected with `apply`.
+An unknown selector is an execution error, not an empty search result. Components are AST rules; ordinary Raw rules cannot be selected with `apply`.
 
 ## Read findings and investigate missing results
 
@@ -187,7 +187,7 @@ Dynamic matches contain the matched source text. An accepted zero count has no m
 | Symptom | What to inspect |
 | --- | --- |
 | A Comment directive is not discovered | Comment processing is enabled, the source root includes the file, and its extension has Annotation support. |
-| A dynamic directive finds fewer matches than a Text search | Comments/docstrings are excluded; Comment scope may be a method or class rather than the whole file. |
+| A dynamic directive finds fewer matches than a Raw search | Comments/docstrings are excluded; Comment scope may be a method or class rather than the whole file. |
 | A regex is treated literally | Use `regex` in options or `/.../flags`. Inline flags alone do not select regex mode. |
 | Matches exist but there is no finding | Check the directive's default and explicit count condition. |
 | YAML dispatch fails to load | Put it in a Scan rule file, provide a language for search/apply, and keep `dispatch` as the only top-level key in its YAML document. |

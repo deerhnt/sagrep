@@ -14,7 +14,7 @@ def test_explicit_ast_has_the_same_route_as_omitted_engine() -> None:
     data = {"id": "native", "language": "JavaScript", "rule": {"pattern": "emit($A)"}, "occurs": {"eq": 1}}
     implicit = RuleEntry(data)
     explicit = RuleEntry({**data, "engine": "ast"})
-    assert explicit.is_string_rule is implicit.is_string_rule is False
+    assert explicit.is_raw_rule is implicit.is_raw_rule is False
     assert explicit.occurs == implicit.occurs
     assert explicit.data["engine"] == "ast"
 

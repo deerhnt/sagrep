@@ -1,4 +1,4 @@
-"""Verify count decisions after actual AST/Text Searches and rule generation.
+"""Verify count decisions after actual AST/Raw Searches and rule generation.
 
 Run all: python -m pytest tests/occurs/test_rule_pipeline.py -q -m "detailed or not detailed"
 Select cases: python -m pytest tests/occurs/test_rule_pipeline.py -q -k matrix -m "detailed or not detailed"
@@ -32,7 +32,7 @@ def _document(entry: RuleEntry, route: str, scan: bool) -> JsonObject:
 @pytest.mark.parametrize("scan", [False, pytest.param(True, marks=pytest.mark.detailed)], ids=["common", "scan"])
 @pytest.mark.parametrize("count", range(5))
 def test_complete_condition_matrix(occurs_project: Path, route: str, scan: bool, count: int) -> None:
-    """Check the entire truth table after native splitting or Text Searching."""
+    """Check the entire truth table after native splitting or Raw Searching."""
     source = 'const first = "' + " ".join(["TOKEN"] * count) + '";\n'
     (occurs_project / "source" / "first.js").write_text(source, encoding="utf-8")
     entries = condition_entries()

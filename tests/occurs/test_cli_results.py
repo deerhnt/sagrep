@@ -34,7 +34,7 @@ def test_cli_reports_findings_instead_of_raw_match_status(
     if route == "ast":
         document.update({"language": "JavaScript", "rule": {"kind": "string", "regex": pattern}})
     else:
-        document.update({"engine": "text", "pattern": pattern})
+        document.update({"engine": "raw", "pattern": pattern})
     write_rules(occurs_project, [document])
 
     options = ["--json"] if output_format == "json" else []
@@ -77,7 +77,7 @@ def test_cli_reports_findings_instead_of_raw_match_status(
 
 
 def test_invalid_occurs_is_a_cli_error(occurs_project: Path, capsys) -> None:
-    write_rules(occurs_project, [{"id": "invalid", "engine": "text", "pattern": "TOKEN", "occurs": {"eq": True}}])
+    write_rules(occurs_project, [{"id": "invalid", "engine": "raw", "pattern": "TOKEN", "occurs": {"eq": True}}])
     assert cli.main(["--config", str(occurs_project / "sag-config.json"), "--json"]) == 1
     captured = capsys.readouterr()
     assert captured.out == ""
@@ -97,7 +97,7 @@ def test_scan_json_output_settings_omit_only_disabled_fields(
     occurs_project: Path, capsys, disabled, output_format: str,
 ) -> None:
     write_rules(occurs_project, [{
-        "id": "check", "engine": "text", "pattern": "TOKEN", "files": ["source/*.js"],
+        "id": "check", "engine": "raw", "pattern": "TOKEN", "files": ["source/*.js"],
         "severity": "warning", "occurs": {"eq": 3},
     }])
     settings_path = occurs_project / "sag-config.json"

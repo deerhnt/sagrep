@@ -1,4 +1,4 @@
-"""Check the shared AST/Text count policy through typed route entry points.
+"""Check the shared AST/Raw count policy through typed route entry points.
 
 Run: python -m pytest tests/occurs/test_shared_counting.py -q
 Select zero cases: python -m pytest tests/occurs/test_shared_counting.py -q -k zero
@@ -10,18 +10,18 @@ import pytest
 
 from sagrep.config_rule.rule_converter import FilePathConverter
 from sagrep.config_rule.rule_models import RuleEntry
-from sagrep.config_rule.string_rule_converter import StringRuleInputs
+from sagrep.config_rule.raw_rule_converter import RawRuleInputs
 from sagrep.extended_directive.occurs import OccursFilter, ZeroMatchFinding
 from sagrep.output_build.transformer import FindingConverter
-from sagrep.string_search.models import PathSpec, SearchMatch, SearchResult, SearchRule
+from sagrep.raw_search.models import PathSpec, SearchMatch, SearchResult, SearchRule
 from tests.occurs.support import accepted_counts, condition_entries
 
 
-def _string_results(entry: RuleEntry, sizes: tuple[int, ...]) -> tuple[StringRuleInputs, tuple[tuple[SearchResult, ...], ...]]:
+def _raw_results(entry: RuleEntry, sizes: tuple[int, ...]) -> tuple[RawRuleInputs, tuple[tuple[SearchResult, ...], ...]]:
     """Keep repeated condition slots on one owning YAML rule, including empty slots."""
     rule = SearchRule("TOKEN", rule_id=entry.rule_id)
     spec = PathSpec(("*.js",), (rule,))
-    inputs = StringRuleInputs(entry, Path.cwd(), (spec,) * len(sizes))
+    inputs = RawRuleInputs(entry, Path.cwd(), (spec,) * len(sizes))
     match = SearchMatch("TOKEN", "source.js", 0, 5, 1, 1, "TOKEN")
     groups = tuple((SearchResult(rule, (match,) * size),) for size in sizes)
     return inputs, groups
@@ -31,11 +31,11 @@ def _string_results(entry: RuleEntry, sizes: tuple[int, ...]) -> tuple[StringRul
 def test_ast_and_string_count_decisions_match(entry: RuleEntry) -> None:
     for count in range(5):
         # Request: share count and zero-match handling across both search routes.
-        inputs, groups = _string_results(entry, (count // 2, count - count // 2))
+        inputs, groups = _raw_results(entry, (count // 2, count - count // 2))
         native = [{"ruleId": entry.rule_id} for _ in range(count)]
         filtering = OccursFilter()
         ast_matches, ast_zeros = filtering.process([entry], native)
-        strings = filtering.process_string((inputs,), groups)
+        strings = filtering.process_raw((inputs,), groups)
         accepted = count in accepted_counts(entry)
         assert len(ast_matches) == (count if accepted else 0), count
         assert len(ast_zeros) == int(accepted and count == 0)
@@ -52,13 +52,13 @@ def test_ast_and_string_count_decisions_match(entry: RuleEntry) -> None:
 
 def test_string_zero_record_preserves_message_severity_and_hint(tmp_path: Path) -> None:
     # Request: both routes create the same zero record before public conversion.
-    entry = RuleEntry({"id": "missing", "engine": "text", "pattern": "ABSENT",
+    entry = RuleEntry({"id": "missing", "engine": "raw", "pattern": "ABSENT",
                        "occurs": {"eq": 0}, "severity": "warning", "message": "Required"})
-    inputs, groups = _string_results(entry, (0, 0))
-    results = OccursFilter().process_string((inputs,), groups)
+    inputs, groups = _raw_results(entry, (0, 0))
+    results = OccursFilter().process_raw((inputs,), groups)
     expected = ZeroMatchFinding("missing", "warning", "Required", " (Found 0 matches; Condition: == 0)")
     assert results[0].zero_match == expected
-    findings = FindingConverter(FilePathConverter(tmp_path)).transform_strings(results)
+    findings = FindingConverter(FilePathConverter(tmp_path)).transform_raw(results)
     assert len(findings) == 1
     assert findings[0]["message"] == "Required (Found 0 matches; Condition: == 0)"
     assert findings[0]["severity"] == "warning"
@@ -69,10 +69,10 @@ def test_string_zero_record_preserves_message_severity_and_hint(tmp_path: Path) 
 
 def test_string_rejects_duplicate_effective_rule_ids() -> None:
     # Request: validate shared rule identity before aggregating counts.
-    entry = RuleEntry({"id": "duplicate", "engine": "text", "pattern": "TOKEN"})
-    inputs, groups = _string_results(entry, (1,))
+    entry = RuleEntry({"id": "duplicate", "engine": "raw", "pattern": "TOKEN"})
+    inputs, groups = _raw_results(entry, (1,))
     with pytest.raises(ValueError, match="duplicate effective rule id"):
-        OccursFilter().process_string((inputs, inputs), groups + groups)
+        OccursFilter().process_raw((inputs, inputs), groups + groups)
 
 
 def test_ast_keeps_interleaved_matches_and_unknown_ids() -> None:
@@ -89,12 +89,12 @@ def test_ast_keeps_interleaved_matches_and_unknown_ids() -> None:
 
 def test_string_zero_stays_before_positive_rule(tmp_path: Path) -> None:
     # Request: sharing zero records must not move String zeros after positive matches.
-    zero = RuleEntry({"id": "zero", "engine": "text", "pattern": "ABSENT", "occurs": {"eq": 0}})
-    positive = RuleEntry({"id": "positive", "engine": "text", "pattern": "TOKEN", "occurs": {"eq": 3}})
-    zero_input, zero_groups = _string_results(zero, (0,))
-    positive_input, positive_groups = _string_results(positive, (1, 2))
-    results = OccursFilter().process_string((zero_input, positive_input), zero_groups + positive_groups)
-    findings = FindingConverter(FilePathConverter(tmp_path)).transform_strings(results)
+    zero = RuleEntry({"id": "zero", "engine": "raw", "pattern": "ABSENT", "occurs": {"eq": 0}})
+    positive = RuleEntry({"id": "positive", "engine": "raw", "pattern": "TOKEN", "occurs": {"eq": 3}})
+    zero_input, zero_groups = _raw_results(zero, (0,))
+    positive_input, positive_groups = _raw_results(positive, (1, 2))
+    results = OccursFilter().process_raw((zero_input, positive_input), zero_groups + positive_groups)
+    findings = FindingConverter(FilePathConverter(tmp_path)).transform_raw(results)
     assert [finding["rule_id"] for finding in findings] == ["zero", "positive", "positive", "positive"]
     assert results[0].zero_match is not None
     assert results[1].zero_match is None
@@ -102,7 +102,7 @@ def test_string_zero_stays_before_positive_rule(tmp_path: Path) -> None:
 
 def test_string_group_mismatch_is_rejected() -> None:
     # Request: keep the prepared PathSpec/result-group validation.
-    entry = RuleEntry({"id": "check", "engine": "text", "pattern": "TOKEN"})
-    inputs, groups = _string_results(entry, (1, 2))
-    with pytest.raises(ValueError, match="Text result groups"):
-        OccursFilter().process_string((inputs,), groups[:1])
+    entry = RuleEntry({"id": "check", "engine": "raw", "pattern": "TOKEN"})
+    inputs, groups = _raw_results(entry, (1, 2))
+    with pytest.raises(ValueError, match="Raw result groups"):
+        OccursFilter().process_raw((inputs,), groups[:1])

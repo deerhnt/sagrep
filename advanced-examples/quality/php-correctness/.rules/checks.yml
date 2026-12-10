@@ -1,0 +1,52 @@
+id: php-correctness-strict-types-required
+engine: raw
+severity: error
+message: Declare strict_types=1 so PHP does not silently coerce scalar arguments.
+files: ['source/**/*.php']
+regex: '(?m)^\s*declare\s*\(\s*strict_types\s*=\s*1\s*\)\s*;'
+occurs:
+  eq: 0
+---
+id: php-correctness-loose-equality
+language: Php
+severity: error
+message: Use strict comparison (=== or !==) instead of loose equality (== or !=) to avoid PHP type juggling.
+rule:
+  any:
+    - pattern: $LEFT == $RIGHT
+    - pattern: $LEFT != $RIGHT
+---
+id: php-correctness-error-suppression
+language: Php
+severity: error
+message: Do not use the @ error-suppression operator; handle failures explicitly.
+rule:
+  kind: error_suppression_expression
+---
+id: php-correctness-empty-catch
+engine: raw
+severity: error
+message: Do not discard caught exceptions in an empty catch block.
+files: ['source/**/*.php']
+regex: 'catch\s*\([^)]*\)\s*\{\s*\}'
+---
+id: php-correctness-global-keyword
+language: Php
+severity: warning
+message: Avoid the global keyword; pass dependencies and state explicitly as parameters.
+rule:
+  kind: global_declaration
+---
+id: php-correctness-extract-call
+language: Php
+severity: error
+message: Do not call extract(); importing array keys into local scope hides variable definitions.
+rule:
+  pattern: extract($$$ARGS)
+---
+id: php-correctness-in-array-non-strict
+language: Php
+severity: warning
+message: Pass true as the third argument to in_array() so membership checks use strict comparison.
+rule:
+  pattern: in_array($NEEDLE, $HAYSTACK)

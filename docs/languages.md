@@ -4,7 +4,7 @@
 
 sagrep supports projects using languages such as `C++`, `Python`, `Rust`, and `TypeScript`. Check files across languages in one Scan and review their findings together.
 
-AST matching uses the languages supported by the installed ast-grep. Text search works on text files without selecting a language. A shared AST rule can target several languages when its pattern is valid in each; use separate rules when syntax differs.
+AST matching uses the languages supported by the installed ast-grep. Raw search works on text files without selecting a language. A shared AST rule can target several languages when its pattern is valid in each; use separate rules when syntax differs.
 
 ## Run AST mode language detection
 
@@ -36,11 +36,11 @@ sagrep supports annotations for 20 registered language entries. The table lists 
 | `TypeScript` | `ts` | `.ts` |
 | `Tsx` | | `.tsx` |
 
-Annotation language names and aliases are case-insensitive. `Css` uses the SCSS grammar for `.scss` files, and `.tsx` files require `Tsx` (separate from `TypeScript`). YAML dynamics may explicitly select a language even when the target suffix differs. Comment discovery uses registered source extensions. JSON is outside the Annotation catalog; JSON settings and reports, Text Search on JSON, and native AST Json selection remain available.
+Annotation language names and aliases are case-insensitive. `Css` uses the SCSS grammar for `.scss` files, and `.tsx` files require `Tsx` (separate from `TypeScript`). YAML dynamics may explicitly select a language even when the target suffix differs. Comment discovery uses registered source extensions. JSON is outside the Annotation catalog; JSON settings and reports, Raw Search on JSON, and native AST Json selection remain available.
 
 ## Language examples
 
-For reusable JavaScript, Python, and PHP AST checks, follow [AST Rules](rules/ast.md). For literal and regex checks across text files, see [Text Rules](rules/text.md). To try a single condition, see [Direct Run](workflows/run.md).
+For reusable JavaScript, Python, and PHP AST checks, follow [AST Rules](rules/ast.md). For literal and regex checks across text files, see [Raw Rules](rules/raw.md). To try a single condition, see [Direct Run](workflows/run.md).
 
 ## Annotation examples by language
 

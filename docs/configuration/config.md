@@ -31,7 +31,7 @@ For the simple layout where both setup files and `env_path: "."` are at the proj
 | --- | --- |
 | CLI `--config`, direct target paths, `--write` | The directory where the command runs. |
 | JSON `scan_paths`, `env_path`, `sgconfig_path` | The directory containing `sag-config.json`. |
-| Common AST/Text rule `files` | The native `sgconfig.yml` directory. |
+| Common AST/Raw rule `files` | The native `sgconfig.yml` directory. |
 | Scan rule / dispatch local `files`, such as `./sample.js` | The owning Scan source root. |
 | Native `ruleDirs` | The native `sgconfig.yml` directory. |
 
@@ -115,6 +115,6 @@ files: [src/**, ./src/**]
 ignores: [src/generated/**, ./src/generated/**]
 ```
 
-One rule contains both alternatives. Commands, search roots, Text/dynamic selection, and public report paths stay unchanged. No executable version is queried. Absolute patterns gain no prefix; drive-qualified and UNC patterns follow the host platform's path rules. Missing or empty fields retain their existing meaning. Only actual JSON booleans are accepted for this Scan setting; null, numbers, and strings are rejected. Direct Run ignores it. There is no CLI override.
+One rule contains both alternatives. Commands, search roots, Raw/dynamic selection, and public report paths stay unchanged. No executable version is queried. Absolute patterns gain no prefix; drive-qualified and UNC patterns follow the host platform's path rules. Missing or empty fields retain their existing meaning. Only actual JSON booleans are accepted for this Scan setting; null, numbers, and strings are rejected. Direct Run ignores it. There is no CLI override.
 
 After changing this flag, run Scan once without `--no-rules-generation` to regenerate scoped native rules before reusing their cache. Reuse never rewrites incompatible cached rules automatically.

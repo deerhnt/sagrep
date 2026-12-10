@@ -1,4 +1,4 @@
-"""Scan source contents once for Text matches and Comment markers."""
+"""Scan source contents once for Raw matches and Comment markers."""
 
 from dataclasses import dataclass
 from pathlib import Path
@@ -6,11 +6,11 @@ from ..diagnostics import Diagnostics
 
 from ..annotation.comment_markers import CommentMarkerDiscovery
 from ..annotation.models import DetectedMarker
-from ..string_search.matching import TextMatcher
-from ..string_search.models import PathSpec, PreparedSearchInputs, RuleSet, SearchMatch, SearchResult
-from ..string_search.preparation import FileSelector, SearchInputBuilder
+from ..raw_search.matching import RawMatcher
+from ..raw_search.models import PathSpec, PreparedSearchInputs, RuleSet, SearchMatch, SearchResult
+from ..raw_search.preparation import FileSelector, SearchInputBuilder
 from ..shared.parallel import ParallelRunner
-from ..string_search.result_assembly import SearchResultAssembler
+from ..raw_search.result_assembly import SearchResultAssembler
 
 
 @dataclass(frozen=True, slots=True)
@@ -21,10 +21,10 @@ class FileMatches:
 
 @dataclass(frozen=True, slots=True)
 class SourceScanResults:
-    """Keep ordered source paths and separate Text/Comment result routes."""
+    """Keep ordered source paths and separate Raw/Comment result routes."""
 
     source_paths: tuple[Path, ...] = ()
-    string_results: tuple[tuple[SearchResult, ...], ...] = ()
+    raw_results: tuple[tuple[SearchResult, ...], ...] = ()
     marker_groups: tuple[tuple[DetectedMarker, ...], ...] = ()
 
 
@@ -39,7 +39,7 @@ class SourceScanner:
     def __init__(
         self, base_path: Path, source_roots: tuple[Path, ...],
         excluded_paths: tuple[Path, ...], *, discover_comments: bool = True,
-        discovery: CommentMarkerDiscovery | None = None, matcher: TextMatcher | None = None,
+        discovery: CommentMarkerDiscovery | None = None, matcher: RawMatcher | None = None,
         runner: ParallelRunner | None = None, input_builder: SearchInputBuilder | None = None,
         file_selector: FileSelector | None = None, result_assembler: SearchResultAssembler | None = None,
         use_gitignore: bool = True,
@@ -54,7 +54,7 @@ class SourceScanner:
         self._discovery = (
             discovery if discovery is not None else CommentMarkerDiscovery()
         ) if discover_comments else None
-        self._matcher = matcher if matcher is not None else TextMatcher()
+        self._matcher = matcher if matcher is not None else RawMatcher()
         self._parallel = runner if runner is not None else ParallelRunner(3)
         self._file_selector = file_selector if file_selector is not None else FileSelector(
             diagnostics=diagnostics,
@@ -70,19 +70,19 @@ class SourceScanner:
         """Read each selected file once and return ordered text matches and markers."""
         inputs = self._prepare_jobs(path_specs)
         per_file = self._parallel.map_files(inputs.work, self._scan_file)
-        string_results = self._result_assembler.assemble(
+        raw_results = self._result_assembler.assemble(
             path_specs, inputs.slot_count,
             [(rules, result.matches) for (_path, rules), result in zip(inputs.work, per_file, strict=True)],
         )
         if self._diagnostics is not None:
-            self._diagnostics.log_stage("source_processing", files_read=len(inputs.work), text_matches=sum(len(result.matches) for group in string_results for result in group), comment_markers=sum(len(result.markers) for result in per_file))
+            self._diagnostics.log_stage("source_processing", files_read=len(inputs.work), text_matches=sum(len(result.matches) for group in raw_results for result in group), comment_markers=sum(len(result.markers) for result in per_file))
         return SourceScanResults(
             tuple(Path(path) for path, _rules in inputs.work),
-            string_results, tuple(result.markers for result in per_file),
+            raw_results, tuple(result.markers for result in per_file),
         )
 
     def _prepare_jobs(self, path_specs: list[PathSpec]) -> PreparedSearchInputs:
-        """Share the Scan inventory between explicit Text scopes and Comment discovery."""
+        """Share the Scan inventory between explicit Raw scopes and Comment discovery."""
         has_explicit_scopes = any(spec.rules and spec.native_scope for spec in path_specs)
         needs_inventory = self._discovery is not None or has_explicit_scopes
         inventory = self._file_selector.select_roots(self._source_roots, self._excluded_paths) if needs_inventory else []

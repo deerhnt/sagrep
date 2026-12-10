@@ -1,0 +1,58 @@
+base:
+  files: ['source/**/*.conf']
+---
+id: nginx-no-autoindex
+engine: raw
+severity: warning
+message: Disable directory listing with `autoindex off;` in production Nginx configs.
+regex: '(?m)^\s*autoindex\s+on\s*;'
+---
+id: nginx-no-legacy-tls
+engine: raw
+severity: error
+message: Remove deprecated TLSv1 and TLSv1.1 from `ssl_protocols`; allow only TLSv1.2 and TLSv1.3.
+regex: '(?m)^\s*ssl_protocols\b[^;\n]*\bTLSv1(?:\.1)?(?![.\d])'
+---
+id: nginx-no-server-tokens-on
+engine: raw
+severity: warning
+message: Do not expose Nginx version banners with `server_tokens on;`.
+regex: '(?m)^\s*server_tokens\s+on\s*;'
+---
+id: nginx-no-wildcard-cors
+engine: raw
+severity: warning
+message: Avoid wildcard CORS (`Access-Control-Allow-Origin *`); restrict allowed origins explicitly.
+regex: '(?m)^\s*add_header\s+Access-Control-Allow-Origin\s+["'']?\*["'']?(?:\s|;)'
+---
+id: nginx-require-server-tokens-off
+engine: raw
+severity: warning
+message: Production Nginx configuration must declare `server_tokens off;`.
+regex: '(?m)^\s*server_tokens\s+off\s*;'
+occurs:
+  eq: 0
+---
+id: nginx-require-hsts
+engine: raw
+severity: error
+message: HTTPS server blocks must send a `Strict-Transport-Security` header.
+regex: '(?m)^\s*add_header\s+Strict-Transport-Security\b'
+occurs:
+  eq: 0
+---
+id: nginx-require-nosniff
+engine: raw
+severity: warning
+message: Responses must include `X-Content-Type-Options "nosniff"`.
+regex: '(?m)^\s*add_header\s+X-Content-Type-Options\s+"nosniff"'
+occurs:
+  eq: 0
+---
+id: nginx-require-csp
+engine: raw
+severity: warning
+message: Responses must define a `Content-Security-Policy` header.
+regex: '(?m)^\s*add_header\s+Content-Security-Policy\b'
+occurs:
+  eq: 0

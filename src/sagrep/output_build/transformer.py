@@ -18,9 +18,9 @@ from ..diagnostics import Diagnostics
 from ..shared.module import PathResolver
 from ..config_rule.rule_converter import FilePathConverter
 from ..config_rule.rule_models import RuleEntry
-from ..extended_directive.occurs import StringRuleResults, ZeroMatchFinding
+from ..extended_directive.occurs import RawRuleResults, ZeroMatchFinding
 from ..annotation.models import AnnotationResult
-from ..string_search.models import SearchResult
+from ..raw_search.models import SearchResult
 from .models import AnnotationOccurs, Finding, SearchHint
 
 
@@ -253,8 +253,8 @@ class FindingConverter:
             finding["rule_id"] = None
         return converted
 
-    def transform_direct_run_text(self, results: tuple[tuple[SearchResult, ...], ...]) -> list[Finding]:
-        """Convert direct Text matches without manufacturing managed RuleEntry records."""
+    def transform_direct_run_raw(self, results: tuple[tuple[SearchResult, ...], ...]) -> list[Finding]:
+        """Convert direct Raw matches without manufacturing managed RuleEntry records."""
         findings: list[Finding] = []
         for group in results:
             for result in group:
@@ -280,11 +280,11 @@ class FindingConverter:
 
     def transform_branches(
         self, ast_findings: list[JsonObject], zero_match_findings: list[ZeroMatchFinding],
-        string_results: tuple[StringRuleResults, ...], annotations: tuple[AnnotationResult, ...],
+        raw_results: tuple[RawRuleResults, ...], annotations: tuple[AnnotationResult, ...],
         *, input_base_path: Path | None = None,
         rule_entries: list[RuleEntry] | None = None,
     ) -> list[Finding]:
-        """Convert accepted branches in AST, Text, YAML, then Comment order."""
+        """Convert accepted branches in AST, Raw, YAML, then Comment order."""
         entries = {entry.rule_id: entry for entry in (rule_entries or [])}
         hints = {rule_id: self._entry_hint(entry) for rule_id, entry in entries.items()}
         ast = (
@@ -296,20 +296,20 @@ class FindingConverter:
                 finding, hints.get(finding.rule_id), entries.get(finding.rule_id),
             ) for finding in zero_match_findings]
         )
-        text = self.transform_strings(string_results)
+        text = self.transform_raw(raw_results)
         dynamic = self.transform_annotations(annotations)
         if self._diagnostics is not None:
             self._diagnostics.log_stage("output.routes", ast=len(ast), text=len(text), annotation=len(dynamic))
         return ast + text + dynamic
 
-    def transform_strings(self, results: tuple[StringRuleResults, ...]) -> list[Finding]:
-        """Render accepted Text matches or one locationless zero-count result."""
+    def transform_raw(self, results: tuple[RawRuleResults, ...]) -> list[Finding]:
+        """Render accepted Raw matches or one locationless zero-count result."""
         findings: list[Finding] = []
         for result in results:
             hint = self._entry_hint(result.entry)
             if not result.matches:
                 if result.zero_match is None:
-                    raise ValueError("Empty Text results require a zero-match record")
+                    raise ValueError("Empty Raw results require a zero-match record")
                 finding = self._transform_zero_match(result.zero_match, hint)
                 finding["language"] = LANGUAGE_RAW
                 findings.append(finding)
@@ -393,9 +393,9 @@ class FindingConverter:
         expression = json.dumps(rule.search_pattern, ensure_ascii=False)
         present = bool(result.matches)
         if directive.directive_name == "fire" and present:
-            message = f"Matched regex {expression}" if rule.is_regex else f"Found text {expression}"
+            message = f"Matched regex {expression}" if rule.is_regex else f"Found raw {expression}"
             return f"{message}{context}."
-        noun = "regex" if rule.is_regex else "text"
+        noun = "regex" if rule.is_regex else "raw"
         if rule.is_regex:
             outcome = "matched" if present else "did not match"
         else:
@@ -511,7 +511,7 @@ class FindingConverter:
 
     def _entry_hint(self, entry: RuleEntry) -> SearchHint | None:
         """Select one direct expression, allowing only one AST combinator level."""
-        if entry.is_string_rule:
+        if entry.is_raw_rule:
             return self._node_hint(entry.data)
         rule = entry.data.get("rule")
         if not isinstance(rule, dict):

@@ -57,7 +57,7 @@ def _search_rule(route: str) -> JsonObject:
             "id": "selected", "language": "JavaScript", "severity": "warning",
             "message": "Selected", "rule": {"kind": "string", "regex": "needle"},
         }
-    return {"id": "selected", "engine": "text", "pattern": "needle"}
+    return {"id": "selected", "engine": "raw", "pattern": "needle"}
 
 
 @pytest.mark.parametrize("route", ["ast", "string"])
@@ -111,7 +111,7 @@ def test_search_path_forms_select_only_the_expected_source(
         assert document["files"] == [native_path]
         assert document["ignores"] == [Path(os.path.relpath(target / "src" / "ignored.js", tmp_path / "config")).as_posix()]
     else:
-        plan = next(plan for plan in runner.inputs.rules.string_inputs if plan.entry.rule_id == "selected")
+        plan = next(plan for plan in runner.inputs.rules.raw_inputs if plan.entry.rule_id == "selected")
         assert plan.search_base_path == tmp_path / "config"
         assert plan.path_specs[0].path_globs == (native_path,)
 
@@ -286,7 +286,7 @@ def test_extension_scopes_keep_each_search_engines_glob_semantics(
         document = next(doc for doc in _documents(runner) if doc["id"] == "selected")
         assert document["files"] == [native_prefix + "*.{js,php}"]
     else:
-        assert runner.inputs.rules.string_inputs[0].path_specs[0].path_globs == (
+        assert runner.inputs.rules.raw_inputs[0].path_specs[0].path_globs == (
             native_prefix + "*.js", native_prefix + "*.php",
         )
 
@@ -371,7 +371,7 @@ def test_child_text_count_uses_eligible_files_only(tmp_path, expression, has_fil
         _write(target / path, "needle")
     _write(target / ".gitignore", "ignored.js\n")
     subprocess.run(["git", "init", "-q", str(target)], check=True, capture_output=True)
-    rule = {"id": "child", "engine": "text", expression: "needl[e]" if expression == "regex" else "needle",
+    rule = {"id": "child", "engine": "raw", expression: "needl[e]" if expression == "regex" else "needle",
             "file_extensions": ["js"], "occurs": {"eq": 2}}
     if has_files:
         rule["files"] = ["./src/*.js"]
@@ -410,14 +410,14 @@ def test_inherited_text_glob_finds_child_token_without_count_condition(tmp_path)
     _write(target / "child/source.txt", "MISSING")
     _write(target / "source.txt", "present")
     _write(target / "child/.rules/child.yml", yaml.safe_dump({
-        "id": "child", "engine": "text", "pattern": "present",
+        "id": "child", "engine": "raw", "pattern": "present",
     }))
     _write(tmp_path / "environment/.rules/selected.yml", yaml.safe_dump_all([
         {"base": {"files": ["../target/*.txt"]}},
-        {"id": "parent", "engine": "text", "pattern": "MISSING"},
-        {"id": "absent", "engine": "text", "pattern": "ABSENT"},
+        {"id": "parent", "engine": "raw", "pattern": "MISSING"},
+        {"id": "absent", "engine": "raw", "pattern": "ABSENT"},
         {"base": {}},
-        {"id": "common-default", "engine": "text", "pattern": "MISSING"},
+        {"id": "common-default", "engine": "raw", "pattern": "MISSING"},
     ]))
     findings = _runner(tmp_path, [target], tmp_path).run()["findings"]
     assert {(item["rule_id"], item["location"]["path"]) for item in findings} == {
@@ -458,7 +458,7 @@ def test_native_scope_alternatives_leave_canonical_routes_and_commands_unchanged
     _write(owner / ".rules/selected.yml", yaml.safe_dump_all([
         {"id": "selected", "language": "JavaScript", "rule": {"kind": "string"},
          "files": ["=../target/src"], "file_extensions": ["js"], "ignores": ["=../target/src/ignored.js"]},
-        {"id": "text", "engine": "text", "pattern": "needle", "files": ["=../target/src/*.js"]},
+        {"id": "text", "engine": "raw", "pattern": "needle", "files": ["=../target/src/*.js"]},
     ]))
     _write(source.parent / ".rules/dispatch.yml", yaml.safe_dump({
         "dispatch": {"language": "JavaScript", "files": ["=../target/src/*.js"], "fire": "needle"},
@@ -471,7 +471,7 @@ def test_native_scope_alternatives_leave_canonical_routes_and_commands_unchanged
     canonical = next(entry for entry in entries if entry.rule_id == "selected")
     assert canonical.data["files"] == ["../target/src/**/*.js"]
     assert canonical.data["ignores"] == ["../target/src/ignored.js"]
-    assert runner.inputs.rules.string_inputs[0].path_specs[0].path_globs == ("../target/src/*.js",)
+    assert runner.inputs.rules.raw_inputs[0].path_specs[0].path_globs == ("../target/src/*.js",)
     assert runner.inputs.rules.dynamic_inputs[0].target_files == (source.resolve(),)
     for find_options in (None, ["name=*.js"]):
         current = ObservedRunner(replace(runner.config, find_opts=find_options), runner.env)

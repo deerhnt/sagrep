@@ -53,7 +53,7 @@ def test_distribution_metadata(distribution_dir: Path) -> None:
         metadata = Parser().parsestr(archive.read(metadata_path).decode("utf-8"))
         assert metadata["Name"] == "sagrep"
         assert metadata["Version"] == VERSION
-        assert metadata["Summary"] == "Lint and validate source code with AST rules, text-search rules, and annotations."
+        assert metadata["Summary"] == "Lint and validate source code with AST engine rules, Raw engine rules, and annotations."
         assert metadata["Description-Content-Type"] == "text/markdown"
         assert metadata["License-Expression"] == "MIT"
         assert metadata.get_all("License-File") == ["LICENSE"]
@@ -103,7 +103,7 @@ def test_wheel_entry_point_runs_outside_checkout(distribution_dir: Path, tmp_pat
     sample = tmp_path / "sample.txt"
     sample.write_text("Needle\n", encoding="utf-8")
     search = subprocess.run(
-        [sys.executable, "-m", "sagrep", "--run", "text", "--pattern", "Needle", str(sample)],
+        [sys.executable, "-m", "sagrep", "--run", "raw", "--pattern", "Needle", str(sample)],
         cwd=tmp_path, env=environment, capture_output=True, text=True,
     )
     assert search.returncode == 0

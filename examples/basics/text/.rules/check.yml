@@ -1,5 +1,0 @@
-id: no-todo
-engine: text
-severity: warning
-message: Resolve the TODO
-pattern: TODO

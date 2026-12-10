@@ -4,7 +4,7 @@
 
 Use Direct Run when you have one condition and want an immediate answer. You provide the condition and target paths; sagrep returns findings without loading Scan rules, generating `.gen/`, or processing annotations. You do not need a JSON configuration file. To reuse target paths from an existing settings file, see [Reuse targets from configuration](#reuse-targets-from-configuration). For recurring linting, use [Scan](scan.md). See [Workflows and engines](scan.md#workflows-and-engines) for an example of turning a Direct Run pattern into a saved rule.
 
-Use `--run` or `--run=ast` to search code structure. A bare `--run` selects AST. Use `--run=text` to search file contents.
+Use `--run` or `--run=ast` to search code structure. A bare `--run` selects AST. Use `--run=raw` to search file contents.
 
 | Run AST mode option | Description |
 | --- | --- |
@@ -13,9 +13,9 @@ Use `--run` or `--run=ast` to search code structure. A bare `--run` selects AST.
 | `--selector KIND` | Select a node within the pattern context. Requires `--pattern`. |
 | `-k, --kind KIND` | Match a node kind. Use a kind, a pattern, or both. |
 
-| Run Text mode option | Description |
+| Run Raw mode option | Description |
 | --- | --- |
-| `-p, --pattern PATTERN` | Match literal text. Use exactly one of `--pattern` or `--regex`. |
+| `-p, --pattern PATTERN` | Match literal raw. Use exactly one of `--pattern` or `--regex`. |
 | `--regex EXPRESSION` | Match a Python `regex` expression. Use exactly one of `--regex` or `--pattern`. |
 
 For example, `sagrep --run=ast -l JavaScript -k call_expression src/` finds JavaScript call expressions. Kind searches with automatic language detection require native `ast-grep run --kind` support (verified with 0.51.3). Set `--lang` explicitly for kind searches on older releases.
@@ -202,11 +202,11 @@ The first previews the native command without searching. It does not validate th
 
 Direct Run does not accept Scan-only `--rule-filter`, `--strictness`, or `--separate`. See [CLI Options](../configuration/cli.md) and [Verbose Output](../configuration/verbose.md).
 
-## Run Text mode search
+## Run Raw mode search
 
-Use `--run=text` to search file contents. Choose one of `--pattern` for literal text or `--regex` for a regular expression. Run Text mode does not accept `--lang`.
+Use `--run=raw` to search file contents. Choose one of `--pattern` for literal raw or `--regex` for a regular expression. Run Raw mode does not accept `--lang`.
 
-## Literal Text search
+## Literal Raw search
 
 The complete input file contains one line:
 
@@ -215,7 +215,7 @@ TODO: handle errors
 ```
 
 ```console
-$ sagrep --run=text --pattern=TODO examples/basics/text/source/example.txt
+$ sagrep --run=raw --pattern=TODO examples/basics/raw/source/example.txt
 ```
 
 The command exits `0` and prints:
@@ -229,7 +229,7 @@ Summary: 1 finding in 1 file
 ---
 [Info]
   Triggered - TODO
-  at examples/basics/text/source/example.txt:1:1
+  at examples/basics/raw/source/example.txt:1:1
 
   1 | TODO: handle errors
 
@@ -237,14 +237,14 @@ Summary: 1 finding in 1 file
 Completed.
 ```
 
-![Run Text mode report with one Info finding for TODO and its source excerpt on line 1](../assets/sagrep-direct-text.png)
+![Run Raw mode report with one Info finding for TODO and its source excerpt on line 1](../assets/sagrep-direct-raw.png)
 
 This returns one finding at line 1, column 1, with matched text `TODO`. Literal search is case-sensitive: searching for `todo` instead returns no matches. It searches file text, so it can also find values in comments and strings.
 
 For machine-readable output, add `--json=pretty`. JSON includes `result`, error/warning counts, `summary`, and `findings`; see [Reports](../reports/output.md). Direct matches have info severity, so a successful Direct Run is PASSED and exits 0. No matches also exits 0:
 
 ```console
-$ sagrep --run=text --pattern=absent-token examples/basics/text/source/example.txt
+$ sagrep --run=raw --pattern=absent-token examples/basics/raw/source/example.txt
 ```
 
 The command exits `0`. The text report includes:
@@ -257,23 +257,23 @@ Summary: 0 findings in 0 files
 No findings.
 ```
 
-## Regex Text search
+## Regex Raw search
 
-Choose `--regex` **instead of** `--pattern`. Run Text mode accepts exactly one of them. Regex searches use Python's `regex` package.
+Choose `--regex` **instead of** `--pattern`. Run Raw mode accepts exactly one of them. Regex searches use Python's `regex` package.
 
 ```console
-$ sagrep --run=text --regex='(?i)\btoken\b' examples/engines/text/source/regex/first.txt
-$ sagrep --run=text --regex='(?im)^begin$' examples/engines/text/source/regex/first.txt
-$ sagrep --run=text --regex='(?s)BEGIN.*?END' examples/engines/text/source/regex/first.txt
+$ sagrep --run=raw --regex='(?i)\btoken\b' examples/engines/raw/source/regex/first.txt
+$ sagrep --run=raw --regex='(?im)^begin$' examples/engines/raw/source/regex/first.txt
+$ sagrep --run=raw --regex='(?s)BEGIN.*?END' examples/engines/raw/source/regex/first.txt
 ```
 
-The first finds the whole words `TOKEN` and `token`; `i` ignores case. The second finds `BEGIN` on a line by itself; `m` makes `^` and `$` apply to each line. The third finds one span from `BEGIN` through `END`; `s` lets dot match newlines. Do not write `/token/i` for Run Text mode: the slash-delimited form belongs to dynamic Annotation syntax, not this CLI regex argument.
+The first finds the whole words `TOKEN` and `token`; `i` ignores case. The second finds `BEGIN` on a line by itself; `m` makes `^` and `$` apply to each line. The third finds one span from `BEGIN` through `END`; `s` lets dot match newlines. Do not write `/token/i` for Run Raw mode: the slash-delimited form belongs to dynamic Annotation syntax, not this CLI regex argument.
 
 Compare a literal dot with a regex wildcard:
 
 ```console
-$ sagrep --run=text --pattern=a.b examples/engines/text/source/first.txt
-$ sagrep --run=text --regex=a.b examples/engines/text/source/first.txt
+$ sagrep --run=raw --pattern=a.b examples/engines/raw/source/first.txt
+$ sagrep --run=raw --regex=a.b examples/engines/raw/source/first.txt
 ```
 
 The literal condition returns `a.b` once. The regex returns `a.b` and `aXb`. Use `a\.b` as the regex when the dot itself should be literal.
@@ -281,7 +281,7 @@ The literal condition returns `a.b` once. The regex returns `a.b` and `aXb`. Use
 ## Search a JSON file as text
 
 ```console
-$ sagrep --run=text --pattern=source examples/basics/text/sag-config.json --json
+$ sagrep --run=raw --pattern=source examples/basics/raw/sag-config.json --json
 ```
 
 The search finds `source` in the configuration's `scan_paths` value.
@@ -294,10 +294,10 @@ Both modes can produce JSON reports. These commands each return one finding:
 
 ```console
 $ sagrep --run --pattern='emit(2)' examples/engines/ast/source/calls.js --json=pretty
-$ sagrep --run=text --pattern=TODO examples/basics/text/source/example.txt --json=pretty
+$ sagrep --run=raw --pattern=TODO examples/basics/raw/source/example.txt --json=pretty
 ```
 
-The AST finding contains `emit(2)` on line 2. The Text finding contains `TODO` on line 1. See [Reports](../reports/output.md) for the report fields.
+The AST finding contains `emit(2)` on line 2. The Raw finding contains `TODO` on line 1. See [Reports](../reports/output.md) for the report fields.
 
 ### Filter source files
 
@@ -305,10 +305,10 @@ Use `--find` to select source files before either search:
 
 ```console
 $ sagrep --run --pattern='emit($A)' --find=name=calls.js examples/engines/ast/source/
-$ sagrep --run=text --pattern=TOKEN --find=name=*.txt examples/engines/text/source/
+$ sagrep --run=raw --pattern=TOKEN --find=name=*.txt examples/engines/raw/source/
 ```
 
-The AST command finds three calls in `calls.js`. The Text command searches only matching `.txt` files. Both commands require GNU find; Run AST mode also requires GNU xargs. See [Filter Source Files and Scan Rules](../search/filtering.md) for predicate syntax.
+The AST command finds three calls in `calls.js`. The Raw command searches only matching `.txt` files. Both commands require GNU find; Run AST mode also requires GNU xargs. See [Filter Source Files and Scan Rules](../search/filtering.md) for predicate syntax.
 
 ### Reuse configured targets
 
@@ -316,10 +316,10 @@ Pass a settings file to reuse its `scan_paths`:
 
 ```console
 $ sagrep --run --pattern='emit($A)' --config=examples/engines/ast/sag-config.json
-$ sagrep --run=text --pattern=TODO --config=examples/basics/text/sag-config.json
+$ sagrep --run=raw --pattern=TODO --config=examples/basics/raw/sag-config.json
 ```
 
-The AST command finds six calls in three files. The Text command finds one `TODO` in one file.
+The AST command finds six calls in three files. The Raw command finds one `TODO` in one file.
 
 ### Search multiple files
 
@@ -327,16 +327,16 @@ Pass multiple file paths to search them in one command:
 
 ```console
 $ sagrep --run --pattern='emit($A)' examples/engines/ast/source/calls.js examples/engines/ast/source/more.js
-$ sagrep --run=text --pattern=TOKEN examples/engines/text/source/first.txt examples/engines/text/source/second.txt
+$ sagrep --run=raw --pattern=TOKEN examples/engines/raw/source/first.txt examples/engines/raw/source/second.txt
 ```
 
-The AST command reports five calls in two files. The Text command reports two findings in two files.
+The AST command reports five calls in two files. The Raw command reports two findings in two files.
 
 ### Handle no matches
 
 ```console
 $ sagrep --run --pattern='emit(99)' examples/engines/ast/source/calls.js
-$ sagrep --run=text --pattern=absent-token examples/basics/text/source/example.txt
+$ sagrep --run=raw --pattern=absent-token examples/basics/raw/source/example.txt
 ```
 
 Both commands exit 0 with zero findings.

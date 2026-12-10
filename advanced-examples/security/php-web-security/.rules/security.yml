@@ -1,0 +1,85 @@
+base:
+  files: ['source/**/*.php']
+---
+id: php-no-eval
+language: Php
+severity: error
+message: Do not use eval(); dynamic PHP code evaluation enables remote code execution.
+rule:
+  pattern: eval($$$ARGS)
+---
+id: php-no-unserialize
+language: Php
+severity: error
+message: Do not pass untrusted data to unserialize(); use JSON decoding instead.
+rule:
+  pattern: unserialize($$$ARGS)
+---
+id: php-no-shell-exec
+language: Php
+severity: error
+message: Avoid OS shell execution functions (exec, shell_exec, system, passthru); use safe library APIs.
+rule:
+  any:
+    - pattern: exec($$$ARGS)
+    - pattern: shell_exec($$$ARGS)
+    - pattern: system($$$ARGS)
+    - pattern: passthru($$$ARGS)
+---
+id: php-weak-hash
+language: Php
+severity: warning
+message: Avoid weak cryptographic hashes (md5, sha1); use password_hash() or hash('sha256', ...).
+rule:
+  any:
+    - pattern: md5($$$ARGS)
+    - pattern: sha1($$$ARGS)
+---
+id: php-dynamic-include
+language: Php
+severity: error
+message: Do not include or require files derived from request superglobals.
+rule:
+  any:
+    - kind: include_expression
+    - kind: include_once_expression
+    - kind: require_expression
+    - kind: require_once_expression
+  has:
+    any:
+      - pattern: $_GET[$KEY]
+      - pattern: $_POST[$KEY]
+      - pattern: $_REQUEST[$KEY]
+    stopBy: end
+---
+id: php-sql-interpolation
+engine: raw
+severity: error
+message: Do not interpolate PHP variables into SQL query strings; use prepared statements.
+files: ['source/**/*.php']
+regex: '(?:\bmysqli_query|->query)\s*\([^;\n]*"[^"\n]*\$\{?[A-Za-z_]'
+---
+id: php-unescaped-echo
+engine: raw
+severity: error
+message: Do not echo raw request superglobals without output escaping.
+files: ['source/**/*.php']
+regex: '(?:\becho\s+|<\?=\s*)\$_(?:GET|POST|REQUEST)\s*\['
+---
+id: php-require-htmlspecialchars
+engine: raw
+severity: warning
+message: HTML output handlers must escape untrusted strings with htmlspecialchars().
+files: ['source/**/*.php']
+pattern: 'htmlspecialchars('
+occurs:
+  eq: 0
+---
+id: php-require-password-hash
+engine: raw
+severity: error
+message: Authentication code must hash passwords with password_hash().
+files: ['source/**/*.php']
+pattern: 'password_hash('
+occurs:
+  eq: 0

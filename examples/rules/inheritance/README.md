@@ -8,7 +8,7 @@ sagrep --config examples/rules/inheritance/ --rule-filter '^base-shared-ast$' --
 ```
 
 The full project reports 29 findings in eight files; the filtered rule reports
-three hint findings. The full report includes Text errors and exits 1 (FAILED);
+three hint findings. The full report includes Raw errors and exits 1 (FAILED);
 the filtered AST report exits 0 (PASSED). The [authored rules](.rules/) demonstrate Base
 inheritance and overrides against the [source files](source/).
 
@@ -22,5 +22,5 @@ sagrep --config examples/rules/inheritance/invalid-extensions/sag-config.json --
 
 Each intentionally exits 1, prints no JSON report, and explains the invalid
 rule on stderr. These examples use the shared source and native configuration.
-The cases show an unsupported key in `base`, a language setting on a Text rule,
+The cases show an unsupported key in `base`, a language setting on a Raw rule,
 and a file extension with path or glob characters, respectively.

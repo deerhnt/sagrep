@@ -2,11 +2,11 @@
 
 [Documentation](../README.md) / Python runner
 
-Use `SagrepRunner` to lint source code from Python and work with the report as a dictionary. The runner uses the same rule and annotation workflow as the CLI. To search strings or files independently, use [Python string search](string-search.md).
+Use `SagrepRunner` to lint source code from Python and work with the report as a dictionary. The runner uses the same rule and annotation workflow as the CLI. To search strings or files independently, use [Python raw search](raw-search.md).
 
 ## Run a configured scan
 
-Run this example from the repository root after [installing sagrep](../getting-started.md#install). It copies the included Text rule example to a temporary directory so rule generation can write there.
+Run this example from the repository root after [installing sagrep](../getting-started.md#install). It copies the included Raw rule example to a temporary directory so rule generation can write there.
 
 ```python
 from pathlib import Path
@@ -17,7 +17,7 @@ from sagrep import ConfigLoader, SagrepRunner
 
 with TemporaryDirectory() as directory:
     example = Path(directory) / "text"
-    copytree("examples/basics/text", example)
+    copytree("examples/basics/raw", example)
     loader = ConfigLoader()
     config = loader.load(str(example))
     env = loader.initialize(config, working_path=example)

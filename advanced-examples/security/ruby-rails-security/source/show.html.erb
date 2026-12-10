@@ -1,0 +1,7 @@
+<section class="profile">
+  <!-- Vulnerable: unescaped raw HTML rendering -->
+  <div class="bio"><%= raw(@user.bio) %></div>
+  <div class="signature"><%= @user.signature.html_safe %></div>
+  <!-- Safe: auto-escaped ERB output (nonmatching) -->
+  <p><%= @user.name %></p>
+</section>

@@ -183,7 +183,7 @@ def test_yaml_zero_match_retains_each_configured_directory_scope(tmp_path: Path)
     assert raw[0].matches == ()
     assert len(findings) == 1
     assert findings[0]["message"] == (
-        'Required text "required" was not found in paths "a/", "b/".'
+        'Required raw "required" was not found in paths "a/", "b/".'
     )
 
 

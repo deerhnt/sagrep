@@ -2,11 +2,11 @@
 
 [Documentation](../README.md) / Rule authoring
 
-Scan runs reusable YAML rules. AST rules match code structure with ast-grep; Text rules match literal strings or regular expressions in files. Findings from both can appear in the same report.
+Scan runs reusable YAML rules. AST rules match code structure with ast-grep; Raw rules match literal strings or regular expressions in files. Findings from both can appear in the same report.
 
 Use this page for rule discovery and filters. For complete AST authoring instructions, including every setup file and three languages, read [AST Rules](ast.md). For `dispatch` and source comments, read [YAML and Comment Annotations](../annotations/overview.md).
 
-For an independent Text project, use [Text Rules](text.md). For the setup files, optional JSON, and path bases, use [Scan Setup](../workflows/scan.md).
+For an independent Raw project, use [Raw Rules](raw.md). For the setup files, optional JSON, and path bases, use [Scan Setup](../workflows/scan.md).
 
 ## Follow a Scan from inputs to findings
 
@@ -34,7 +34,7 @@ Keep those three decisions separate while investigating:
 | Rule or Annotation | Required shape | What its condition means |
 | --- | --- | --- |
 | AST | `id`, `language`, `rule: {pattern: ...}` | Code structure, with native AST placeholders. |
-| Text | `id`, `engine: text`, top-level `pattern` or `regex` | Literal or regex file text. |
+| Raw | `id`, `engine: raw`, top-level `pattern` or `regex` | Literal or regex file text. |
 | YAML Annotation | `dispatch` with language and directives | Syntax-aware matching or AST component selection. |
 
 Keep one ordinary rule per YAML document and separate documents with `---`. IDs must be unique across selected files, even before ID filtering. A Common rule lives under the configured environment's `.rules/`; a Scan rule lives in a discovered `.rules/` under the source roots and has an owning source scope. `dispatch` is supported only in Scan rule files. A component definition can be shared in either location, but `component: true` prevents it from running until selected by `apply`.
@@ -47,10 +47,10 @@ From the repository root, with sagrep and ast-grep installed:
 
 ```console
 $ sagrep --config=examples/engines/ast/ --json
-$ sagrep --config=examples/engines/text/ --json
+$ sagrep --config=examples/engines/raw/ --json
 ```
 
-The [AST sample](../../examples/engines/ast/.rules/patterns.yml) returns 29 findings in three files; the [Text sample](../../examples/engines/text/.sag/.rules/search.yml) returns 87 findings in six files. Both exit 1. These samples generate rules in `examples/engines/ast/.gen/` and `examples/engines/text/.sag/.gen/` respectively. The reported counts were checked with the included sample files.
+The [AST sample](../../examples/engines/ast/.rules/patterns.yml) returns 29 findings in three files; the [Raw sample](../../examples/engines/raw/.sag/.rules/search.yml) returns 87 findings in six files. Both exit 1. These samples generate rules in `examples/engines/ast/.gen/` and `examples/engines/raw/.sag/.gen/` respectively. The reported counts were checked with the included sample files.
 
 An AST rule such as this reports `emit(...)` calls when the selected files contain exactly three matches:
 
@@ -67,18 +67,18 @@ occurs:
   eq: 3
 ```
 
-A Text rule can report a missing required string:
+A Raw rule can report a missing required string:
 
 ```yaml
 id: string-zero
-message: Required text missing.
-engine: text
+message: Required raw missing.
+engine: raw
 pattern: MISSING
 occurs:
   eq: 0
 ```
 
-These examples come from the linked sample files. `engine` defaults to `ast`; Text `pattern` adds a literal condition. YAML `regex` adds its raw literal spelling followed by a regex condition; both sets count even at the same position. Combining fields expands all conditions in field order. See [Text condition expansion](text.md#literal-and-regex-conditions). Text rules do not accept `language`, `languages`, or component/apply/dispatch forms.
+These examples come from the linked sample files. `engine` defaults to `ast`; Raw `pattern` adds a literal condition. YAML `regex` adds its raw literal spelling followed by a regex condition; both sets count even at the same position. Combining fields expands all conditions in field order. See [Raw condition expansion](raw.md#literal-and-regex-conditions). Raw rules do not accept `language`, `languages`, or component/apply/dispatch forms.
 
 ## Files, rules, and counts
 
@@ -104,6 +104,6 @@ Use semicolons or commas to separate alternatives. Rule filters alone exclude st
 
 ## Separation and file-ignore behavior
 
-Scan AST results are separated before counting by default. `--separate=0` keeps native result units; `--separate=1` enables separation. This may change counts and `occurs` results. JSON `separate` sets the default; the CLI overrides it. This option does not affect Text, annotations, or Direct Run.
+Scan AST results are separated before counting by default. `--separate=0` keeps native result units; `--separate=1` enables separation. This may change counts and `occurs` results. JSON `separate` sets the default; the CLI overrides it. This option does not affect Raw, annotations, or Direct Run.
 
-`.gitignore` is enabled by default for AST and Text search; `--gitignore=0` disables it. File selection differs between native AST and Text search, including some explicit targets, hidden paths, and `.ignore` handling. Do not assume the same file set for both engines.
+`.gitignore` is enabled by default for AST and Raw search; `--gitignore=0` disables it. File selection differs between native AST and Raw search, including some explicit targets, hidden paths, and `.ignore` handling. Do not assume the same file set for both engines.

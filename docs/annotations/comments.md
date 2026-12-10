@@ -54,7 +54,7 @@ The first command was run against the checked-in sample. It produced **five find
 | `@require(info): MISSING` | `matched_text: ""`, location `origin` at line 2, severity `info` | The required value was missing; report the directive. |
 | `@deny(warning): TOKEN` | `matched_text: "TOKEN"`, location `match` at line 7, severity `warning` | The forbidden value was found; report its match. |
 
-The JSON messages include the resolved search scope: `Found text "TOKEN" in "Example" class.`, `Required text "MISSING" was not found in "Example" class.`, and `Disallowed text "TOKEN" was found in "Example" class.` These markers precede the sample's `Example` class, so the resolver searches that class. A marker resolved to a method names that method instead. The Text header also shows the scope, for example `[Warning] Annotation (@fire / method)`. Use `@fire` to highlight matches, `@require` to flag a missing match, and `@deny` to flag forbidden matches. An explicit count option changes when the directive reports; see [Dynamic directives](overview.md#dynamic-directives).
+The JSON messages include the resolved search scope: `Found raw "TOKEN" in "Example" class.`, `Required raw "MISSING" was not found in "Example" class.`, and `Disallowed raw "TOKEN" was found in "Example" class.` These markers precede the sample's `Example` class, so the resolver searches that class. A marker resolved to a method names that method instead. The Raw header also shows the scope, for example `[Warning] Annotation (@fire / method)`. Use `@fire` to highlight matches, `@require` to flag a missing match, and `@deny` to flag forbidden matches. An explicit count option changes when the directive reports; see [Dynamic directives](overview.md#dynamic-directives).
 
 The second command produces an empty report and exits 0. It disables Comment processing, not YAML annotations.
 
@@ -67,7 +67,7 @@ Scope determines which matches a directive counts:
 - Otherwise, an enclosing supported class/type provides scope.
 - If no supported narrower scope applies, the whole file is searched.
 
-Generated messages name the scope actually searched. Whole-file findings show the relative source path; findings scoped to a class or method show the resolved declaration name. The Text title adds the kind (`global`, `class`, or `method`). Authored custom messages stay unchanged, but their Text title still shows the dynamic scope.
+Generated messages name the scope actually searched. Whole-file findings show the relative source path; findings scoped to a class or method show the resolved declaration name. The Raw title adds the kind (`global`, `class`, or `method`). Authored custom messages stay unchanged, but their Raw title still shows the dynamic scope.
 
 For example, a JavaScript method can require a call only within that method:
 
@@ -118,7 +118,7 @@ const label = "TOKEN";
 
 The first finds uppercase `TOKEN`. The next two select case-insensitive regex matching. The last looks for the literal slashes and `i`, so it does not match the ordinary `TOKEN` string. Quoted Comment values preserve literal intent unless `regex` is explicitly selected. YAML scalar quoting behaves differently; see [YAML Annotations](yaml.md#file-scope-language-and-declaration-order).
 
-The comment's own `TOKEN` does not count. Comments, marker expressions, and qualifying Python docstrings are excluded; ordinary string values are included. To search all raw file text, including comments, use a [Text rule](../rules/text.md) or [direct Text search](../workflows/run.md).
+The comment's own `TOKEN` does not count. Comments, marker expressions, and qualifying Python docstrings are excluded; ordinary string values are included. To search all raw file text, including comments, use a [Raw rule](../rules/raw.md) or [direct Raw search](../workflows/run.md).
 
 ## Combine matching directives, messages, and AST components
 

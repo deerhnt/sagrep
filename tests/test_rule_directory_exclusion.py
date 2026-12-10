@@ -44,8 +44,8 @@ def _runner(root: Path, *, extra_args: list[str] | None = None) -> SagrepRunner:
 @pytest.mark.parametrize("options", [
     ["--run=ast", "--lang=JavaScript", "--pattern=probe()"],
     ["--run=ast", "--lang=JavaScript", "--pattern=probe()", "--kind=call_expression"],
-    ["--run=text", "--pattern=probe"],
-    ["--run=text", r"--regex=^probe\(\)"],
+    ["--run=raw", "--pattern=probe"],
+    ["--run=raw", r"--regex=^probe\(\)"],
 ], ids=["ast", "ast-kind", "text", "text-regex"])
 @pytest.mark.parametrize("targets, expected", [
     ([RESERVED], set()),
@@ -77,14 +77,14 @@ def test_scan_excludes_matches_before_occurs(tmp_path, monkeypatch, ordinary_cou
         f"rule: {{pattern: 'probe()'}}\noccurs: {{eq: {count}}}\n"
         for count in range(3)
     ] + [
-        f"id: text-{count}\nengine: text\nseverity: info\npattern: probe\n"
+        f"id: text-{count}\nengine: raw\nseverity: info\npattern: probe\n"
         f"files: [{ORDINARY}, {RESERVED}]\noccurs: {{eq: {count}}}\n"
         for count in range(3)
     ]
     _write(tmp_path, ".rules/checks.yml", "---\n".join(rules))
     runner = _runner(tmp_path, extra_args=["--no-ignore=hidden"])
     ast_process = OccursFilter.process
-    text_process = OccursFilter.process_string
+    text_process = OccursFilter.process_raw
     observed = {}
 
     def capture_ast(self, entries, matches):
@@ -99,7 +99,7 @@ def test_scan_excludes_matches_before_occurs(tmp_path, monkeypatch, ordinary_cou
         return text_process(self, inputs, groups)
 
     monkeypatch.setattr(OccursFilter, "process", capture_ast)
-    monkeypatch.setattr(OccursFilter, "process_string", capture_text)
+    monkeypatch.setattr(OccursFilter, "process_raw", capture_text)
 
     report = runner.run()
 
@@ -130,13 +130,13 @@ def test_scan_retains_other_hidden_files(tmp_path):
     assert [item["location"]["path"] for item in report["findings"]] == ["src/child/.hidden/keep.js"]
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 def test_run_counts_only_eligible_selected_files(tmp_path, monkeypatch, capsys, engine):
     _write(tmp_path, ORDINARY, "probe();\n")
     _write(tmp_path, RESERVED, "probe();\n")
     monkeypatch.chdir(tmp_path)
     options = ["--run=ast", "--lang=JavaScript", "--pattern=probe()"] if engine == "ast" else [
-        "--run=text", "--pattern=probe",
+        "--run=raw", "--pattern=probe",
     ]
 
     assert cli.main([*options, "--find=name=*.js", "--json", "src"]) == 0
@@ -169,7 +169,7 @@ def test_annotations_exclude_rule_matches_and_origins(tmp_path):
     assert findings[1]["message"] == "Comment survives"
 
 
-def test_text_run_keeps_an_independently_selected_symlink_destination(tmp_path, monkeypatch, capsys):
+def test_raw_run_keeps_an_independently_selected_symlink_destination(tmp_path, monkeypatch, capsys):
     ordinary = _write(tmp_path, ORDINARY, "probe();\n")
     alias = tmp_path / RESERVED
     alias.parent.mkdir(parents=True)
@@ -178,7 +178,7 @@ def test_text_run_keeps_an_independently_selected_symlink_destination(tmp_path, 
     except OSError as error:
         pytest.skip(f"Cannot create a symbolic link: {error}")
     monkeypatch.chdir(tmp_path)
-    options = ["--run=text", "--pattern=probe", "--json", "--"]
+    options = ["--run=raw", "--pattern=probe", "--json", "--"]
 
     assert cli.main([*options, RESERVED]) == 0
     assert json.loads(capsys.readouterr().out)["findings"] == []
@@ -186,7 +186,7 @@ def test_text_run_keeps_an_independently_selected_symlink_destination(tmp_path, 
     assert [item["location"]["path"] for item in json.loads(capsys.readouterr().out)["findings"]] == [ORDINARY]
 
 
-@pytest.mark.parametrize("engine", ["ast", "text"])
+@pytest.mark.parametrize("engine", ["ast", "raw"])
 @pytest.mark.parametrize("find", [[], ["--find=name=*.js"]], ids=["direct", "find"])
 def test_run_excludes_a_rule_directory_alias_to_an_ordinary_directory(tmp_path, monkeypatch, capsys, engine, find):
     ordinary = _write(tmp_path, ORDINARY, "probe();\n")
@@ -200,7 +200,7 @@ def test_run_excludes_a_rule_directory_alias_to_an_ordinary_directory(tmp_path, 
         alias.symlink_to(ordinary.parent, target_is_directory=True)
     monkeypatch.chdir(tmp_path)
     options = ["--run=ast", "--lang=JavaScript", "--pattern=probe()"] if engine == "ast" else [
-        "--run=text", "--pattern=probe",
+        "--run=raw", "--pattern=probe",
     ]
     options += [*find, "--json", "--"]
     alias_file = (alias / ordinary.name).relative_to(tmp_path).as_posix()

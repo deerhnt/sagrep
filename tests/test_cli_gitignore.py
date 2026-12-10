@@ -1,4 +1,4 @@
-"""Verify the Gitignore option from CLI parsing through Text Search results.
+"""Verify the Gitignore option from CLI parsing through Raw Search results.
 
 Run: python -m pytest tests/test_cli_gitignore.py -q
 Select cases: python -m pytest tests/test_cli_gitignore.py -q -k results
@@ -76,7 +76,7 @@ def test_cli_gitignore_changes_text_results(
     rules = tmp_path / ".rules"
     rules.mkdir()
     (rules / "text.yml").write_text(
-        "id: tokens\nengine: text\nfiles: ['source/**/*.txt']\npattern: needle\n", encoding="utf-8",
+        "id: tokens\nengine: raw\nfiles: ['source/**/*.txt']\npattern: needle\n", encoding="utf-8",
     )
     sources = tmp_path / "source"
     sources.mkdir()

@@ -1,6 +1,6 @@
 # Rule Examples
 
-Start with the [AST](../engines/ast/), [text](../engines/text/), [inheritance](inheritance/), and
+Start with the [AST](../engines/ast/), [text](../engines/raw/), [inheritance](inheritance/), and
 [composition](composition/) examples for rule syntax and shared settings. The projects below show more
 specific AST rules. Run each command from the sagrep project directory with
 ast-grep installed.

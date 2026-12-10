@@ -80,64 +80,64 @@ rule:
   pattern: emit($A)
 ---
 id: path-common-string-child
-engine: text
+engine: raw
 files:
 - ../target/src/source.js
 pattern: needle
 ---
 id: path-common-string-dot
 message: Check selected text.
-engine: text
+engine: raw
 files:
 - ./../target/src/source.js
 pattern: needle
 ---
 id: path-common-string-parent
-engine: text
+engine: raw
 files:
 - ../target/other/../src/source.js
 pattern: needle
 ---
 id: path-common-string-keep
-engine: text
+engine: raw
 files:
 - =../target/src/source.js
 pattern: needle
 ---
 id: path-common-string-shallow
-engine: text
+engine: raw
 files:
 - ../target/src/*.js
 pattern: needle
 ---
 id: path-common-string-recursive
-engine: text
+engine: raw
 files:
 - ../target/src/**/*.js
 pattern: needle
 ---
 id: path-common-string-space
 message: Check special filename.
-engine: text
+engine: raw
 files:
 - ../target/space dir/*.js
 pattern: needle
 ---
 id: path-common-string-bare
-engine: text
+engine: raw
 files:
 - anchor.js
 pattern: needle
 ---
 id: path-common-string-missing
-engine: text
+engine: raw
 files:
 - ../target/absent/*.js
 pattern: needle
 ---
 id: path-common-string-omitted
 message: Check source roots.
-engine: text
+engine: raw
 pattern: needle
 file_extensions:
 - js
@@ -162,7 +162,7 @@ rule:
   pattern: emit($A)
 ---
 id: path-common-string-bare-glob
-engine: text
+engine: raw
 files:
 - '*.js'
 pattern: needle

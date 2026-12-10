@@ -1,0 +1,166 @@
+base:
+  files:
+  - source/first.txt
+  - source/second.txt
+---
+id: string-occurs-eq
+message: Check match count.
+engine: raw
+pattern: TOKEN
+occurs:
+  eq: 2
+---
+id: string-occurs-ne
+engine: raw
+pattern: TOKEN
+occurs:
+  ne: 3
+---
+id: string-occurs-gt
+engine: raw
+pattern: TOKEN
+occurs:
+  gt: 1
+---
+id: string-occurs-gte
+message: Check minimum count.
+engine: raw
+pattern: TOKEN
+occurs:
+  gte: 2
+---
+id: string-occurs-lt
+engine: raw
+pattern: TOKEN
+occurs:
+  lt: 3
+---
+id: string-occurs-lte
+engine: raw
+pattern: TOKEN
+occurs:
+  lte: 2
+---
+id: string-occurs-ne-rejected
+engine: raw
+pattern: TOKEN
+occurs:
+  ne: 2
+---
+id: string-occurs-gt-rejected
+engine: raw
+pattern: TOKEN
+occurs:
+  gt: 2
+---
+id: string-occurs-gte-rejected
+engine: raw
+pattern: TOKEN
+occurs:
+  gte: 3
+---
+id: string-occurs-lt-rejected
+engine: raw
+pattern: TOKEN
+occurs:
+  lt: 2
+---
+id: string-occurs-lte-rejected
+engine: raw
+pattern: TOKEN
+occurs:
+  lte: 1
+---
+id: string-occurs-implicit-and
+message: Check count range.
+engine: raw
+pattern: TOKEN
+occurs:
+  gte: 1
+  lte: 2
+---
+id: string-occurs-explicit-and
+engine: raw
+pattern: TOKEN
+occurs:
+  gte: 2
+  lte: 2
+  operator: and
+---
+id: string-occurs-or
+message: Check alternative bounds.
+engine: raw
+pattern: TOKEN
+occurs:
+  lt: 1
+  gte: 2
+  operator: or
+---
+id: string-occurs-or-rejected
+engine: raw
+pattern: TOKEN
+occurs:
+  lt: 2
+  gt: 2
+  operator: or
+---
+id: string-occurs-contradictory
+engine: raw
+pattern: TOKEN
+occurs:
+  gt: 2
+  lt: 2
+---
+id: string-occurs-null
+engine: raw
+pattern: TOKEN
+occurs: null
+---
+id: string-occurs-zero-upper
+message: Required raw missing.
+engine: raw
+pattern: MISSING
+occurs:
+  lt: 1
+---
+id: string-occurs-zero-rejected
+engine: raw
+pattern: MISSING
+occurs:
+  gt: 0
+---
+id: string-occurs-absent-default
+engine: raw
+pattern: MISSING
+---
+id: string-occurs-no-targets
+engine: raw
+files:
+- source/missing/*.txt
+pattern: TOKEN
+occurs:
+  eq: 0
+---
+id: string-occurs-regex-double
+engine: raw
+regex: TOKEN
+occurs:
+  eq: 4
+---
+id: string-occurs-combined
+message: Check combined count.
+engine: raw
+pattern: TOKEN
+regex: a.b
+occurs:
+  eq: 5
+---
+id: string-occurs-overlap
+engine: raw
+files:
+- source/first.txt
+- source/second.txt
+- source/first.txt
+pattern: TOKEN
+occurs:
+  eq: 2

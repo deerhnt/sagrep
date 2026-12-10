@@ -1,6 +1,6 @@
 # An explicit null must disable reserved metadata even after AST generation.
 id: null-override
-engine: text
+engine: raw
 pattern: TOKEN
 files: [source/first.js]
 message: Check
@@ -10,7 +10,7 @@ metadata:
   sagrep_occurs: {eq: 0}
 ---
 id: explicit-override
-engine: text
+engine: raw
 pattern: TOKEN
 files: [source/first.js]
 message: Check
@@ -20,7 +20,7 @@ metadata:
   sagrep_occurs: {eq: 0}
 ---
 id: metadata-fallback
-engine: text
+engine: raw
 pattern: TOKEN
 files: [source/first.js]
 message: Check

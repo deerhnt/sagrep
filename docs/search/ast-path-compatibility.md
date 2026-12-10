@@ -10,7 +10,7 @@ Use this guide when AST rules miss files because native paths sometimes start wi
 | --- | --- |
 | A current ast-grep version handles your rules correctly. | Keep the default `false`. |
 | An older ast-grep uses `./`-prefixed paths that do not match generated AST scopes. | Try `true` and regenerate rules. |
-| Text Search or an Annotation selection is missing a file. | Check its own scope and filters; this setting does not change those selection rules. |
+| Raw Search or an Annotation selection is missing a file. | Check its own scope and filters; this setting does not change those selection rules. |
 | A rule still misses files after enabling it. | Check the generated scopes, search roots, ignores, and rule filters; this setting only addresses path spelling. |
 
 ## What changes between normal and legacy paths?
@@ -92,7 +92,7 @@ Dry run validates and previews the command without regenerating the YAML. A norm
 
 ## What stays the same?
 
-Commands, source roots, and report paths keep their existing behavior. Public paths stay relative to the directory where you invoked sagrep. Text Search, YAML dynamic matching, and Comment processing keep their original selection rules. The flag affects final generated AST scopes, including AST components selected by YAML or Comment Apply.
+Commands, source roots, and report paths keep their existing behavior. Public paths stay relative to the directory where you invoked sagrep. Raw Search, YAML dynamic matching, and Comment processing keep their original selection rules. The flag affects final generated AST scopes, including AST components selected by YAML or Comment Apply.
 
 The setting accepts only JSON booleans. There is no CLI switch or automatic version detection. This compatibility covers path spelling; other native features retain their own requirements.
 

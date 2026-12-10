@@ -1,8 +1,8 @@
-# Shared YAML settings for AST and Text rules
+# Shared YAML settings for AST and Raw rules
 
 [Documentation](../README.md) / Rule authoring
 
-AST and Text rules share settings for naming checks, selecting files, counting matches, and reporting findings. The match condition depends on the engine: AST uses `rule`, and Text uses top-level `pattern` or `regex`.
+AST and Raw rules share settings for naming checks, selecting files, counting matches, and reporting findings. The match condition depends on the engine: AST uses `rule`, and Raw uses top-level `pattern` or `regex`.
 
 | Shared setting | What it does |
 | --- | --- |
@@ -19,7 +19,7 @@ Put rule fields beside `id`. Write each rule as a separate YAML document, using 
 
 Use `message` and `severity` to make the intended report explicit. An Error finding causes exit status `1`. Warnings, Info, and Hints can appear in a passing report. See [Output and exit codes](../reports/output.md#exit-status-and-automation).
 
-AST rules also support native fields such as `ignores` and language selection, and can act as components. A YAML `dispatch` is an annotation declaration with its own rules for selecting files and checks. See [AST rules](ast.md), [Text rules](text.md), and [YAML Annotations](../annotations/yaml.md).
+AST rules also support native fields such as `ignores` and language selection, and can act as components. A YAML `dispatch` is an annotation declaration with its own rules for selecting files and checks. See [AST rules](ast.md), [Raw rules](raw.md), and [YAML Annotations](../annotations/yaml.md).
 
 ## Select files with `files`
 
@@ -44,11 +44,11 @@ Explicit nonempty lists match files among the configured Scan targets. They cann
 
 ### When `files` is omitted or empty
 
-- **Common rules:** Omit `files` to use the configured Scan targets, or omit it on an individual rule to inherit its `base` scope. Avoid using `files: []` to express the default. Without `file_extensions`, an empty list matches no files for a Common AST rule, while a Common Text rule falls back to a recursive glob starting at the directory containing `sgconfig.yml`. That Text glob can include files outside the configured Scan targets.
+- **Common rules:** Omit `files` to use the configured Scan targets, or omit it on an individual rule to inherit its `base` scope. Avoid using `files: []` to express the default. Without `file_extensions`, an empty list matches no files for a Common AST rule, while a Common Raw rule falls back to a recursive glob starting at the directory containing `sgconfig.yml`. That Raw glob can include files outside the configured Scan targets.
 - **Source-local Scan rules:** With no inherited scope, omitting `files` uses the owning directory and its descendants. An explicit `files: []` replaces any inherited file list and uses the owner scope. Separately inherited `file_extensions` can still restrict that scope.
 - **`base.files`:** Supply a nonempty list of nonblank strings when you set this field. Set an explicit `files` list on an individual rule to replace the inherited list.
 
-For AST rules, `ignores` can exclude paths from the selected scope. YAML Text rules do not use `ignores`; use a narrower `files` list or a [file filter](../search/filtering.md#find).
+For AST rules, `ignores` can exclude paths from the selected scope. YAML Raw rules do not use `ignores`; use a narrower `files` list or a [file filter](../search/filtering.md#find).
 
 ## Restrict directory scopes with `file_extensions`
 
@@ -68,7 +68,7 @@ Paths and globs with explicit extensions, such as `source/config.json` or `sourc
 
 ## Share defaults with `base`
 
-A `base` document sets defaults for later documents in the same YAML file (separated by `---`). It accepts only `language`, `languages`, `files` (nonempty list of nonblank strings), and `file_extensions`. A later `base` replaces the previous defaults completely. Any rule field overrides its default (including explicit `files: []`). Text rules inherit `files` and `file_extensions` and reject `language`/`languages`.
+A `base` document sets defaults for later documents in the same YAML file (separated by `---`). It accepts only `language`, `languages`, `files` (nonempty list of nonblank strings), and `file_extensions`. A later `base` replaces the previous defaults completely. Any rule field overrides its default (including explicit `files: []`). Raw rules inherit `files` and `file_extensions` and reject `language`/`languages`.
 
 ```yaml
 base:
@@ -81,13 +81,13 @@ rule:
   pattern: emit($A)
 ---
 id: check-text
-engine: text
+engine: raw
 files:
   - source/notes.txt
 pattern: TODO
 ```
 
-The AST rule inherits `source/shared.js`. The Text rule's explicit list replaces that inherited list and searches `source/notes.txt`.
+The AST rule inherits `source/shared.js`. The Raw rule's explicit list replaces that inherited list and searches `source/notes.txt`.
 
 ### Share settings across rules and languages
 
@@ -148,7 +148,7 @@ The report contains three `emit("TOKEN")` findings in three files. The rule is e
 
 ## Count matches with `occurs`
 
-Add `occurs` to an AST or Text rule to evaluate the total matches across its selected files. For example, when a rule permits at most two matches, this condition reports a violation starting at three:
+Add `occurs` to an AST or Raw rule to evaluate the total matches across its selected files. For example, when a rule permits at most two matches, this condition reports a violation starting at three:
 
 ```yaml
 occurs:
@@ -157,4 +157,4 @@ occurs:
 
 One match in each of two files gives a total of two, so this rule produces no findings. Adding a third match makes it report all three locations. A condition such as `eq: 0` can also produce a single finding with no match location when a required pattern is absent.
 
-The [`occurs` guide](occurs.md) lists the comparison operators and shows complete AST and Text rules, commands, and reports.
+The [`occurs` guide](occurs.md) lists the comparison operators and shows complete AST and Raw rules, commands, and reports.

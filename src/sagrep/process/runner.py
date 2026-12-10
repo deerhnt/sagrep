@@ -12,7 +12,7 @@ from ..extended_directive.occurs import OccursFilter
 from ..output_build.models import Report
 from ..output_build.report_builder import ReportBuilder
 from ..output_build.transformer import FindingConverter, PreTransformer
-from ..string_search.models import SearchRule
+from ..raw_search.models import SearchRule
 from .direct_run import DirectRun
 from .rule_scan import RuleScan
 
@@ -104,9 +104,9 @@ class SagrepRunner:
         )
 
     @staticmethod
-    def run_direct_text(
+    def run_direct_raw(
         settings: DirectRunSettings, working_path: Path, diagnostics: Diagnostics,
         rule: SearchRule, *, preview: Callable[[str], None] | None = None,
     ) -> Report | None:
-        """Dispatch the validated CLI Text condition."""
-        return DirectRun(working_path, diagnostics).run_text(settings, rule, preview=preview)
+        """Dispatch the validated CLI Raw condition."""
+        return DirectRun(working_path, diagnostics).run_raw(settings, rule, preview=preview)

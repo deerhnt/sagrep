@@ -7,7 +7,7 @@ ast-grep. Findings with error severity cause exit status 1.
 | --- | --- | --- |
 | [occurs](occurs/) | `occurs` | Two matching calls exercise `gte`, `lte`, ranges, `or`, rejected counts, and `eq: 0`. Nine findings. |
 | [languages](languages/) | `languages` | One rule searches JavaScript and Python comments. Two findings, one per file. |
-| [file-extensions](file-extensions/) | `file_extensions` | The Text rule matches `sample.txt`; `sample.js` is excluded. One finding. |
+| [file-extensions](file-extensions/) | `file_extensions` | The Raw rule matches `sample.txt`; `sample.js` is excluded. One finding. |
 | [files](files/) | `files` | `included.js` matches; `excluded.js` is outside the rule's file selection. One finding. |
 
 ```console
@@ -32,13 +32,13 @@ The [combined project](../combined/) retains representative extension rules
 alongside its other features. For Base inheritance, dispatch, and component
 examples, see [Rules](../rules/) and [Annotations](../annotations/).
 
-## Python String Search
+## Python Raw Search
 
-The [String Search sample](string_search/) uses the Python module to search
+The [Raw Search sample](raw_search/) uses the Python module to search
 an in-memory string and five files. It runs without ast-grep.
 
 ```console
-python examples/extends/string_search/string_search.py
+python examples/extends/raw_search/raw_search.py
 ```
 
 ## JSON field selection

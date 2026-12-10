@@ -7,10 +7,10 @@ from collections import Counter
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from ..string_search.models import SearchMatch, SearchResult
+from ..raw_search.models import SearchMatch, SearchResult
 
 if TYPE_CHECKING:
-    from ..config_rule.string_rule_converter import StringRuleInputs
+    from ..config_rule.raw_rule_converter import RawRuleInputs
 
 from ..annotation.models import AnnotationDirective, AnnotationResult
 from ..shared.types import JsonObject
@@ -31,8 +31,8 @@ class ZeroMatchFinding:
 
 
 @dataclass(frozen=True, slots=True)
-class StringRuleResults:
-    """Keep one accepted Text rule's matches and occurrence diagnostic."""
+class RawRuleResults:
+    """Keep one accepted Raw rule's matches and occurrence diagnostic."""
 
     entry: RuleEntry
     matches: tuple[SearchMatch, ...]
@@ -41,7 +41,7 @@ class StringRuleResults:
 
 
 class OccursFilter:
-    """Filter ordinary AST/Text rule counts and produce occurrence diagnostics."""
+    """Filter ordinary AST/Raw rule counts and produce occurrence diagnostics."""
 
     def __init__(self, *, evaluator: OccursEvaluator | None = None, diagnostics: Diagnostics | None = None) -> None:
         self._evaluator = evaluator if evaluator is not None else OccursEvaluator()
@@ -75,12 +75,12 @@ class OccursFilter:
         )
         return self._filter_findings(findings, entries_by_id, accepted), list(zeros.values())
 
-    def process_string(
-        self, rule_inputs: tuple[StringRuleInputs, ...], groups: tuple[tuple[SearchResult, ...], ...],
-    ) -> tuple[StringRuleResults, ...]:
-        """Assemble accepted Text groups using shared count and zero decisions."""
+    def process_raw(
+        self, rule_inputs: tuple[RawRuleInputs, ...], groups: tuple[tuple[SearchResult, ...], ...],
+    ) -> tuple[RawRuleResults, ...]:
+        """Assemble accepted Raw groups using shared count and zero decisions."""
         if len(groups) != sum(len(rule_input.path_specs) for rule_input in rule_inputs):
-            raise ValueError("Text result groups do not match their prepared rules")
+            raise ValueError("Raw result groups do not match their prepared rules")
         entries_by_id = self._entries_by_id([rule_input.entry for rule_input in rule_inputs])
         group_iter = iter(groups)
         results_by_id = {
@@ -93,14 +93,14 @@ class OccursFilter:
             entries_by_id,
             ((rule_id, len(result.matches)) for rule_id, results in results_by_id.items() for result in results),
         )
-        results: list[StringRuleResults] = []
+        results: list[RawRuleResults] = []
         for rule_id, entry in entries_by_id.items():
             zero = zeros.get(rule_id)
             if zero is not None:
-                results.append(StringRuleResults(entry, (), zero.occurrence_message, zero))
+                results.append(RawRuleResults(entry, (), zero.occurrence_message, zero))
             elif rule_id in accepted:
                 matches = tuple(match for result in results_by_id[rule_id] for match in result.matches)
-                results.append(StringRuleResults(entry, matches, accepted[rule_id]))
+                results.append(RawRuleResults(entry, matches, accepted[rule_id]))
         return tuple(results)
 
     def _process_counts(

@@ -1,5 +1,5 @@
-id: text-extension
-engine: text
+id: raw-extension
+engine: raw
 severity: error
 file_extensions: [txt]
 message: Review the selected text file.

@@ -1,0 +1,76 @@
+base:
+  files: ['source/**/*.ts', 'source/**/*.js']
+---
+id: frontend-js-no-code-eval
+languages: [TypeScript, JavaScript]
+severity: error
+message: Do not evaluate strings as code with eval(), new Function(), or string-argument timers.
+rule:
+  any:
+    - pattern: eval($$$ARGS)
+    - pattern: new Function($$$ARGS)
+    - pattern: setTimeout($CODE, $$$REST)
+    - pattern: setInterval($CODE, $$$REST)
+constraints:
+  CODE:
+    any:
+      - kind: string
+      - kind: template_string
+      - kind: binary_expression
+---
+id: frontend-js-dom-xss
+languages: [TypeScript, JavaScript]
+severity: error
+message: Avoid unsafe DOM HTML injection sinks (innerHTML, outerHTML, document.write, insertAdjacentHTML); use textContent or sanitized DOM nodes.
+rule:
+  any:
+    - pattern: $EL.innerHTML = $VAL
+    - pattern: $EL.outerHTML = $VAL
+    - pattern: document.write($$$ARGS)
+    - pattern: $EL.insertAdjacentHTML($$$ARGS)
+---
+id: frontend-js-wildcard-postmessage
+languages: [TypeScript, JavaScript]
+severity: warning
+message: Do not use wildcard "*" as targetOrigin in postMessage(); specify the exact expected origin.
+rule:
+  pattern: $TARGET.postMessage($DATA, "*")
+---
+id: frontend-js-unchecked-message-origin
+languages: [TypeScript, JavaScript]
+severity: warning
+message: Always verify event.origin inside window message event listeners.
+rule:
+  pattern: $TARGET.addEventListener("message", $HANDLER)
+  not:
+    has:
+      pattern: $EVT.origin
+      stopBy: end
+---
+id: frontend-js-web-storage-token
+languages: [TypeScript, JavaScript]
+severity: warning
+message: Do not persist authentication tokens or JWTs in localStorage or sessionStorage.
+rule:
+  any:
+    - pattern: localStorage.setItem($KEY, $VAL)
+    - pattern: sessionStorage.setItem($KEY, $VAL)
+constraints:
+  KEY:
+    regex: '(?i)(auth|token|jwt)'
+---
+id: frontend-js-plaintext-http
+engine: raw
+severity: warning
+message: Use HTTPS instead of plaintext http:// URLs for non-localhost endpoints.
+files: ['source/**/*.ts', 'source/**/*.js', 'source/**/*.html']
+regex: 'http://(?!(?:localhost|127\.0\.0\.1)(?:[:/"''\s]|$))[A-Za-z0-9.-]+'
+---
+id: frontend-js-require-csp
+engine: raw
+severity: warning
+message: Browser applications must declare a Content-Security-Policy (meta tag or header config).
+files: ['source/**/*.html', 'source/**/*.ts', 'source/**/*.js']
+pattern: 'Content-Security-Policy'
+occurs:
+  eq: 0

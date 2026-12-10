@@ -1,7 +1,7 @@
 ---
 name: sagrep-rule
 description: >-
-  Create and adjust sagrep AST rules, Text rules, sagrep YAML extensions (base, languages,
+  Create and adjust sagrep AST rules, Raw rules, sagrep YAML extensions (base, languages,
   file_extensions, occurs, component, dispatch), and YAML or Comment Annotations, with matching and
   nonmatching validation.
 ---
@@ -10,7 +10,7 @@ description: >-
 
 ## Overview
 
-Create, modify, and validate AST rules, Text rules, `sagrep` YAML extensions, and YAML or Comment
+Create, modify, and validate AST rules, Raw rules, `sagrep` YAML extensions, and YAML or Comment
 Annotations.
 
 ## When to use
@@ -37,7 +37,7 @@ Authored YAML lives in `.rules/*.yml` (never inside `sag-config.json` or generat
 Separate multiple YAML documents in one file with `---`. Each document has one shape:
 
 1. **Rule document:** Ordinary AST (`engine: ast` or omitted, condition under `rule`), reusable AST
-   component (`component: true`), or Text (`engine: text`, top-level `pattern`/`regex`). Declared
+   component (`component: true`), or Raw (`engine: raw`, top-level `pattern`/`regex`). Declared
    `id` values must be globally unique across all selected rule files before ID filtering.
 2. **`base` document:** Sole top-level `base` key setting file-local `language`/`languages`,
    `files`, or `file_extensions` defaults for later documents in the same file (replaced, not
@@ -50,25 +50,26 @@ Separate multiple YAML documents in one file with `---`. Each document has one s
 | Need | Use | Read |
 | --- | --- | --- |
 | Match code structure (calls, AST nodes, metavariables) | Native AST rule under `rule` | [AST rules](references/rules-ast.md), [ast-grep rules](references/ast-grep-rules.md) |
-| Match raw file text, including comments or non-code files | `engine: text` with top-level `pattern` / `regex` | [Text rules](references/rules-text.md) |
+| Match raw file text, including comments or non-code files | `engine: raw` with top-level `pattern` / `regex` | [Raw rules](references/rules-raw.md) |
 | Share defaults, expand languages/extensions, count matches, or register components | `base`, `languages`, `file_extensions`, `occurs`, `component`, `dispatch` | [YAML extensions](references/yaml-extensions.md) |
 | Declare syntax-aware text checks or `apply` outside source | YAML `dispatch` in a Scan rule file | [Annotations (YAML)](references/annotations.md#yaml-route) |
 | Keep a syntax-scoped requirement beside code | Comment `@fire` / `@require` / `@deny` / `@apply` | [Annotations (Comment)](references/annotations.md#comment-route) |
 | Emit a manual review note without searching | `doc` / `info` / `warning` / `todo` / `error` | [Annotations (Messages)](references/annotations.md#messages) |
+| Apply production patterns (`occurs` gates, size guards, regex idioms, per-module `dispatch`) | Copy-ready recipes and AST vs. Raw trade-offs | [Practical recipes](references/recipes.md) |
 
 ### Key differences across engines
 
 - **AST (`rule`):** Structural syntax matching via `ast-grep` (`$A` single node, `$$$ARGS` sequence)
   and native AST regex. Scan splits multi-match regex AST nodes before `occurs` counting by default
   (`separate: true`).
-- **Text (`engine: text`):** Raw text search; `language`, `languages`, and `component` are rejected
+- **Raw (`engine: raw`):** Raw text search; `language`, `languages`, and `component` are rejected
   (though `base.languages` is safely ignored). Top-level `regex` runs **both** a raw-literal search
   and a Python `regex` search, and both count toward `occurs`.
-- **Dynamic Annotations (`fire`, `require`, `deny`):** Syntax-scoped Python `re` or literal text
+- **Dynamic Annotations (`fire`, `require`, `deny`):** Syntax-scoped Python `re` or literal raw
   search (comments and qualifying Python docstrings excluded; strings searched; `$A` has no special
   meaning). Use `(regex)` or `/pattern/flags` for regex, and write count options for **when to
   report** (for example `require(<2): TOKEN` reports when fewer than two matches exist).
-- **`occurs` (AST and Text rules):** One total per rule across all selected files, not per file.
+- **`occurs` (AST and Raw rules):** One total per rule across all selected files, not per file.
   Write it as the condition that should produce a finding: `gt: 2` reports a violation from the
   third match, and `eq: 0` reports a missing required pattern.
 
@@ -111,7 +112,7 @@ With Comment processing enabled in Scan, this reports an `error` origin at the m
 1. Inspect existing `.rules/` files, declared IDs, `sag-config.json`, and `sgconfig.yml` (`ruleDirs`
    must match the generated `.gen` path).
 2. Choose the route above and read its reference before combining syntax or moving a pattern across
-   AST, Text, and Annotation engines. Prototype an AST pattern with
+   AST, Raw, and Annotation engines. Prototype an AST pattern with
    `sagrep --run --pattern='print($A)' FILE --json` before saving it as a rule. For ast-grep rule
    recipes (`pattern`, `kind`, `regex`, relational rules), see [ast-grep
    rules](references/ast-grep-rules.md).
@@ -120,8 +121,10 @@ With Comment processing enabled in Scan, this reports an `error` origin at the m
 4. Run a real Scan (requiring `sagrep` and `ast-grep` on `PATH` or at `ast_grep_bin_path`) without
    `--no-rules-generation` so `.gen/` regenerates, and inspect exit status, JSON stdout, and stderr
    separately.
-5. Verify both a matching input and a nonmatching input, plus any scope, `file_extensions`, `occurs`
-   (including zero-match `location: null`), quoting, or `apply` behavior.
+5. Verify both a matching input (`bad` profile) and a nonmatching input (`passing` profile), plus
+   any scope, `file_extensions`, `occurs` (including zero-match `location: null` and allowed
+   positive counts for ratchets/windows such as `gt: 2` passing with 2 matches), quoting, or
+   `apply` behavior.
 
 Zero findings can mean no selected files, no match, an excluded `.rules/` origin, or a rejected
 `occurs` count. `--dry-run` does not validate native AST matching. Error findings exit `1`

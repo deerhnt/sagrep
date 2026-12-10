@@ -18,7 +18,7 @@ Run a normal Scan before reusing generated rules with `--no-rules-generation`.
 | Start here | [Basics](basics/) | Four small AST, text, Comment, and YAML Annotation examples. |
 | Extensions | [Extension examples](extends/) | Independent occurrence, language, file extension, and file scope projects. |
 | Engines | [AST](engines/ast/) | Structural patterns, scopes, and occurrence counts. |
-| Engines | [Text](engines/text/) | Literal and regex checks and count conditions. |
+| Engines | [Raw](engines/raw/) | Literal and regex checks and count conditions. |
 | Rules | [Inheritance](rules/inheritance/) | Base values, overrides, and invalid inputs. |
 | Rules | [Composition](rules/composition/) | Base inheritance, dispatch, and mixed rules. |
 | Rules | [Language checks](rules/lint/) | Language-specific lint rules. |
@@ -35,10 +35,10 @@ Run a normal Scan before reusing generated rules with `--no-rules-generation`.
 | Configuration | [Report metadata](configuration/report-metadata/) | Set a title for text and JSON reports. |
 | Configuration | [JSON field selection](extends/#json-field-selection) | Omit hint or source-content fields with `json_output`. |
 | Complete project | [Combined](combined/) | A larger project with rules, annotations, and sources. |
-| Python module | [String search](extends/string_search/) | Search an in-memory string and five sample files. |
+| Python module | [Raw search](extends/raw_search/) | Search an in-memory string and five sample files. |
 | Advanced projects | [Production-like examples](../advanced-examples/README.md) | Larger runnable projects for rules, annotations, quality gates, and workflows. |
 
 See [Rule Examples](rules/README.md) for rule guides and
-[Python string search guide](../docs/python/string-search.md) for expected module output.
+[Python raw search guide](../docs/python/raw-search.md) for expected module output.
 The public [documentation index](../docs/README.md) explains the features and
 configuration options used by these examples.

@@ -1,0 +1,70 @@
+base:
+  files: ['source/*.conf', 'source/.htaccess']
+---
+id: apache-no-indexes
+engine: raw
+severity: warning
+message: Disable directory listing (`Options -Indexes`) instead of enabling `Indexes`.
+regex: '(?im)^\s*Options\b[^\n]*(?<!-)\+?\bIndexes\b'
+---
+id: apache-no-trace-enable
+engine: raw
+severity: error
+message: Disable HTTP TRACE with `TraceEnable Off`.
+regex: '(?im)^\s*TraceEnable\s+On\b'
+---
+id: apache-no-server-tokens-verbose
+engine: raw
+severity: warning
+message: Do not expose server version details with `ServerTokens Full` or `ServerTokens OS`.
+regex: '(?im)^\s*ServerTokens\s+(?:Full|OS)\b'
+---
+id: apache-no-server-signature-on
+engine: raw
+severity: warning
+message: Disable server signature footers with `ServerSignature Off`.
+regex: '(?im)^\s*ServerSignature\s+On\b'
+---
+id: apache-no-allow-override-all
+engine: raw
+severity: warning
+message: Avoid `AllowOverride All`; restrict `.htaccess` overrides to the minimum required.
+regex: '(?im)^\s*AllowOverride\s+All\b'
+---
+id: apache-no-legacy-tls
+engine: raw
+severity: error
+message: Remove deprecated SSLv3, TLSv1, and TLSv1.1 from `SSLProtocol`.
+regex: '(?im)^\s*SSLProtocol\b[^\n]*(?<!-)(?:\+)?\b(?:SSLv3|TLSv1(?:\.1)?)(?![.\d])'
+---
+id: apache-require-server-tokens-prod
+engine: raw
+severity: warning
+message: Production Apache configuration must declare `ServerTokens Prod`.
+regex: '(?im)^\s*ServerTokens\s+Prod\b'
+occurs:
+  eq: 0
+---
+id: apache-require-server-signature-off
+engine: raw
+severity: warning
+message: Production Apache configuration must declare `ServerSignature Off`.
+regex: '(?im)^\s*ServerSignature\s+Off\b'
+occurs:
+  eq: 0
+---
+id: apache-require-hsts
+engine: raw
+severity: error
+message: HTTPS VirtualHosts must send `Header always set Strict-Transport-Security`.
+regex: '(?im)^\s*Header\s+always\s+set\s+Strict-Transport-Security\b'
+occurs:
+  eq: 0
+---
+id: apache-require-nosniff
+engine: raw
+severity: warning
+message: Production Apache configuration must send `Header always set X-Content-Type-Options "nosniff"`.
+regex: '(?im)^\s*Header\s+always\s+set\s+X-Content-Type-Options\s+"nosniff"'
+occurs:
+  eq: 0

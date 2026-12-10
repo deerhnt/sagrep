@@ -68,7 +68,7 @@ def test_common_comment_sample_reports_method_scoped_annotations(sample_run) -> 
     method_findings = {(finding["annotation"], finding["message"]) for finding in findings
                        if 'in "run" method.' in finding["message"]}
     assert method_findings == {
-        ("fire", 'Found text "method-value" in "run" method.'),
-        ("require", 'Required text "method-missing" was not found in "run" method.'),
-        ("deny", 'Disallowed text "method-value" was found in "run" method.'),
+        ("fire", 'Found raw "method-value" in "run" method.'),
+        ("require", 'Required raw "method-missing" was not found in "run" method.'),
+        ("deny", 'Disallowed raw "method-value" was found in "run" method.'),
     }

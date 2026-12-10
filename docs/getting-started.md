@@ -121,11 +121,11 @@ Create missing configuration files? [y/N]
 
 Enter `y` or `yes` to create only the missing files and continue the same Scan. After approval, sagrep inspects source paths and rule directories, displays the proposed contents and layout, and creates the files if validation succeeds. If no sources can be inferred, setup uses `scan_paths: ["."]` for the selected directory, so empty projects can be initialized. Decline performs no layout inspection or writes. Setup does not create lint rules or rewrite source code. Existing JSON or YAML is preserved.
 
-Non-interactive use never prompts or creates configuration. With missing setup, `--dry-run` previews the proposal but exits 1 without writing; reuse mode (`--no-rules-generation`, including its saved JSON setting) rejects creation. Ambiguous Common rules or native output directories need explicit settings. Direct Run (`--run`, `--run=ast`, or `--run=text`) does not use this setup flow. See [Scan setup](workflows/scan.md#missing-configuration-setup) for layout rules.
+Non-interactive use never prompts or creates configuration. With missing setup, `--dry-run` previews the proposal but exits 1 without writing; reuse mode (`--no-rules-generation`, including its saved JSON setting) rejects creation. Ambiguous Common rules or native output directories need explicit settings. Direct Run (`--run`, `--run=ast`, or `--run=raw`) does not use this setup flow. See [Scan setup](workflows/scan.md#missing-configuration-setup) for layout rules.
 
 ## One-off searches
 
-For an immediate structural search, use `--run --pattern='emit($A)'` with a source path. Bare `--run` selects AST and detects the language from the file extension. For more examples and Text search, see [Direct Run](workflows/run.md).
+For an immediate structural search, use `--run --pattern='emit($A)'` with a source path. Bare `--run` selects AST and detects the language from the file extension. For more examples and Raw search, see [Direct Run](workflows/run.md).
 
 ## Define your lint rules
 
@@ -134,7 +134,7 @@ For your first configured project, follow [AST Rules](rules/ast.md). It provides
 Choose the authoring route before editing configuration:
 
 - To match code by structure, write an [AST YAML rule](rules/ast.md#3-write-the-yaml-rules).
-- For literal or regex file searches, write a [Text rule](rules/text.md#write-text-rules).
+- For literal or regex file searches, write a [Raw rule](rules/raw.md#write-raw-rules).
 - For a requirement near a method or class, write a [Comment Annotation](annotations/comments.md#enable-discovery-and-prepare-the-project).
 - To apply an Annotation to selected source files, use a [YAML Annotation](annotations/yaml.md#prepare-the-sample-project).
 - For a note that needs no search, use a [message Annotation](annotations/overview.md#output-a-message).
@@ -159,7 +159,7 @@ These commands use the included [basic examples](../examples/basics/). Each samp
 
 ```console
 $ sagrep --config=examples/basics/ast/ --json
-$ sagrep --config=examples/basics/text/ --json
+$ sagrep --config=examples/basics/raw/ --json
 $ sagrep --config=examples/basics/comment/ --json
 $ sagrep --config=examples/basics/yaml/ --json
 ```
@@ -169,7 +169,7 @@ Each report has one finding in one file:
 | Example | Input and rule | Finding |
 | --- | --- | --- |
 | AST rule | [Python source](../examples/basics/ast/source/example.py), [rule](../examples/basics/ast/.rules/check.yml) | `print("debug")` matches `print($A)`. |
-| Text rule | [Text source](../examples/basics/text/source/example.txt), [rule](../examples/basics/text/.rules/check.yml) | `TODO` produces the warning `Resolve the TODO`. |
+| Raw rule | [Raw source](../examples/basics/raw/source/example.txt), [rule](../examples/basics/raw/.rules/check.yml) | `TODO` produces the warning `Resolve the TODO`. |
 | Comment Annotation | [JavaScript source](../examples/basics/comment/source/example.js) | `@todo: Handle errors` emits a warning. |
 | YAML Annotation | [Python source](../examples/basics/yaml/source/example.py), [rule](../examples/basics/yaml/source/.rules/check.yml) | The input contains the forbidden text `return 1`. |
 

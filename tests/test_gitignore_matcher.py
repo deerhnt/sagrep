@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from sagrep.string_search import PathSpec, SearchRule, StringSearcher
-from sagrep.string_search.gitignore import GitIgnoreMatcher
+from sagrep.raw_search import PathSpec, SearchRule, RawSearcher
+from sagrep.raw_search.gitignore import GitIgnoreMatcher
 
 
 @pytest.mark.parametrize(
@@ -89,10 +89,10 @@ def test_sibling_rules_are_isolated(tmp_path: Path) -> None:
 def test_new_search_reloads_rules(tmp_path: Path) -> None:
     (tmp_path / "source.txt").write_text("needle", encoding="utf-8")
     specs = [PathSpec(("*.txt",), (SearchRule("needle"),))]
-    searcher = StringSearcher()
+    searcher = RawSearcher()
     assert len(searcher.search(specs, tmp_path)[0][0].matches) == 1
 
     (tmp_path / ".gitignore").write_text("*.txt\n", encoding="utf-8")
 
     assert searcher.search(specs, tmp_path)[0][0].matches == ()
-    assert len(StringSearcher(use_gitignore=False).search(specs, tmp_path)[0][0].matches) == 1
+    assert len(RawSearcher(use_gitignore=False).search(specs, tmp_path)[0][0].matches) == 1

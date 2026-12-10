@@ -1,30 +1,11 @@
 # AST Rules
 
-## Complete first check
+Authored AST rules live in `.rules/*.yml` and compile to native `ast-grep` YAML under `.gen/`.
+Pure `ast-grep` rule syntax (`pattern`, `kind`, `regex`, relational/composite rules) is covered in
+[ast-grep rules](ast-grep-rules.md); this page focuses on writing and operating AST rules in
+`sagrep`.
 
-Create this project in a temporary or user-selected directory:
-
-```text
-check-demo/
-  sag-config.json
-  sgconfig.yml
-  .rules/checks.yml
-  source/example.py
-```
-
-`sag-config.json`:
-
-```json
-{"env_path": ".", "scan_paths": ["source"], "no_annotations": true}
-```
-
-`sgconfig.yml`:
-
-```yaml
-ruleDirs: [.gen]
-```
-
-`.rules/checks.yml`:
+## Rule shape and key points
 
 ```yaml
 id: no-print
@@ -36,146 +17,143 @@ rule:
   pattern: print($A)
 ```
 
-`source/example.py`:
-
-```python
-print("hello")
-log("hello")
-# print("comment only")
-```
-
-From the directory containing `check-demo`, with sagrep and ast-grep installed:
-
-```sh
-sagrep --config=check-demo/ --json
-```
-
-Expect one warning finding from `no-print` at `print("hello")`, and exit 0 (PASSED). The comment and
-`log` call do not match. Replacing `print` with `log` produces zero findings and exit 0. No Python
-application code is executed. Scan writes converted native rules under `check-demo/.gen/`.
-
-Each rule is one YAML document with these fields:
-
-| Field | How to choose it |
+| Field | Role |
 | --- | --- |
-| `id` | Unique name for reports and `--rule-filter`; shared across all selected rule files. |
-| `language` | Grammar used to parse the code (`Python`, `JavaScript`, `Php`); a `files` glob alone does not select one. |
-| `severity` | `error`, `warning`, `info`, or `hint`; only `error` findings make the run exit `1`. |
-| `message` | What the reader should review or fix. |
-| `files` | Restricts the rule's targets; see [YAML extensions](yaml-extensions.md) for path bases. |
-| `rule` | The native ast-grep condition. The AST `pattern` goes inside this object. |
+| `id` | Globally unique across all selected rule files (checked before `--rule-filter`). |
+| `language` | Tree-sitter grammar (`Python`, `JavaScript`, `TypeScript`, `Tsx`, `Php`, `Java`, ...); `files` alone does not pick one. |
+| `severity` | `error`, `warning`, `info`, or `hint`; only `error` exits `1`. |
+| `message` | Review or fix guidance. |
+| `files` / `ignores` | Scope filters; see [YAML extensions](yaml-extensions.md) for path bases. |
+| `rule` | Native `ast-grep` condition (`constraints` is a sibling of `rule`). |
 
-`engine: ast` is optional because AST is the default. Add `engine: text` only for an ordinary Text
-rule, whose `pattern` is top-level; do not mix the two layouts.
+Key points for `sagrep` AST rules:
 
-## Structural conditions
+- **Default engine:** `engine: ast` is optional. Do not mix `rule` with top-level Raw `pattern` or
+  `regex`.
+- **Key placement:** Native `ast-grep` keys stay under `rule` (with `constraints` as a sibling);
+  `sagrep` extensions (`base`, `languages`, `file_extensions`, `occurs`, `component`) stay at the
+  document or rule top level.
+- **Structure, not text:** Comments and string literals never match AST `pattern` rules. Do not
+  translate a text regex into an AST pattern by adding `$` variables.
+- **Prototype first:** Verify a structural pattern on a real file with
+  `sagrep --run --pattern='print($A)' source/app.py --json` before saving it under `.rules/`.
+- **Share defaults per file:** Separate multiple rules with `---` and use a `base` document for
+  shared `language`/`languages`, `files`, and `file_extensions` (see [YAML
+  extensions](yaml-extensions.md)).
 
-`$A` matches one AST node; `print($$$ARGS)` accepts zero or more arguments. Reusing a name (such as
-`$A == $A`) requires both nodes to match the same code. Use valid syntax for the selected language.
-For example, this alternative rule is for JavaScript source, not Python:
+## Common AST rule examples
+
+### 1. Multiple rules sharing `base` defaults
 
 ```yaml
-id: no-console-log
-language: JavaScript
+base:
+  language: Python
+  files: [source/**/*.py]
+---
+id: no-debug-print
 severity: warning
-message: Replace console output.
-files: [source/*.js]
+message: Remove debug print calls.
 rule:
-  pattern: console.log($A)
+  pattern: print($$$ARGS)
+---
+id: no-eval-or-exec
+severity: error
+message: Avoid dynamic code execution with eval() or exec().
+rule:
+  any:
+    - pattern: eval($$$ARGS)
+    - pattern: exec($$$ARGS)
 ```
 
-`console.log("hello");` matches; `logger.log("hello");` does not. To refine the Python rule to a
-numeric argument, use:
+### 2. Filter captured arguments with `constraints`
 
 ```yaml
-id: no-numeric-print
+id: no-dynamic-eval
+language: Python
+severity: error
+message: Do not pass non-literal expressions to eval().
+files: [source/**/*.py]
+rule:
+  pattern: eval($EXPR)
+constraints:
+  EXPR:
+    not:
+      kind: string
+```
+
+`eval(user_input)` matches; `eval("1 + 1")` does not. `constraints` keys omit `$`.
+
+### 3. Restrict by enclosing context (`inside` + `stopBy: end`)
+
+```yaml
+id: no-top-level-print
 language: Python
 severity: warning
-message: Review numeric debug output.
-files: [source/*.py]
-rule:
-  pattern: print($A)
-constraints:
-  A:
-    regex: '^\d+$'
-```
-
-`print(42)` matches; `print("hello")` does not. `constraints` keys omit `$`, and a constraint
-filters the captured node rather than the whole call. For larger conditions use native rule objects,
-such as `all`, `any`, `not`, `inside`, and `has`; check the native reference for each operator's
-contract. A `not` needs a positive condition such as `pattern` or `kind` beside it, and `inside`
-usually needs `stopBy: end` to look beyond the immediate parent. This Python condition matches
-`print` calls outside any function:
-
-```yaml
+message: Avoid print() calls outside functions.
+files: [source/**/*.py]
 rule:
   all:
-    - pattern: print($A)
+    - pattern: print($$$ARGS)
     - not:
         inside:
           kind: function_definition
           stopBy: end
 ```
 
-Do not translate a text regex into a structural pattern by adding `$` variables. For more recipes
-using `pattern`, `kind`, `regex`, `constraints`, and relational rules, see [ast-grep rules](ast-grep-rules.md).
-
-Native conditions go under `rule`; sagrep extensions (`base`, `languages`, `file_extensions`, `occurs`, `component`) 
-stay at the document or rule top level—see [YAML extensions](yaml-extensions.md) for their full specification.
-
-## Layout, defaults, and selection
-
-The Common `.rules/` directory is under `env_path`. Scan rule directories are discovered under
-source roots. With the layout above, Common rule `files` is native-config-relative;
-`source/.rules/checks.yml` can instead use `files: [./example.py]` relative to its owning source
-root. `ignores` excludes native AST paths. Keep path bases explicit when relocating a rule.
-
-Separate rules with `---`. A `base` document supplies defaults to later documents in that physical
-YAML file; a later `base` replaces the defaults. An explicit per-rule value overrides the inherited
-value. For example:
-
 ```yaml
-base:
-  language: Python
-  files: [source/*.py]
----
-id: no-print
-severity: warning
-message: Replace debug output.
-rule: {pattern: 'print($A)'}
----
-id: review-eval
+id: no-async-use-effect
+language: Tsx
 severity: error
-message: Review dynamic evaluation.
-rule: {pattern: 'eval($A)'}
+message: Do not pass an async callback directly to useEffect().
+files: [source/**/*.tsx]
+rule:
+  pattern: useEffect(async ($$$PARAMS) => $BODY, $$$DEPS)
 ```
 
-Use `--rule-filter='^no-print$'` for an ID, or `--rule-filter='file:^checks\.yml$;^no-print$'` for
-filename and ID categories. Alternatives inside a category are ORed; both categories apply.
-Duplicate IDs are rejected before ID filtering. Filename matching includes the extension.
+### 4. Aggregate count gates with `occurs`
 
-## Counts and generated output
+```yaml
+# Require a single startup registration across the selected scope
+id: react-create-root-singleton
+language: Tsx
+severity: error
+message: Call createRoot() exactly once in the application entry.
+files: [source/**/*.tsx]
+rule:
+  pattern: createRoot($$$ARGS)
+occurs:
+  ne: 1
+---
+# Require a mandatory shutdown hook (emits location: null when absent)
+id: python-sigterm-required
+language: Python
+severity: error
+message: Register a signal.SIGTERM handler for graceful shutdown.
+files: [source/**/*.py]
+rule:
+  pattern: signal.signal(signal.SIGTERM, $$$ARGS)
+occurs:
+  eq: 0
+```
 
-Write `occurs` as the condition that should produce a finding: `gt: 2` allows at most two matches
-and reports a violation at three. `occurs: {eq: 2}` accepts the rule's aggregate only when it counts
-two matches, then reports the accepted matches. Supported comparisons are `gt`, `gte`, `lt`, `lte`,
-`eq`, and `ne`; multiple comparisons combine with AND, or with OR when `operator: or` is set.
-Explicit `occurs: {eq: 0}` can produce one locationless absence finding.
+For more production patterns (size guards, ratchets, thresholds), see [Practical
+recipes](recipes.md).
 
-Scan normally separates splittable AST node results into pattern occurrences before counting.
-`--separate=0` disables that step; JSON `separate` supplies the default. It does not change ordinary
-Text or Annotation matching. Do not assume one native result always equals one counted occurrence.
-Direct Run does not apply managed separation or `occurs` and rejects `--separate`.
+## Scan-specific behavior
 
-After changing authored conditions or generated-scope settings, run ordinary Scan to regenerate.
-`--no-rules-generation` validates reusable output and does not silently repair it. Keep `.rules/` as
-the maintained input.
+- **Result separation:** Scan splits multi-match regex AST nodes into individual pattern occurrences
+  before `occurs` counting (`separate: true` by default; override with `--separate=0` or JSON
+  `separate`). Direct Run does not apply separation or `occurs` and rejects `--separate`.
+- **Rule filtering:** `--rule-filter='^no-print$'` matches rule IDs;
+  `--rule-filter='file:^checks\.yml$;^no-print$'` combines filename (with extension) and ID
+  categories. Alternatives inside a category are ORed; both categories apply.
+- **Regeneration:** Run ordinary Scan after editing `.rules/` so `.gen/` updates.
+  `--no-rules-generation` validates the cache and fails on mismatch instead of regenerating.
 
-## Components
+## Reusable components
 
-Add `component: true` to an AST rule to make it reusable and inactive until selected by `apply`.
-Components may live in Common or Scan rule directories. The component retains its language and
-native condition.
+Add `component: true` to keep an AST rule inactive until selected by `apply` (see
+[Apply](annotations.md#apply)):
 
 ```yaml
 id: no-print
@@ -186,7 +164,5 @@ message: Replace debug output.
 rule: {pattern: 'print($A)'}
 ```
 
-A file named `checks.yml` contributes its component entries to the `checks` filename-stem group;
-same-stem groups merge. Selection uses a component ID or braced group, not a source path. See
-[Apply](annotations.md#apply) for executable YAML/Comment selectors and scope differences. Ordinary
-Text rules are not components.
+Components register under both their `id` and their filename-stem group `{stem}` (same-stem files
+merge). Ordinary Raw rules cannot be components.

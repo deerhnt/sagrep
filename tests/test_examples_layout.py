@@ -42,7 +42,7 @@ def example_run(tmp_path_factory: pytest.TempPathFactory):
 
 def test_example_catalog_has_only_group_directories_at_root() -> None:
     assert not [path for path in EXAMPLES.iterdir() if path.is_file() and path.suffix.lower() in {".json", ".yml", ".yaml"}]
-    assert (EXAMPLES / "extends/string_search/string_search.py").is_file()
+    assert (EXAMPLES / "extends/raw_search/raw_search.py").is_file()
 
 
 @pytest.mark.detailed
@@ -87,7 +87,7 @@ def test_messages_example_excludes_rule_origins_from_cli_output(tmp_path: Path, 
         ("occurs-range", "sample.js"): 2, ("occurs-either", "sample.js"): 2, ("occurs-none", None): 1,
     }),
     ("languages", {("comments-js", "sample.js"): 1, ("comments-py", "sample.py"): 1}),
-    ("file-extensions", {("text-extension", "sample.txt"): 1}),
+    ("file-extensions", {("raw-extension", "sample.txt"): 1}),
     ("files", {("selected-file", "included.js"): 1}),
 ])
 def test_extension_example_runs_independently(example_run, sample: str, expected: dict[tuple[str, str | None], int]) -> None:
@@ -186,7 +186,7 @@ def test_example_reuses_rules_after_normal_scan(
 
 @pytest.mark.parametrize("sample,config,findings,files,severity_counts", [
     pytest.param("engines/ast", "sag-config.json", 29, 3, (2, 0, 0, 27), marks=pytest.mark.detailed),
-    pytest.param("engines/text", "sag-config.json", 87, 6, (87, 0, 0, 0), marks=pytest.mark.detailed),
+    pytest.param("engines/raw", "sag-config.json", 87, 6, (87, 0, 0, 0), marks=pytest.mark.detailed),
     pytest.param("rules/inheritance", "sag-config.json", 29, 8, (23, 0, 0, 6), marks=pytest.mark.detailed),
     pytest.param("rules/lint", "sag-config.json", 45, 6, (5, 40, 0, 0), marks=pytest.mark.detailed),
     pytest.param("rules/markers", "sag-config.json", 19, 5, (0, 0, 4, 15), marks=pytest.mark.detailed),
@@ -205,7 +205,7 @@ def test_example_reuses_rules_after_normal_scan(
     ("configuration/rule-locations", "sag-config.json", 7, 6, (6, 0, 1, 0)),
 ], ids=[
     "engines/ast-sag-config.json-29-3",
-    "engines/text-sag-config.json-87-6",
+    "engines/raw-sag-config.json-87-6",
     "rules/inheritance-sag-config.json-29-8",
     "rules/lint-sag-config.json-45-6",
     "rules/markers-sag-config.json-19-5",
@@ -239,9 +239,9 @@ def test_example_project_generates_expected_report(
 
 @pytest.mark.parametrize("sample,rule_id,severity,message,language", [
     ("ast", "no-debug-print", "warning", "Remove debug logging", "Python"),
-    ("text", "no-todo", "warning", "Resolve the TODO", "raw"),
+    ("raw", "no-todo", "warning", "Resolve the TODO", "raw"),
     ("comment", None, "warning", "Handle errors", None),
-    ("yaml", None, "error", 'Disallowed text "return 1" was found in path "yaml/source/".', "Python"),
+    ("yaml", None, "error", 'Disallowed raw "return 1" was found in path "yaml/source/".', "Python"),
 ])
 def test_basic_example_finding_explains_its_check(
     tmp_path: Path, sample: str, rule_id: str | None, severity: str, message: str, language: str | None
@@ -264,7 +264,7 @@ def test_basic_example_finding_explains_its_check(
 
 @pytest.mark.parametrize("case,error", [
     ("invalid-base-engine", "base contains unsupported keys"),
-    ("invalid-string-language", "Text Search does not support language"),
+    ("invalid-string-language", "Raw Search does not support language"),
     ("invalid-extensions", "file_extensions must not contain path or glob characters"),
 ])
 def test_invalid_rule_case_reports_its_specific_error(tmp_path: Path, case: str, error: str) -> None:
@@ -538,9 +538,9 @@ def test_combined_project_rules_reach_their_sample_inputs(example_run) -> None:
     } <= identifiers
 
 
-def test_string_search_module_example_runs_from_another_directory(tmp_path: Path) -> None:
+def test_raw_search_module_example_runs_from_another_directory(tmp_path: Path) -> None:
     # Request: move module samples under examples -> Test: the script finds its five adjacent data files.
-    script = EXAMPLES / "extends/string_search/string_search.py"
+    script = EXAMPLES / "extends/raw_search/raw_search.py"
     environment = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
     result = subprocess.run([sys.executable, str(script)], cwd=tmp_path, env=environment,
                             capture_output=True, text=True, encoding="utf-8")
@@ -548,4 +548,4 @@ def test_string_search_module_example_runs_from_another_directory(tmp_path: Path
     assert "In-memory search" in result.stdout
     assert "File search" in result.stdout
     assert "memory.txt:1:1: Needle" in result.stdout
-    assert len(list((EXAMPLES / "extends/string_search/data").glob("*.txt"))) == 5
+    assert len(list((EXAMPLES / "extends/raw_search/data").glob("*.txt"))) == 5

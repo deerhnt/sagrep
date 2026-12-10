@@ -1,0 +1,85 @@
+base:
+  files: ['source/**/*.py']
+---
+id: python-web-fstring-sql
+language: Python
+severity: error
+message: Do not pass f-strings to cursor.execute(); use parameterized SQL queries.
+rule:
+  pattern: $CUR.execute($SQL)
+constraints:
+  SQL:
+    kind: string
+    has:
+      kind: interpolation
+      stopBy: end
+---
+id: python-web-no-render-template-string
+language: Python
+severity: error
+message: Avoid render_template_string(); render static template files to prevent SSTI.
+rule:
+  pattern: render_template_string($$$ARGS)
+---
+id: python-web-subprocess-shell-true
+language: Python
+severity: error
+message: Do not run subprocess commands with shell=True; pass an argument list instead.
+rule:
+  pattern: subprocess.$FN($$$ARGS)
+  has:
+    pattern:
+      context: f(shell=True)
+      selector: keyword_argument
+    stopBy: end
+---
+id: python-web-requests-verify-false
+language: Python
+severity: error
+message: Do not disable TLS certificate verification with verify=False in requests calls.
+rule:
+  pattern: requests.$FN($$$ARGS)
+  has:
+    pattern:
+      context: f(verify=False)
+      selector: keyword_argument
+    stopBy: end
+---
+id: python-web-debug-mode
+language: Python
+severity: warning
+message: Do not enable debug=True in production Flask app.run() calls.
+rule:
+  pattern: $APP.run($$$ARGS)
+  has:
+    pattern:
+      context: f(debug=True)
+      selector: keyword_argument
+    stopBy: end
+---
+id: python-web-mark-safe
+language: Python
+severity: warning
+message: Avoid mark_safe() on untrusted content; rely on template auto-escaping.
+rule:
+  pattern: mark_safe($$$ARGS)
+---
+id: python-web-unsafe-yaml-load
+engine: raw
+severity: error
+message: Do not call yaml.load() without SafeLoader; use yaml.safe_load().
+regex: '(?m)^[^#\n]*\byaml\.load\s*\((?![^\n]*\bSafeLoader\b)'
+---
+id: python-web-wildcard-cors
+engine: raw
+severity: warning
+message: Avoid wildcard CORS (allow_origins=["*"] or unrestricted CORS(app)); specify trusted origins.
+regex: '(?m)^[^#\n]*(?:\ballow_origins\s*=\s*\[\s*["'']\*["'']\s*\]|\bCORS\s*\(\s*[A-Za-z_][A-Za-z0-9_]*\s*\))'
+---
+id: python-web-require-security-headers
+engine: raw
+severity: warning
+message: Web applications must configure security response headers (such as Strict-Transport-Security).
+regex: '(?m)^[^#\n]*Strict-Transport-Security'
+occurs:
+  eq: 0

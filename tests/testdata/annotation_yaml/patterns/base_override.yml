@@ -1,7 +1,7 @@
 base: {languages: [JavaScript, Python], files: [./src], file_extensions: [js]}
 ---
 id: text
-engine: text
+engine: raw
 files: [./other]
 pattern: needle
 ---

@@ -14,14 +14,14 @@ from sagrep.config_rule.rule_converter import (
     FileExtensionsConverter, FilePathConverter, LangsConverter, MetadataStamper, RuleConverter,
 )
 from sagrep.config_rule.rule_loader import RuleFileLoader, RuleGroupLoader
-from sagrep.config_rule.string_rule_converter import StringRuleConverter
+from sagrep.config_rule.raw_rule_converter import RawRuleConverter
 from sagrep.config_rule.yaml_dynamics import YamlDynamicRulePreparer
 from sagrep.extended_directive.component import ComponentRegistry
 from sagrep.extended_directive.occurs import AnnotationEvaluator, OccursFilter
 from sagrep.extended_directive.occurs_evaluator import OccursEvaluator
 from sagrep.process.runner import SagrepRunner
-from sagrep.string_search.matching import RuleCompiler
-from sagrep.string_search.preparation import FileSelector, SearchInputBuilder
+from sagrep.raw_search.matching import RuleCompiler
+from sagrep.raw_search.preparation import FileSelector, SearchInputBuilder
 
 
 def test_config_loader_retains_falsey_path_resolver(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -43,10 +43,10 @@ def test_rule_converter_retains_falsey_helpers(tmp_path: Path, monkeypatch: pyte
     assert converter.stamper is stamper
 
 
-def test_string_converter_retains_falsey_extensions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_raw_converter_retains_falsey_extensions(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     extensions = FileExtensionsConverter()
     monkeypatch.setattr(FileExtensionsConverter, "__bool__", lambda self: False, raising=False)
-    assert StringRuleConverter(FilePathConverter(tmp_path), extensions)._extensions_converter is extensions
+    assert RawRuleConverter(FilePathConverter(tmp_path), extensions)._extensions_converter is extensions
 
 
 def test_yaml_preparer_retains_falsey_helpers(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

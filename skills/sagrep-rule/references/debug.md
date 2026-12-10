@@ -18,7 +18,7 @@ Comment directive was detected and what count its condition saw.
 | --- | --- |
 | Rule is absent | Check the authored file, rule ID, discovery location, filters, and generated-rule reuse. |
 | File or directive is absent | Check candidate files, `files` and `ignores`, gitignore, the directive's language and location, and `--no-annotations` for Comment directives. |
-| Rule runs with no matches | Compare a known matching and nonmatching input in the same scope. For AST rules, check the language and structural pattern. For Text and dynamic annotations, check regex mode and scope. |
+| Rule runs with no matches | Compare a known matching and nonmatching input in the same scope. For AST rules, check the language and structural pattern. For Raw and dynamic annotations, check regex mode and scope. |
 | Matches appear in diagnostics with no finding | Check the observed count against `occurs` or the annotation condition. For Scan AST, check whether `separate` changes the count. |
 | YAML message or `require` origin missing from the report | Origins inside any `.rules/` directory are excluded from reports; use a non-`.rules` `rules_dir` (such as `.checks`) to see them. |
 
