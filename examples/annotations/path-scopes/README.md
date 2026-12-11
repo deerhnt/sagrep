@@ -1,7 +1,7 @@
 # Annotation Path Scopes
 
 Run from the `sagrep` project directory (the directory containing `pyproject.toml`).
-Install the checkout with `python -m pip install -e .` and confirm that
+Install the checkout with `pip install -e .` and confirm that
 `ast-grep --version` works. [Installation guide](../../../docs/getting-started.md#install)
 
 Run each case separately so a shell's stop-on-error setting does not skip the
@@ -34,7 +34,7 @@ and run `python -m sagrep --config yaml.json --json`. Expect the same counts
 with finding paths starting at `../target/`.
 
 For an automated check, install the test extra with
-`python -m pip install -e ".[test]"` and run from the `sagrep` project directory.
+`pip install -e ".[test]"` and run from the `sagrep` project directory.
 
 ```console
 python -m pytest tests/test_examples_layout.py -q -k path_scopes

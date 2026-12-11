@@ -10,15 +10,26 @@ Annotations support `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Jav
 
 ## Install
 
-From a checkout of the `sagrep` repository, install Python 3.10 or later and run:
+With Python 3.10 or later, install sagrep from PyPI:
 
 ```console
-$ python -m pip install .
+$ pip install sagrep
+```
+
+If `ast-grep` is already on your `PATH`, you can install the published sagrep CLI from PyPI with uv:
+
+```console
+$ uv tool install sagrep
+```
+
+Check the installed commands:
+
+```console
 $ sagrep --version
 $ ast-grep --version
 ```
 
-The current release prints `sagrep 0.9.0`; `sagrep -v` is equivalent. For an editable development installation with test dependencies, use `python -m pip install -e ".[test]"` instead.
+`sagrep --version` prints the installed version. `sagrep -v` is equivalent.
 
 pip installs `ast-grep-cli` with sagrep. With pip's default upgrade strategy, an
 existing `ast-grep-cli` in the same Python environment is kept if it meets the
@@ -149,11 +160,7 @@ The following examples use the included sample projects from the repository root
 
 ### Try Scan
 
-Install sagrep from a checkout, then run these commands from the **sagrep project directory** (the directory containing `pyproject.toml`).
-
-```console
-$ python -m pip install .
-```
+Follow the [installation instructions](#install), then run these commands from the **sagrep project directory** (the directory containing `pyproject.toml`).
 
 These commands use the included [basic examples](../examples/basics/). Each sample contains its own `sag-config.json`, `sgconfig.yml`, and source files. A Scan can write generated rules to the sample's `.gen/` directory; copy a sample first if you want to keep the checkout untouched.
 

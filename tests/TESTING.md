@@ -278,7 +278,7 @@ Batch tests check shared discovery, fresh inventories, scopes, directive results
 and path-resolution limits. Loading tests check lazy imports, language overrides,
 concurrent loading, and dialect mappings in fresh Python processes.
 
-Install dependencies with `python -m pip install -e .`. The pinned Tree-sitter
+Install dependencies with `pip install -e .`. The pinned Tree-sitter
 runtime and grammar packages are included; `tree-sitter-language-pack` is unnecessary.
 
 Shared language policy and compatibility:

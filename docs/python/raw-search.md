@@ -8,10 +8,9 @@ Use `sagrep.raw_search` from Python to find literal raw or regular expressions i
 
 ## Install and run the sample
 
-Install Python 3.10 or later and, from the repository root, install the project:
+Use Python 3.10 or later. Install sagrep from the checkout to use the source version required by this sample. Then run it from the sagrep project directory:
 
 ```console
-$ python -m pip install -e .
 $ python examples/extends/raw_search/raw_search.py
 ```
 
@@ -128,3 +127,5 @@ Each `SearchResult` has `rule` and `matches`. Each `SearchMatch` provides:
 | `lines` | Source lines covering the match. |
 
 `SearchResults` is an optional flat collection of `SearchResult` objects. Its `find_by_rule_id()` and `find_by_rule()` return the first matching group or `None`; `count_results()`, `count_matches()`, and `exists()` summarize it. It is not the return type of `search()`.
+
+For checkout setup and verification commands, see the [testing guide](../../tests/TESTING.md).

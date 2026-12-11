@@ -32,10 +32,21 @@ Explore [Advanced examples](https://sagrep.deerh.workers.dev/advanced-examples/)
 
 Install **Python 3.10 or later**. pip installs the **[ast-grep](https://ast-grep.github.io/) executable** with sagrep. sagrep also requires a compatible SCSS grammar wheel.
 
-Install sagrep from the `sagrep` project directory of a source checkout, then check the version:
+Install sagrep from PyPI:
 
 ```console
-$ python -m pip install .
+$ pip install sagrep
+```
+
+If `ast-grep` is already on your `PATH`, you can install the published sagrep CLI from PyPI with uv:
+
+```console
+$ uv tool install sagrep
+```
+
+Check the installed commands:
+
+```console
 $ sagrep --version
 $ ast-grep --version
 ```
@@ -515,7 +526,6 @@ See the [Skills guide](https://github.com/deerhnt/sagrep/blob/master/docs/skills
 
 - [src](src/) contains the `sagrep` and `sagrep_report` packages.
 - [docs](https://github.com/deerhnt/sagrep/blob/master/docs/README.md), [examples](https://github.com/deerhnt/sagrep/blob/master/examples/README.md), [advanced-examples](advanced-examples/README.md), and [skills](skills/) cover usage and runnable projects.
-- [Testing guide](tests/TESTING.md) covers setup, verification commands, and runnable examples.
 
 ## License
 
