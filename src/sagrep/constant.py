@@ -1,6 +1,6 @@
 """Shared package constants."""
 
-VERSION = "0.9.3"
+VERSION = "0.9.4"
 
 AST_GREP_BIN_PATH = "ast-grep"
 
