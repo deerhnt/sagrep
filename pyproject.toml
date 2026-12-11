@@ -5,20 +5,23 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "sagrep"
 dynamic = ["version"]
-description = "Lint and validate source code with AST engine rules, Raw engine rules, and annotations."
+description = "Lint, search, and validate source code with static analysis via ast-grep, regex rules, and annotations."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 keywords = [
-    "ast-grep", "lint", "validation", "static-analysis", "annotations", "tree-sitter",
-    "ast", "code-quality", "code-review",
-    "source-code", "html-report", "code-analysis", "source-code-analysis",
-    "ai-assisted-development", "ai-coding-assistant",
+    "ast-grep", "tree-sitter", "ast", "regex",
+    "linter", "lint", "linting", "static-analysis", "code-quality", "code-analysis",
+    "security", "sast",
+    "code-search", "code-review", "validation", "annotations",
+    "cli", "html-report",
+    "ai-coding", "agent-skills",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Console",
+    "Intended Audience :: Developers",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
     "Programming Language :: Python :: 3.10",
@@ -27,8 +30,10 @@ classifiers = [
     "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: 3.14",
     "Programming Language :: Python :: 3.15",
+    "Topic :: Security",
     "Topic :: Software Development :: Quality Assurance",
     "Topic :: Text Processing",
+    "Topic :: Utilities",
 ]
 
 dependencies = [
@@ -66,8 +71,10 @@ test = ["pytest>=8", "setuptools>=77.0.3"]
 release = ["build>=1.2", "twine>=6"]
 
 [project.urls]
+Homepage = "https://sagrep.deerh.workers.dev/"
 Repository = "https://github.com/deerhnt/sagrep"
 Documentation = "https://sagrep.deerh.workers.dev/"
+Issues = "https://github.com/deerhnt/sagrep/issues"
 
 [project.scripts]
 sagrep = "sagrep.cli:main"

@@ -18,13 +18,15 @@
 
 ![sagrep logo](https://github.com/deerhnt/sagrep/blob/master/docs/assets/sagrep_logo.png?raw=true)
 
-**sagrep is a lint and validation tool for source code.** It supports `Python`, `JavaScript`, `PHP`, `Go`, and other languages. Use AST patterns, text searches, or annotations to find unwanted code, check for required code, and set limits on matches. For example:
+**Lint, search, and validate source code with static analysis via [ast-grep](https://ast-grep.github.io/), regex rules, and annotations** (powered by **Tree-sitter**). Enforce code quality, security rules, and structural conventions across `Python`, `JavaScript`, `TypeScript`, `PHP`, `Go`, `Ruby`, `Java`, and other languages. Use AST patterns, raw text/regex searches, or syntax-scoped annotations to find unwanted code, verify required patterns, and set match-count limits. For example:
 
 > "This method must call `validate()`."
-> "Don't leave `print("debug")` in the code."
+> "Don't leave `print("debug")` or `eval()` in production code."
 > "`emit()` may be called at most twice."
 
-Save the requirement as a YAML rule or declare it in an annotation, then run a Scan on every change. For a one-off search, pass an AST or text condition on the command line. sagrep shows **what it found and where**, in the terminal, in CI, or in a browser report.
+Save checks as YAML rules or declare them in annotations, then run a Scan locally, in CI, or from AI coding agents (such as Claude Code and Codex via bundled Agent Skills). For a one-off code search, pass an AST or raw text condition on the command line. sagrep shows **what it found and where**, in the terminal, as JSON for automation, or in an interactive HTML report.
+
+Explore [Advanced examples](https://sagrep.deerh.workers.dev/advanced-examples/) for ready-to-run, production-like projects covering security hardening, frontend checks, code quality, and structural patterns.
 
 ## Requirements and installation
 
@@ -311,7 +313,7 @@ rule:
   pattern: print($A)
 ```
 
-AST is the default engine. The [basic Raw rule](https://github.com/deerhnt/sagrep/blob/master/examples/basics/raw/.rules/check.yml) sets `engine: raw` and uses a literal `pattern`. Raw rules also accept `regex`. Choose a guide to[write AST rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/ast.md) or [write Raw rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/raw.md). For directives that apply to selected files, see [YAML Annotations](#yaml-annotations).
+AST is the default engine. The [basic Raw rule](https://github.com/deerhnt/sagrep/blob/master/examples/basics/raw/.rules/check.yml) sets `engine: raw` and uses a literal `pattern`. Raw rules also accept `regex`. Choose a guide to [write AST rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/ast.md) or [write Raw rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/raw.md). For directives that apply to selected files, see [YAML Annotations](#yaml-annotations).
 
 ## Annotations
 
@@ -493,21 +495,26 @@ See the [documentation index](https://github.com/deerhnt/sagrep/blob/master/docs
 
 The [example catalog](https://github.com/deerhnt/sagrep/blob/master/examples/README.md) groups runnable projects by rules, annotations, configuration, and Python usage. Each sample explains its inputs, command, and expected result.
 
-For larger, production-like projects, use the [advanced examples](advanced-examples/README.md). They cover span limits, required comments, CSS and Tailwind policies, frontend quality, Python correctness, Java lifecycle checks, Python annotations, occurrence gates, and ticketed TODO workflows.
+For larger, production-like projects, use the [advanced examples](advanced-examples/README.md). They are organized into four areas:
+
+- **Security (`security/`):** OWASP and hardening checks for PHP, Node.js/Express, Python (Flask/FastAPI), Ruby on Rails, Nginx, Apache, and leftover debug/environment exposure.
+- **Frontend (`frontend/`):** browser JS/TS security (DOM XSS, `postMessage`, Web Storage, CSP), React/TSX quality, CSS policy, and Tailwind CSS allow-lists.
+- **Quality (`quality/`):** Python correctness, PHP correctness, and Java/Spring lifecycle checks.
+- **Patterns (`patterns/`):** AST span limits, required comments, occurrence gates (`occurs`), Python annotations, and ticketed TODO workflows.
 
 ## Skills
 
-sagrep includes two skills for AI coding assistants. The skills explain how to use the CLI and verify findings while working in a codebase.
+sagrep includes two **Agent Skills** for AI coding tools such as **Claude Code**, **Codex**, and GitHub Copilot. Combined with `--json` output and deterministic exit codes, they let AI agents run static analysis, security checks, and structural code searches, then verify fixes directly.
 
-- [sagrep](skills/sagrep/SKILL.md) covers running scans, interpreting reports, and configuring projects.
-- [sagrep-rule](skills/sagrep-rule/SKILL.md) helps you write and validate YAML rules and annotations.
+- [sagrep](skills/sagrep/SKILL.md) covers running scans, direct AST/raw searches, interpreting JSON reports, and configuring projects.
+- [sagrep-rule](skills/sagrep-rule/SKILL.md) helps you author and validate YAML AST/Raw rules, `occurs` gates, and annotations.
 
 See the [Skills guide](https://github.com/deerhnt/sagrep/blob/master/docs/skills.md) for example requests and when to use each skill.
 
 ## Project layout
 
 - [src](src/) contains the `sagrep` and `sagrep_report` packages.
-- [docs](https://github.com/deerhnt/sagrep/blob/master/docs/README.md), [examples](https://github.com/deerhnt/sagrep/blob/master/examples/README.md), and [skills](skills/) cover usage.
+- [docs](https://github.com/deerhnt/sagrep/blob/master/docs/README.md), [examples](https://github.com/deerhnt/sagrep/blob/master/examples/README.md), [advanced-examples](advanced-examples/README.md), and [skills](skills/) cover usage and runnable projects.
 - [Testing guide](tests/TESTING.md) covers setup, verification commands, and runnable examples.
 
 ## License

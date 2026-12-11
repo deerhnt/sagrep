@@ -53,7 +53,7 @@ def test_distribution_metadata(distribution_dir: Path) -> None:
         metadata = Parser().parsestr(archive.read(metadata_path).decode("utf-8"))
         assert metadata["Name"] == "sagrep"
         assert metadata["Version"] == VERSION
-        assert metadata["Summary"] == "Lint and validate source code with AST engine rules, Raw engine rules, and annotations."
+        assert metadata["Summary"] == "Lint, search, and validate source code with static analysis via ast-grep, regex rules, and annotations."
         assert metadata["Description-Content-Type"] == "text/markdown"
         assert metadata["License-Expression"] == "MIT"
         assert metadata.get_all("License-File") == ["LICENSE"]
