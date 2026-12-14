@@ -1,0 +1,32 @@
+base:
+  files: [source/notes.txt]
+---
+id: fuzzy-insertion
+engine: raw
+severity: info
+message: Match color with at most one inserted letter.
+regex: '\b(?:color){i<=1:[a-z]}\b'
+---
+id: fuzzy-deletion
+engine: raw
+severity: info
+message: Match color with at most one deleted letter.
+regex: '\b(?:color){d<=1}\b'
+---
+id: fuzzy-substitution
+engine: raw
+severity: info
+message: Match color with at most one substituted character.
+regex: '\b(?:color){s<=1:[0-9a-z]}\b'
+---
+id: fuzzy-any-error
+engine: raw
+severity: warning
+message: Match color with at most one edit of any type.
+regex: '\b(?:color){e<=1:[0-9a-z]}\b'
+---
+id: fuzzy-typo-auth
+engine: raw
+severity: warning
+message: Review possible typo of authentication.
+regex: '\b(?:authentication){e<=1:[A-Za-z]}\b'

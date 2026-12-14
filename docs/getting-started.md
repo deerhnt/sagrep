@@ -4,7 +4,7 @@
 
 Check code in multiple languages against your team's rules. Run a Scan to collect findings from across the project in one report.
 
-Use Scan to apply reusable YAML rules and annotations across a project, or Direct Run to evaluate one AST or text condition. sagrep reports the resulting findings for review or automation.
+Use Scan to apply reusable YAML rules and annotations across a project, or Direct Run to evaluate one condition with the AST engine for code structure or the Raw engine for file text. sagrep reports the resulting findings for review or automation.
 
 Annotations support `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`. See [annotation languages](languages.md#annotation-language-names-and-extensions) for names, extensions, and scope differences. AST language support depends on the installed ast-grep; text search does not require a language selection.
 
@@ -116,7 +116,7 @@ Each finding also includes the rule ID and matched location. Scan writes generat
 
 ## Missing Scan configuration
 
-If built-in settings fit your project, `sagrep --ignore-config` skips JSON loading and creation. Native `sgconfig.yml` is still needed, and missing YAML can be created after confirmation. See [Scan without JSON settings](workflows/scan.md#scan-without-json-settings). The ordinary JSON-backed setup flow follows.
+If built-in settings fit your project, `sagrep --ignore-config` skips JSON loading and creation. Native `sgconfig.yml` is still needed, and missing YAML can be created after confirmation. See [Scan with default settings](workflows/scan.md#scan-with-default-settings). The ordinary JSON-backed setup flow follows.
 
 For Scan, you can point sagrep at a source project before creating its setup files. For example, from the directory containing your project:
 

@@ -10,6 +10,10 @@ class SaGrepNotFoundError(SaGrepError):
     """The ast-grep executable could not be located or invoked."""
 
 
+class SaGrepGrammarMissingError(SaGrepError):
+    """A required Tree-sitter grammar package is not installed."""
+
+
 class SaGrepExecutionError(SaGrepError):
     """ast-grep ran but exited with an error not related to findings.
 

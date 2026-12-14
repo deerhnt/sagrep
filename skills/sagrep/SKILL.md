@@ -22,11 +22,10 @@ configuring `sag-config.json` and `sgconfig.yml`.
 
 ## Choose a mode
 
-- **Scan (configured linting):** Omit `--run` to evaluate reusable AST rules, Raw rules, and
+- **Scan (configured linting):** Omit Direct Run flags to evaluate reusable AST rules, Raw rules, and
   YAML/Comment Annotations across configured source roots.
 - **Direct Run (one-off search):** Evaluate one command-line condition without loading rule YAML,
-  processing annotations, applying `occurs`, or writing `.gen/`. Prefer **Run AST mode** (`--run` /
-  `--run=ast`) for code; use **Run Raw mode** (`--run=raw`) only when AST cannot express the search.
+  processing annotations, applying `occurs`, or writing `.gen/`. Prefer **AST** (`--ast`) for code structure. Use **Raw** (`--raw`) for text and regex searches.
 
 `sagrep` and `python -m sagrep` use the same CLI. Scan and Run AST mode require the separate
 `ast-grep` executable; Run Raw mode uses `sagrep` alone. Both modes automatically exclude matches and
@@ -35,7 +34,7 @@ targets or `--gitignore=0`.
 
 Shared options across Scan and Direct Run:
 
-- `--json` (`--json=pretty` for indented) emits JSON on stdout; `--write=FILE` writes the report to a file.
+- `-j` or `--json` (`-j=pretty` for indented) emits JSON on stdout; `--output=FILE` writes the report to a file.
 - `--find` filters candidate source files; see [Find selection](references/find-selection.md).
 
 ## Scan
@@ -75,16 +74,16 @@ greet("world")
 ### Run AST mode (preferred)
 
 ```sh
-sagrep --run --pattern='print($A)' example.py --json
-sagrep --run --pattern='$FUNC("world")' . --json
-sagrep --run=ast -l Python -k call example.py --json
+sagrep --ast --pattern='print($A)' example.py --json
+sagrep --ast --pattern='$FUNC("world")' . --json
+sagrep --ast -l Python -k call example.py --json
 ```
 
 - The first finds `print(name)`. The second searches the current directory for calls with the
   argument `"world"`. The third finds Python call nodes by kind.
 - Use `-p, --pattern` for a structural pattern or `-k, --kind` for a node kind.
   Use `--selector KIND` with a pattern to select the node inside its context.
-- `-l, --lang` is a `--run=ast` option and defaults to `auto`. Set it explicitly for
+- `-l, --lang` is an AST option and defaults to `auto`. Set it explicitly for
   kind searches on ast-grep releases that lack `run --kind`.
 - Single-quote patterns so the shell does not expand `$A` / `$$$ARGS`.
 
@@ -93,12 +92,19 @@ sagrep --run=ast -l Python -k call example.py --json
 Use for comments, strings, config or data files, and non-code text.
 
 ```sh
-sagrep --run=raw --pattern=Needle example.py --json
-sagrep --run=raw --regex='(?i)\bneedle\b' example.py --json
+sagrep --raw --pattern=Needle example.py --json
+sagrep --raw --regex='(?i)\bneedle\b' example.py --json
+
+# Extended regex
+sagrep --raw --regex='host\s*=\s*\K"[^"]+"' config.ini --json
+sagrep --raw --regex='\b(?:color){e<=1:[0-9a-z]}\b' notes.txt --json
 ```
 
-- Requires exactly one of `--pattern` (literal, case-sensitive) or `--regex` (Python `regex`,
-  supports inline flags such as `(?im)`).
+- Requires exactly one of `--pattern` (literal, case-sensitive) or `--regex` (Python's third-party
+  `regex` package, not stdlib `re`). Supports inline flags (`(?ims)`) plus extended features:
+  variable-length lookbehind, Unicode properties (`\p{...}`), `\K`, recursion (`(?R)`), possessive
+  quantifiers (`++`, `*+`), and fuzzy matching (`{i<=N}`, `{d<=N}`, `{s<=N}`, `{e<=N}`; restrict the
+  edit class such as `{e<=1:[A-Za-z]}` to avoid matching spaces/punctuation).
 - `--lang`, `--kind`, and `--selector` are invalid, and `/pattern/i` annotation delimiters are
   treated as literal regex characters.
 

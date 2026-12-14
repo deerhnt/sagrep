@@ -1,74 +1,28 @@
-# Scan Setup
+# Scan
 
 [Documentation](../README.md) / Workflows
 
-Use a Scan project when you want a repeatable set of rules and annotations. This guide explains the files you maintain and how to generate and reuse rules. For exact JSON defaults and path bases, use [JSON Configuration](../configuration/config.md). For individual option spelling, see [CLI Options](../configuration/cli.md); for direct commands without a project, see [Direct Run](run.md).
+Scan is the default workflow when you omit Direct Run flags. Use it for repeatable checks in local development, code review, and CI. A single Scan can run saved AST and Raw rules, evaluate annotations, and combine their findings in one report. See [Workflows and engines](overview.md) for how Scan differs from Direct Run.
 
-In a typical Scan project, `sag-config.json` selects source paths and the rule environment. The native `sgconfig.yml` points ast-grep to the generated rules. Put your reusable checks in authored [AST rule](../rules/ast.md) or [Raw rule](../rules/raw.md) files. Use [YAML Annotations](../annotations/yaml.md) to declare directives for selected files or [Comment Annotations](../annotations/comments.md) to declare them next to the code.
+## How a Scan runs
 
-## Workflows and engines
+1. **Load project settings.** `sag-config.json` sets `scan_paths` (where to search), `env_path` (where Common rules and generated rules live), and `sgconfig_path` (which native ast-grep configuration to use). The native `sgconfig.yml` points `ruleDirs` at the generated rule directory. See [JSON configuration](../configuration/config.md) for defaults and path bases.
+2. **Find rules and select source files.** Put shared rules in the environment's `.rules/` and source-local rules in a `.rules/` directory beside the code. Use `--rule-filter` to choose which rules and annotations run, and `--find` to narrow the candidate files. See [file and rule filters](../search/filtering.md).
+3. **Generate and evaluate.** Scan generates native AST rules in `.gen/` and passes them to ast-grep. Raw rules search selected file contents directly. YAML and Comment Annotations evaluate their own scopes; an `apply` directive selects an AST component. See [rule generation and reuse](#generate-edit-and-reuse-rules) and [annotations](../annotations/overview.md).
+4. **Read the report.** Scan combines findings in one report. Error findings cause exit `1`. A completed Scan with only warnings, info, or hints exits `0`. Use `--json` for automation, and check stderr if the command exits `1` without producing a report. See [reports and exit codes](../reports/output.md).
 
-Choose the workflow by where the condition comes from. **Scan** loads project rules and looks for annotations. **Direct Run** takes one AST or Raw condition on the command line. Use `--run` or `--run=ast` for AST, and `--run=raw` for Raw. An optional `--config` in Direct Run can supply target and report settings. The condition still comes from the command line.
+## Choose rules for each engine
 
-```mermaid
-%%{init: {"flowchart": {"defaultRenderer": "elk"}, "elk": {"mergeEdges": false, "nodePlacementStrategy": "NETWORK_SIMPLEX", "considerModelOrder": "NODES_AND_EDGES"}}}%%
-flowchart LR
-    Scan["Scan"]
-    Direct["Direct Run"]
+Scan selects an engine **per rule**, so a project can use both engines in the same run.
 
-    subgraph Engines["Engines"]
-        AST["AST engine (ast-grep)"]
-        Raw["Raw engine"]
-    end
+- An [AST rule](../rules/ast.md) defaults to `engine: ast` and puts its structural condition under `rule`.
+- A [Raw rule](../rules/raw.md) sets `engine: raw` and puts `pattern` or `regex` at the top level.
 
-    subgraph Annotations["Annotations"]
-        YamlAnn["YAML Annotation"]
-        CommentAnn["Comment Annotation"]
-        Ann["Annotation evaluation"]
-    end
+See the [engine comparison](overview.md#choose-a-search-engine) for what each engine matches.
 
-    Report["Findings report"]
+Annotations run during Scan. Their text checks use syntax-aware scopes, while `apply` selects an AST component. See [Annotations](../annotations/overview.md) for the available directives.
 
-    Scan -->|YAML AST rule| AST
-    Scan -->|YAML Raw rule| Raw
-    Direct -->|--run=ast| AST
-    Direct -->|--run=raw| Raw
-    AST --> Report
-    Raw --> Report
-
-    Scan --> YamlAnn
-    Scan --> CommentAnn
-    YamlAnn --> Ann
-    CommentAnn --> Ann
-    Ann --> Report
-
-    linkStyle 0,1,6,7 stroke:#10B981,stroke-width:2px,color:#34A355
-    linkStyle 2,3 stroke:#EA580C,stroke-width:2px,color:#E27A3B
-
-    classDef scan fill:#059669,stroke:#065F46,color:#FFFFFF
-    classDef direct fill:#EA580C,stroke:#9A3412,color:#FFFFFF
-    classDef evaluation fill:#1D4ED8,stroke:#1E3A8A,color:#FFFFFF
-    classDef result fill:#EDE9FE,stroke:#7C3AED,color:#4C1D95
-    classDef annotation fill:#CCFBF1,stroke:#0F766E,color:#042F2E
-
-    class Scan scan
-    class Direct direct
-    class AST,Raw,Ann evaluation
-    class Report result
-    class YamlAnn,CommentAnn annotation
-```
-
-
-| What you want to check | Where to define it | How it is evaluated |
-| --- | --- | --- |
-| A function call, expression, or nesting relationship | [YAML AST rule](../rules/ast.md), with `engine: ast` or the default engine | ast-grep matches parsed code using the rule's language and `rule` condition. |
-| A token, regular expression, or string in a comment or text file | [YAML Raw rule](../rules/raw.md), with `engine: raw` | sagrep's Raw engine searches the contents of the selected files. |
-| A requirement for selected files declared outside the source | [YAML Annotation](../annotations/yaml.md), under `dispatch` in a source-local Scan rule file | Dynamic directives search selected whole files using the declared language. |
-| A requirement beside the code it describes | [Comment Annotation](../annotations/comments.md), in a source comment | Dynamic directives use the resolved scope, such as a method, class, or file. |
-
-Annotations also have two other actions. `apply` (or `@apply` in a comment) selects a named AST component for the target file. Message directives such as `todo` add findings directly at their declaration. See the [annotation guide](../annotations/overview.md) for the directive syntax and examples.
-
-### Run a saved check
+## Run a saved check
 
 The basic Python sample saves `print($A)` as an AST rule named `no-debug-print`. From the sagrep project directory, run the sample's saved check.
 
@@ -95,11 +49,11 @@ Summary: 1 finding in 1 file
 Completed.
 ```
 
-The Scan reports the location as a Warning under `no-debug-print` and exits `0`. See the [rule file](../../examples/basics/ast/.rules/check.yml) and [sample walkthrough](../../examples/basics/ast/README.md) for the complete inputs and expected result.
+The Scan reports a Warning under `no-debug-print` and exits `0` because there are no errors. See the [rule file](../../examples/basics/ast/.rules/check.yml) and [sample walkthrough](../../examples/basics/ast/README.md) for the complete inputs and expected result.
 
 ## Missing configuration setup
 
-The following setup flow applies without `--ignore-config`. For JSON-free operation, use [Scan without JSON settings](#scan-without-json-settings).
+The following setup flow applies without `--ignore-config`. To use built-in defaults, see [Scan with default settings](#scan-with-default-settings).
 
 When Scan cannot find JSON settings or their referenced native YAML, it can propose the missing setup. Run `sagrep --config=PROJECT/` from your terminal, replacing `PROJECT/` with the directory you approve for inspection. Without `--config`, the approved search scope is the current directory.
 
@@ -132,21 +86,17 @@ Setup never invents authored rules. If no Common directory exists, approval crea
 
 `--dry-run` shows an inferable missing-setup proposal without prompting or writing, then exits 1. Non-interactive runs and reuse mode never create setup. If creation fails, Scan does not run; stderr identifies the failure and any configuration files already created. Existing files are never overwritten or automatically rolled back. To search a wider scope, explicitly select a wider `--config` directory; setup never expands to a parent on its own.
 
-## Scan without JSON settings
+## Scan with default settings
 
-Use `--ignore-config` when the built-in settings fit your project. Run from its root, with authored Common rules under `.sag/.rules/` or source-local Scan rules under `.rules/` directories:
+Use `--ignore-config` to scan the current directory with built-in settings and CLI overrides. Common rules belong in `.sag/.rules/`, source-local rules remain in `.rules/`, and generated rules go to `.sag/.gen/`.
 
 ```console
-$ sagrep --ignore-config --json
+$ sagrep --ignore-config
 $ sagrep --ignore-config --gitignore=0 --separate=0
 $ sagrep --ignore-config --dry-run
 ```
 
-This Scan uses cwd as the source root for AST, Raw, and Annotation routes. The environment is `.sag`, Common rules are `.sag/.rules`, and generated rules are `.sag/.gen`. Existing JSON, even malformed JSON, is not loaded or changed. Missing JSON is neither reported nor created. Other settings use their normal defaults and explicit CLI overrides.
-
-Native `sgconfig.yml` in cwd is still required and must point at the generated rules, normally `ruleDirs: [.sag/.gen]`. If missing, interactive Scan asks the usual confirmation question and creates only YAML plus needed setup directories after approval. A dry run previews missing YAML and exits 1 without writing; noninteractive use and `--no-rules-generation` cannot create it. If YAML exists but Common rules are missing, normal validation still reports that error.
-
-The flag is Scan-only and cannot be combined with `--config` or `--run`. There is no `--no-config` alias. JSON-backed Scan remains available for custom source roots, rule environments, and other project settings.
+The native `sgconfig.yml` must point to the generated rules. This Scan-only option cannot be combined with `--config` or `--run`. See [configuration defaults](../configuration/config.md) for setup and option details.
 
 ## Create the smallest Scan project
 
@@ -206,6 +156,21 @@ This reports one warning finding in one file and exits 0. It creates `.gen/` und
 
 Use `.rules/` for rules shared across the project. When adding YAML dispatch, put it in a source-owned location such as `source/.rules/dispatch.yml` and follow [YAML Annotations](../annotations/yaml.md). To enable source comments, set `no_annotations` to `false` and follow [Comment Annotations](../annotations/comments.md).
 
+### Run an AST rule and a Raw rule together
+
+Append this second YAML document to `.rules/checks.yml` in `scan-demo`:
+
+```yaml
+---
+id: setup-hello
+engine: raw
+severity: info
+message: Found the hello text.
+pattern: hello
+```
+
+Run the same Scan again. The report now contains one warning from the AST rule and one info finding from the Raw rule. Both match `source/sample.js`, and the Scan still exits 0. To run only the Raw rule, add `--rule-filter='^setup-hello$'` to the Scan command.
+
 ## Choose between the default and explicit environment layout
 
 The examples set `env_path: "."` so all setup files are visible together. If you omit it, the default environment directory is `.sag`: Common rules and generated output move under `.sag/.rules/` and `.sag/.gen/`. The native `sgconfig.yml` must point `ruleDirs` at the actual generated directory. For example, if `sgconfig.yml` stays at the project root, use:
@@ -246,10 +211,4 @@ If your native AST scan needs both plain and `./` path spellings, set `"legacy_p
 
 Suppose JSON sets `"use_gitignore": false`. Passing `--gitignore=1` enables filtering for that invocation; leaving the option out retains the JSON value. Similarly, `--separate=0` overrides JSON `separate` for native AST Scan only. JSON booleans are `true`/`false`, not the strings `"true"`/`"false"`.
 
-Output limits affect presentation, not how many matches a condition finds. `output_text_max` limits matched text; `output_lines_max` limits excerpt **characters**, despite its name. Set a nonpositive value to disable a limit. `output_excerpt_lines_max` is a positive integer, default 5, limiting text excerpt source lines with an unnumbered omission marker. It is configured in `sag-config.json`, also applies to explicitly configured Direct Run, and has no CLI option. JSON character shortening is unchanged. See [Reports](../reports/output.md#field-reference) before using excerpts as input to tools.
-
 `--rule-filter` selects rules and annotations; `--find` selects candidate source files for AST, Raw, and file-scoped annotations. See [Filter Source Files and Scan Rules](../search/filtering.md) for syntax, examples, and the corresponding JSON settings.
-
-## Direct Run settings are a smaller contract
-
-Direct Run reads JSON only with explicit `--config`, and consumes target paths, gitignore, and output limits. It does not load Scan rules, apply annotations, or generate rules. See [Direct target precedence](run.md#reuse-targets-from-configuration) for two executed examples. Use a Scan command when you intend to run authored YAML.

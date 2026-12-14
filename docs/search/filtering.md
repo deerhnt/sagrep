@@ -254,14 +254,14 @@ Completed.
 
 </details>
 
-For Run AST mode and Run Raw mode examples using `--find`, see [Direct Run](../workflows/run.md#filter-direct-run-targets).
+For examples of `--find` with both engines, see [Direct Run](../workflows/run.md#filter-direct-run-targets).
 
-Scan selects candidate source files once and shares that selection across AST, Raw, and file-scoped annotations. It still discovers rules from the original Scan roots. Run AST mode batches selected paths through GNU xargs; Run Raw mode searches them in-process and needs neither xargs nor ast-grep. A successful empty selection starts no search engine. A nonzero find exit, output on stderr, or malformed nonempty NUL-delimited output is an execution error.
+Scan selects candidate source files once and shares that selection across AST, Raw, and file-scoped annotations. It still discovers rules from the original Scan roots. The AST engine in Direct Run batches selected paths through GNU xargs; the Raw engine in Direct Run searches them in-process and needs neither xargs nor ast-grep. A successful empty selection starts no search engine. A nonzero find exit, output on stderr, or malformed nonempty NUL-delimited output is an execution error.
 
 ### find on Windows
 
 On Windows, `--find` and `find_opts` need GNU find, not the Windows system
-`find.exe`. Run AST mode batching also requires GNU xargs on `PATH`. Choose one
+`find.exe`. The AST engine in Direct Run batching also requires GNU xargs on `PATH`. Choose one
 of these approaches:
 
 - **Use Git Bash (recommended).** Run `find --version` and `xargs --version`
@@ -275,7 +275,7 @@ of these approaches:
   xargs.exe --version
   ```
 - **Set `find_bin_path`** to the GNU find executable. GNU xargs must still be
-  on `PATH` when Run AST mode batching is used.
+  on `PATH` when Direct Run batches files for the AST engine.
 
 Use `ast_grep_bin_path` to select ast-grep for native search. For both settings,
 relative paths resolve from the settings directory, omitted or null values use

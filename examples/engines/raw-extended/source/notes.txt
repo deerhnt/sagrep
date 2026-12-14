@@ -1,0 +1,4 @@
+Café API naïve
+alpha βήτα gamma
+color colour colr col0r
+authntication failed and authentication ok

@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) / Python runner
 
-Use `SagrepRunner` to lint source code from Python and work with the report as a dictionary. The runner uses the same rule and annotation workflow as the CLI. To search strings or files independently, use [Python raw search](raw-search.md).
+Use `SagrepRunner` to lint source code from Python and work with the report as a dictionary. The runner uses the same rule and annotation workflow as the CLI.
 
 ## Run a configured scan
 

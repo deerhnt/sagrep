@@ -6,10 +6,12 @@ from pathlib import Path
 from collections.abc import Callable
 from importlib import import_module
 from threading import RLock
+from types import ModuleType
 
 from tree_sitter import Language, Node
 
 from ..languages import language_name_for, source_language_name_for
+from ..shared.exceptions import SaGrepGrammarMissingError
 from .directive_syntax import ANNOTATION_MARKER_PATTERN
 
 
@@ -219,13 +221,25 @@ class LanguageConfigRegistry:
             method_parents=("class_body", "interface_body"),
         )
 
+    def _import_grammar(self, module_name: str) -> ModuleType:
+        """Import a grammar binding, converting its own missing-module error."""
+        try:
+            return import_module(module_name)
+        except ModuleNotFoundError as exc:
+            if exc.name != module_name:
+                raise
+            package_name = module_name.replace("_", "-")
+            raise SaGrepGrammarMissingError(
+                f"missing grammar package '{package_name}'. Install it with: pip install {package_name}"
+            ) from exc
+
     def _load_language(self, module_name: str, function_name: str = "language") -> Language:
         """Import only the requested grammar binding and construct its language."""
-        return Language(getattr(import_module(module_name), function_name)())
+        return Language(getattr(self._import_grammar(module_name), function_name)())
 
     def _load_scss_language(self) -> Language:
         """Adapt the SCSS binding's legacy pointer to the tree-sitter capsule API."""
-        pointer = import_module("tree_sitter_scss").language()
+        pointer = self._import_grammar("tree_sitter_scss").language()
         create_capsule = ctypes.PYFUNCTYPE(
             ctypes.py_object, ctypes.c_void_p, ctypes.c_char_p, ctypes.c_void_p,
         )(("PyCapsule_New", ctypes.pythonapi))

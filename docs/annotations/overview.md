@@ -10,9 +10,9 @@ Declare lint requirements beside source code or in YAML for selected files. Anno
 | Comment Annotation | `@...` in a recognized source comment | The resolved code scope for dynamic directives; the whole file for `@apply`. |
 | Ordinary Raw rule | A YAML rule with `engine: raw` | File text, including comments; see [Rule Filters and Counts](../rules/filters-and-counts.md). |
 
-Dynamic Annotation directives (`fire`, `require`, `deny`) search literal raw or a regex **within syntax-aware source content**. They are not native AST patterns: `emit($A)` is just literal raw to `@fire`, not a wildcard call. Use `apply` with an AST component when you need structural matching.
+Dynamic Annotation directives (`fire`, `require`, `deny`) search for literal text or a regex within parsed source. Sagrep excludes comments and qualifying Python docstrings. Ordinary strings remain searchable. The Raw engine searches the full file text, including comments. In an annotation, `emit($A)` matches those exact characters. Use `apply` to run a selected AST component for structural matching.
 
-For example, to require a `validate` reference inside one method, put `// @require: validate` inside that method. To check selected files without changing the source, use `require: validate` in a YAML dispatch. If the check needs to distinguish a call to `validate()` from other references to the same name, define a named AST component for the call and select it with `apply`. See [Workflows and engines](../workflows/scan.md#workflows-and-engines) for how these routes join the Scan report.
+For example, to require a `validate` reference inside one method, put `// @require: validate` inside that method. To check selected files without changing the source, use `require: validate` in a YAML dispatch. If the check needs to distinguish a call to `validate()` from other references to the same name, define a named AST component for the call and select it with `apply`. See [Workflows and engines](../workflows/overview.md) for how these routes join the Scan report.
 
 ```mermaid
 flowchart LR
@@ -137,7 +137,7 @@ Explicit count options appear in reported YAML and Comment findings. For example
 @fire: "/sample/i"
 ```
 
-The second and third forms match `sample` case-insensitively. The last Comment form searches for the literal raw `/sample/i`; quoting has different semantics in YAML, where the decoded `/sample/i` selects a regex. Inline flags alone do not select regex mode. Annotation regex uses Python `re`.
+The second and third forms match `sample` case-insensitively. The last Comment form searches for the literal text `/sample/i`; quoting has different semantics in YAML, where the decoded `/sample/i` selects a regex. Inline flags alone do not select regex mode. Annotation regex uses Python `re`.
 
 YAML dynamic directives count matches across selected files for each directive and language. Comment directives use a resolved method or class scope when supported, otherwise the whole file. Dynamic matching excludes comments and qualifying Python docstrings; ordinary Raw Search follows its own rules.
 

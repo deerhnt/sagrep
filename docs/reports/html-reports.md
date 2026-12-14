@@ -15,7 +15,7 @@ Open the [generated example](example.html) in a browser to see the report and it
 Run from the sagrep project directory:
 
 ```console
-$ sagrep --config=examples/configuration/report-metadata/ --json --write=result.json
+$ sagrep --config=examples/configuration/report-metadata/ --json --output=result.json
 $ sagrep-report result.json
 ```
 
@@ -31,10 +31,10 @@ You can also pipe the release-notes Scan directly into the converter:
 $ sagrep --config=examples/configuration/report-metadata/ --json | sagrep-report
 ```
 
-The resulting `report.html` displays **Release checks** and one warning. For a pipeline without project configuration, use this Run AST mode example:
+The resulting `report.html` displays **Release checks** and one warning. For a pipeline without project configuration, use this Direct Run example with the AST engine:
 
 ```console
-$ sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py --json | sagrep-report
+$ sagrep --ast --pattern='print($A)' examples/basics/ast/source/example.py --json | sagrep-report
 ```
 
 This creates `report.html` in the working directory. The report contains one Info finding at `examples/basics/ast/source/example.py:1:1`, with the source excerpt `print("debug")`. The converter writes the file without printing a success message. To confirm the file was created, run:
@@ -54,7 +54,7 @@ True
 The combined sample reports errors across several files and languages. The scan exits with status `1` because it found errors, but the JSON is still valid.
 
 ```console
-$ sagrep --config=examples/combined/ --json --write=combined.json
+$ sagrep --config=examples/combined/ --json --output=combined.json
 $ sagrep-report combined.json --output=combined.html
 ```
 

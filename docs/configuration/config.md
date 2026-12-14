@@ -13,11 +13,11 @@ Ordinary JSON-backed Scan uses two setup files:
 | `sag-config.json` | sagrep's source roots, rule environment, and report limits. | `{"env_path":".","scan_paths":["source"]}` |
 | `sgconfig.yml` | ast-grep's native project settings, pointing to generated rules. | `ruleDirs: [.gen]` |
 
-With `--ignore-config`, JSON is optional and never loaded or created. Scan uses cwd as its source root, `.sag` as its environment, and cwd's `sgconfig.yml` as native config. Native YAML remains required, normally with `ruleDirs: [.sag/.gen]`; missing YAML can still be created after terminal confirmation. Explicit CLI overrides apply; other settings retain defaults. The flag is Scan-only and cannot be combined with `--config`. See [defaults-only Scan](../workflows/scan.md#scan-without-json-settings).
+With `--ignore-config`, JSON is optional and never loaded or created. Scan uses cwd as its source root, `.sag` as its environment, and cwd's `sgconfig.yml` as native config. Native YAML remains required, normally with `ruleDirs: [.sag/.gen]`; missing YAML can still be created after terminal confirmation. Explicit CLI overrides apply; other settings retain defaults. The flag is Scan-only and cannot be combined with `--config`. See [defaults-only Scan](../workflows/scan.md#scan-with-default-settings).
 
 The settings file is not a place to paste an AST `rule` or an Annotation `dispatch`. Write those in `.yml` rule files. See the complete [three-language setup](../rules/ast.md#1-prepare-a-project).
 
-Relative `--config` paths start at the current working directory. A directory checks `sag-config.json`, then `.sag/sag-config.json`. JSON paths are relative to the settings file. Direct CLI targets and `--write` are relative to the invocation directory. Direct targets take precedence over configured `scan_paths`; without either, Direct Run searches the current directory. CLI targets are literal paths, not glob patterns.
+Relative `--config` paths start at the current working directory. A directory checks `sag-config.json`, then `.sag/sag-config.json`. JSON paths are relative to the settings file. Direct CLI targets and `--output` are relative to the invocation directory. Direct targets take precedence over configured `scan_paths`; without either, Direct Run searches the current directory. CLI targets are literal paths, not glob patterns.
 
 Without `--ignore-config`, CLI Scan checks only these default JSON locations or an explicit filename; it never discovers JSON/YAML recursively. Existing `sgconfig_path` references remain authoritative. Without JSON, YAML defaults to `sgconfig.yml` beside the proposed JSON. Missing selected files trigger a terminal confirmation before layout inference; approval permits creation. Library loading and Direct Run do not prompt or create configuration.
 
@@ -29,7 +29,7 @@ For the simple layout where both setup files and `env_path: "."` are at the proj
 
 | Value | Relative to |
 | --- | --- |
-| CLI `--config`, direct target paths, `--write` | The directory where the command runs. |
+| CLI `--config`, direct target paths, `--output` | The directory where the command runs. |
 | JSON `scan_paths`, `env_path`, `sgconfig_path` | The directory containing `sag-config.json`. |
 | Common AST/Raw rule `files` | The native `sgconfig.yml` directory. |
 | Scan rule / dispatch local `files`, such as `./sample.js` | The owning Scan source root. |

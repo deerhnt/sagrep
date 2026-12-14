@@ -62,13 +62,13 @@ Settings resolve in order: **built-in defaults -> `sag-config.json` -> explicit 
   globs) resolved from cwd and replace `scan_paths`; without either, Direct Run uses cwd:
 
   ```sh
-  sagrep --run --pattern='print($A)' --config=project/ --json
-  sagrep --run=raw --pattern=hello --config=project/ --json
+  sagrep --ast --pattern='print($A)' --config=project/ --json
+  sagrep --raw --pattern=hello --config=project/ --json
   ```
 
 | Value | Relative base |
 | --- | --- |
-| CLI `--config`, literal Direct Run `PATH` targets, `--write` | Invocation directory (cwd). |
+| CLI `--config`, literal Direct Run `PATH` targets, `--output` | Invocation directory (cwd). |
 | JSON `env_path`, `scan_paths`, `sgconfig_path`, `append_rules_paths`, `find_bin_path`, `ast_grep_bin_path` | Directory containing `sag-config.json` (or cwd with `--ignore-config`). |
 | Native `ruleDirs` and Common rule `files` / `ignores` | Directory containing `sgconfig.yml`. |
 | Source-local Scan rule and `dispatch` `files` / `ignores` (for example `./example.py` in `source/.rules/`) | Owning Scan source root (`source/`). |
@@ -76,7 +76,7 @@ Settings resolve in order: **built-in defaults -> `sag-config.json` -> explicit 
 ## JSON keys
 
 Use the exact JSON types below. Output format (`--json`, `--json=pretty`) and report file path
-(`--write`) are CLI-only options; do not add JSON keys for them.
+(`--output`) are CLI-only options; do not add JSON keys for them.
 
 | Key | Type and default | Scope / CLI override | Meaning |
 | --- | --- | --- | --- |

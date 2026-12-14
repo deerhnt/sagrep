@@ -18,13 +18,13 @@
 
 ![sagrep logo](https://github.com/deerhnt/sagrep/blob/master/docs/assets/sagrep_logo.png?raw=true)
 
-**Lint, search, and validate source code with static analysis via [ast-grep](https://ast-grep.github.io/), regex rules, and annotations** (powered by **Tree-sitter**). Enforce code quality, security rules, and structural conventions across `Python`, `JavaScript`, `TypeScript`, `PHP`, `Go`, `Ruby`, `Java`, and other languages. Use AST patterns, raw text/regex searches, or syntax-scoped annotations to find unwanted code, verify required patterns, and set match-count limits. For example:
+**Lint, search, and validate source code with static analysis via [ast-grep](https://ast-grep.github.io/), regex rules, and annotations**. Enforce code quality, security rules, and structural conventions across `Python`, `JavaScript`, `TypeScript`, `PHP`, `Go`, `Ruby`, `Java`, and other languages. Use structural searches with the [AST engine](#ast-engine-and-raw-engine), text or regex searches with the [Raw engine](#ast-engine-and-raw-engine), or syntax-scoped annotations to find unwanted code, verify required patterns, and set match-count limits. For example:
 
 > "This method must call `validate()`."
 > "Don't leave `print("debug")` or `eval()` in production code."
 > "`emit()` may be called at most twice."
 
-Save checks as YAML rules or declare them in annotations, then run a Scan locally, in CI, or from AI coding agents (such as Claude Code and Codex via bundled Agent Skills). For a one-off code search, pass an AST or raw text condition on the command line. sagrep shows **what it found and where**, in the terminal, as JSON for automation, or in an interactive HTML report.
+Save checks as YAML rules or declare them in annotations, then run a Scan locally, in CI, or from AI coding agents (such as Claude Code and Codex via bundled Agent Skills). For a one-off search, pass an AST engine or Raw engine condition on the command line. sagrep shows **what it found and where**, in the terminal, as JSON for automation, or in an interactive HTML report.
 
 Explore [Advanced examples](https://sagrep.deerh.workers.dev/advanced-examples/) for ready-to-run, production-like projects covering security hardening, frontend checks, code quality, and structural patterns.
 
@@ -51,7 +51,7 @@ $ sagrep --version
 $ ast-grep --version
 ```
 
-The executable must be on `PATH` or configured with `ast_grep_bin_path`.
+The `ast-grep` executable must be on `PATH` or configured with `ast_grep_bin_path`.
 
 ### Requirements and dependencies
 
@@ -65,12 +65,21 @@ The executable must be on `PATH` or configured with `ast_grep_bin_path`.
 pip installs Tree-sitter and the pinned grammar packages with sagrep. The `test`
 and `release` extras provide development tools. See the [dependency details](https://github.com/deerhnt/sagrep/blob/master/docs/getting-started.md#requirements-and-dependencies).
 
+## Why sagrep?
+
+* **Quick setup, no complex infrastructure:** Install via PyPI (`pip install sagrep`) and run immediately locally, in CI, or with AI agents—no daemons or heavy setup required.
+* **Flexible rule authoring:** Combine structural AST rules, text/regex searches, YAML rules, and inline code annotations (`@fire`, `@require`, `@deny`) to fit your workflow.
+* **Match count limits and shared rules:** In a Scan, flag when matches exceed a count limit, and share rule settings or patterns across files and languages.
+
+
 ## Table of Contents
 
 - [sagrep](#sagrep)
   - [Requirements and installation](#requirements-and-installation)
     - [Requirements and dependencies](#requirements-and-dependencies)
+  - [Why sagrep?](#why-sagrep)
   - [Table of Contents](#table-of-contents)
+  - [AST engine and Raw engine](#ast-engine-and-raw-engine)
   - [Supported languages](#supported-languages)
   - [How is this different from ast-grep?](#how-is-this-different-from-ast-grep)
   - [Try it](#try-it)
@@ -100,34 +109,66 @@ and `release` extras provide development tools. See the [dependency details](htt
   - [License](#license)
 
 
+## AST engine and Raw engine
+
+sagrep searches source code with two engines.
+
+- The **AST engine** parses source code into a syntax tree (AST) and matches its structure, using ast-grep. Use it when the meaning of the code matters, such as a function call, its arguments, or a call inside an `if`.
+- The **Raw engine** is a simple search engine that does no syntax parsing. It searches the characters in a file as they are, so you only write the text you are looking for. No language or AST pattern syntax is needed, and it works on any text file, including logs, configuration, and documentation.
+
+| | AST engine | Raw engine |
+| --- | --- | --- |
+| Searches by | Code structure | Raw text |
+| Condition | ast-grep condition, such as `print($A)` | Literal text (`pattern`) or Python `regex` (`regex`), including **fuzzy matching** |
+| Comments and strings | Code written inside them is not matched as code | Matched like any other text |
+| Language arg | Required | Not required |
+| YAML rule | `engine: ast` (default) | `engine: raw` |
+| Direct Run | `--ast` | `--raw` |
+
+For example, take this Python file:
+
+```python
+print("debug")
+print(
+    value
+)
+# print(old_value)
+```
+
+- The AST engine with the pattern `print($A)` matches the first two calls, even though the second spans several lines. It does not match the comment. `$A` stands for one argument.
+- The Raw engine with the literal pattern `print(` matches all three places, including the comment. A literal pattern is case-sensitive.
+
 ## Supported languages
 
 sagrep supports these languages:
 
 `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`.
 
-Check a mixed-language project in one Scan and review its findings in one report. When the same code pattern is valid in several languages, use `languages` to share an AST rule instead of writing separate rules. Use separate rules when syntax differs.
+Check a mixed-language project in one Scan and review its findings in one report. When the same code pattern is valid in several languages, use `languages` to share one AST rule instead of writing separate rules. Use separate rules when syntax differs.
 
-Language support varies by feature. AST language support depends on the installed ast-grep, and text searches work on text files without selecting a language. See [language names, extensions, and scope](https://github.com/deerhnt/sagrep/blob/master/docs/languages.md) for details.
+Language support varies by feature. With the AST engine, it depends on the installed ast-grep. The Raw engine works on any text file without selecting a language. See [language names, extensions, and scope](https://github.com/deerhnt/sagrep/blob/master/docs/languages.md) for details.
 
 ## How is this different from ast-grep?
 
 - **Match code with ast-grep.** For example, `emit($A)` finds calls with one argument.
 - **Check counts with sagrep.** Set `gt: 2` under `occurs` to report three or more matches across the files selected by the rule.
-- **Reuse YAML rules and settings.** Use `base` to share settings. Mark an AST rule with `component: true` so a YAML or Comment Annotation can select it with `apply`.
-- **Check file text in the same Scan.** A YAML Raw rule can flag a literal `TODO`.
+- **Reuse YAML rules and settings.** Use `base` to share settings. Mark an AST rule with `component: true` to make it a component. It then runs only where a YAML or Comment Annotation selects it with `apply`.
+- **Check file text in the same Scan.** A Raw rule can flag a literal `TODO`.
 
 See [How sagrep uses ast-grep](https://github.com/deerhnt/sagrep/blob/master/docs/why-sagrep.md#how-sagrep-uses-ast-grep) for the workflow and [YAML extensions](#yaml-extensions) for the settings.
 
 ## Try it
 
-Run the included Python example from the `sagrep` project directory. The sample already includes the settings and a YAML AST rule:
+Run the included Python example from the `sagrep` project directory. The sample already includes the settings and an AST rule:
 
 ```console
 $ cd examples/basics/ast/
 $ sagrep
+```
 
-// or specifying config
+Alternatively, stay in the project directory and specify the settings:
+
+```console
 $ sagrep --config=examples/basics/ast/
 ```
 
@@ -139,7 +180,7 @@ The complete source file is:
 print("debug")
 ```
 
-The YAML rule matches `print($A)`, where `$A` stands for one argument. The Scan exits `0`:
+The YAML rule matches `print($A)`, where `$A` stands for one argument. The Scan reports a warning and exits `0`, because warnings do not fail a Scan:
 
 ```text
 Result: PASSED (0 errors, 1 warning)
@@ -162,10 +203,12 @@ More examples: [Linting examples](https://github.com/deerhnt/sagrep/blob/master/
 
 ## How sagrep works
 
-- **Scan** runs saved YAML AST and Raw rules and evaluates YAML and Comment Annotations.
-- **Direct Run** takes one search condition from the command line. Use `--run` or `--run=ast` for a code pattern, or select the Raw engine for a text search.
+sagrep has two workflows. Both can use the AST engine and the Raw engine.
 
-Both modes use ast-grep for AST matching and sagrep's Raw engine for file text. Annotations are evaluated during Scan.
+- **Scan** runs the rules saved in YAML and evaluates YAML and Comment Annotations.
+- **Direct Run** takes one search condition from the command line. Use `--ast` for the AST engine or `--raw` for the Raw engine.
+
+Annotations are evaluated only during Scan.
 
 ```mermaid
 %%{init: {"flowchart": {"defaultRenderer": "elk"}, "elk": {"mergeEdges": false, "nodePlacementStrategy": "NETWORK_SIMPLEX", "considerModelOrder": "NODES_AND_EDGES"}}}%%
@@ -188,8 +231,8 @@ flowchart LR
 
     Scan -->|YAML AST rule| AST
     Scan -->|YAML Raw rule| Raw
-    Direct -->|--run=ast| AST
-    Direct -->|--run=raw| Raw
+    Direct -->|--ast| AST
+    Direct -->|--raw| Raw
     AST --> Report
     Raw --> Report
 
@@ -215,7 +258,7 @@ flowchart LR
     class YamlAnn,CommentAnn annotation
 ```
 
-See [Workflows and engines](https://github.com/deerhnt/sagrep/blob/master/docs/workflows/scan.md#workflows-and-engines) for what each check reads, how annotations choose a scope, and which workflow to start with.
+See [Workflows and engines](https://github.com/deerhnt/sagrep/blob/master/docs/workflows/overview.md) for what each check reads, how annotations choose a scope, and which workflow to start with.
 
 
 ## Run checks and search code
@@ -224,7 +267,7 @@ Run the examples from the `sagrep` project directory after [installing sagrep](#
 
 ### Scan: run saved checks
 
-Run Scan for repeatable checks in code review or CI. Scan is the default workflow. It reads project settings, selects source files, runs the applicable YAML AST rules, YAML Raw rules, and annotations, then combines their findings in one report.
+Run Scan for repeatable checks in code review or CI. Scan is the default workflow. It reads project settings, selects source files, runs the applicable AST rules, Raw rules, and annotations, then combines their findings in one report.
 
 The [Comment Annotation example](https://github.com/deerhnt/sagrep/tree/master/examples/basics/comment/) includes this source file:
 
@@ -266,20 +309,20 @@ For project setup and scanning without JSON settings, see the [Scan guide](https
 
 Use Direct Run to test a condition against source files.
 
-**Run AST mode:** Find `emit` calls. Bare `--run` is equivalent to `--run=ast`.
+**AST engine:** Find `emit` calls that have one argument.
 
 ```console
-$ sagrep --run --pattern='emit($A)' examples/engines/ast/source/calls.js
-$ sagrep --run=ast --pattern='emit($A)' examples/engines/ast/source/calls.js
+$ sagrep --ast --pattern='emit($A)' examples/engines/ast/source/calls.js
 ```
 
-**Run Raw mode:** Use `--run=raw` to search file contents with a literal pattern.
+**Raw engine:** Search file contents for the literal text `TODO`. For a regular expression, use `-e` or `--regex` instead of `--pattern` — Raw regex uses Python's `regex` package and supports extended features including fuzzy search (`{i,d,s,e}` edit constraints). Use `-j` or `--json` for JSON output.
 
 ```console
-$ sagrep --run=raw --pattern=TODO examples/basics/raw/source/example.txt
+$ sagrep --raw --pattern=TODO examples/basics/raw/source/example.txt
+$ sagrep --raw --regex='\b(?:color){e<=1:[0-9a-z]}\b' examples/engines/raw-extended/source/notes.txt
 ```
 
-The [Direct Run guide](https://github.com/deerhnt/sagrep/blob/master/docs/workflows/run.md) explains both modes and their options.
+See [Extended regex features](https://github.com/deerhnt/sagrep/blob/master/docs/rules/raw.md#extended-regex-features) for fuzzy matching (`i`, `d`, `s`, `e`) and other extended patterns. The [Direct Run guide](https://github.com/deerhnt/sagrep/blob/master/docs/workflows/run.md) explains both engines and their options.
 
 ### Filter: choose which rules run
 
@@ -291,15 +334,15 @@ Use `--find` to select source files by name, path, time, or size. The [file sele
 
 ## Rules and annotations
 
-A rule defines a reusable check: what to match, where it applies, and what message and severity to report. Use a YAML AST rule when the shape of the code matters. Use a YAML Raw rule when the characters themselves are the condition.
+A rule defines a reusable check: what to match, where it applies, and what message and severity to report. Use an AST rule when the structure of the code matters. Use a Raw rule when the characters themselves are the condition.
 
-An annotation declares a requirement for a particular source scope or set of files. It can check source content, opt in to a named AST rule, or add a note to the Scan report. For example, a rule can flag debug logging across a project, while an annotation can require a validation step in one method.
+An annotation declares a requirement for a particular source scope or set of files. It can check source content, run a selected AST component, or add a message to the Scan report. For example, a rule can flag debug logging across a project, while an annotation can require a validation step in one method.
 
 | Feature | Where to define it | Use it for |
 | --- | --- | --- |
-| **YAML AST rule** `engine: ast` | A YAML rule with an ast-grep condition | Find function calls or check that a call is inside an `if`. [AST rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/ast.md) |
-| **YAML Raw rule** `engine: raw` | A YAML rule with a literal or regex | Match comment markers, config values, or text in logs and docs. [Raw rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/raw.md) |
-| **YAML Annotation** | A `dispatch` declaration in a source-local Scan rule file | Check selected files or add a report message. [YAML guide](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/yaml.md) |
+| **AST rule** `engine: ast` | A YAML rule with an ast-grep condition | Find function calls or check that a call is inside an `if`. [AST rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/ast.md) |
+| **Raw rule** `engine: raw` | A YAML rule with `pattern` (literal) or `regex` | Match comment markers, config values, or text in logs and docs. [Raw rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/raw.md) |
+| **YAML Annotation** | A `dispatch` declaration in a Scan rule file | Check selected files or add a report message. [YAML guide](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/yaml.md) |
 | **Comment Annotation** | A source comment | Check the surrounding code scope or add a report message. [Comment guide](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/comments.md) |
 
 ## YAML rules
@@ -324,15 +367,37 @@ rule:
   pattern: print($A)
 ```
 
-AST is the default engine. The [basic Raw rule](https://github.com/deerhnt/sagrep/blob/master/examples/basics/raw/.rules/check.yml) sets `engine: raw` and uses a literal `pattern`. Raw rules also accept `regex`. Choose a guide to [write AST rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/ast.md) or [write Raw rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/raw.md). For directives that apply to selected files, see [YAML Annotations](#yaml-annotations).
+A rule without `engine` runs with the AST engine. The [basic Raw rule](https://github.com/deerhnt/sagrep/blob/master/examples/basics/raw/.rules/check.yml) sets `engine: raw` and uses a literal `pattern`. Raw rules also accept `regex`, and do not take `language` or `languages`.
+
+Note where `pattern` goes: under `rule` for the AST engine, and at the top level for the Raw engine.
+
+```yaml
+id: find-todo
+engine: raw
+severity: warning
+message: Resolve this TODO
+pattern: TODO
+```
+
+Choose a guide to [write AST rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/ast.md) or [write Raw rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/raw.md). For directives that apply to selected files, see [YAML Annotations](#yaml-annotations).
 
 ## Annotations
 
-Both annotation forms run during Scan. `require` and `deny` check for required or forbidden text in parsed source, `apply` selects an AST component, and `todo` and `warning` add messages. The [annotation overview](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/overview.md) explains each directive.
+Both annotation forms run during Scan. Their main directives are:
+
+| Directive | What it does |
+| --- | --- |
+| `fire` | Reports each match |
+| `require` | Reports when nothing matches |
+| `deny` | Reports each forbidden match |
+| `apply` | Runs a selected AST component |
+| `todo`, `warning` | Adds a message to the report |
+
+`fire`, `require`, and `deny` take literal text or a regular expression, but they are **not the Raw engine**: sagrep parses the source first and excludes comments (and qualifying Python docstrings) from the search. An AST pattern such as `emit($A)` is treated as plain text here. For structural matching, use `apply`. The [annotation overview](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/overview.md) explains each directive.
 
 ### YAML Annotations
 
-Declare a requirement centrally when it should apply to selected files without adding source comments. Put `dispatch` in a source-local Scan rule file. This [sample declaration](https://github.com/deerhnt/sagrep/blob/master/examples/basics/yaml/source/.rules/check.yml) forbids `return 1` in `example.py`:
+Declare a requirement centrally when it should apply to selected files without adding source comments. Write it under `dispatch` in a Scan rule file kept with the source. This [sample declaration](https://github.com/deerhnt/sagrep/blob/master/examples/basics/yaml/source/.rules/check.yml) forbids `return 1` in `example.py`:
 
 ```yaml
 dispatch:
@@ -376,7 +441,7 @@ YAML Annotations still run when Comment Annotations are disabled. See [YAML Anno
 
 ### Comment Annotations
 
-Place a requirement in a source comment to check the surrounding method, class, or file. In the [sample file](https://github.com/deerhnt/sagrep/blob/master/examples/annotations/comments/common/source/sample.js), this block precedes `run()`:
+Write a directive in a source comment to check the surrounding method, class, or file. In the [sample file](https://github.com/deerhnt/sagrep/blob/master/examples/annotations/comments/common/source/sample.js), this block precedes `run()`:
 
 ```javascript
 /*
@@ -391,31 +456,37 @@ run() {
 }
 ```
 
-Select the `require` directives to see the method and class findings:
+Here, `@fire` reports each `method-value` in `run()`, `@require` reports that `method-missing` is absent, and `@deny` reports `method-value` as forbidden. The `method-value` inside the string counts, because only comments and docstrings are excluded.
+
+Run only the `require` directives:
 
 ```console
 $ sagrep --config=examples/annotations/comments/common/ --rule-filter=@require
 ```
 
-The Scan exits `1` because `run()` has no `method-missing` text. The separate class requirement produces an Info finding. See the [complete report](https://github.com/deerhnt/sagrep/blob/master/docs/why-sagrep.md#write-the-requirement-next-to-the-code) and [Comment Annotations](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/comments.md) for scope and discovery.
+The Scan exits `1` because `run()` has no `method-missing` text. The sample file also has a class-level `@require(info): MISSING`, which produces an Info finding. See the [complete report](https://github.com/deerhnt/sagrep/blob/master/docs/why-sagrep.md#write-the-requirement-next-to-the-code) and [Comment Annotations](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/comments.md) for scope and discovery.
 
 ## YAML extensions
 
-[`occurs`](https://github.com/deerhnt/sagrep/blob/master/docs/rules/occurs.md) counts matches across the files a rule selects. To allow at most two matches, report a finding above two:
+sagrep adds these settings to YAML rules:
 
-```yaml
-occurs:
-  gt: 2
-```
+- [`occurs`](https://github.com/deerhnt/sagrep/blob/master/docs/rules/occurs.md) sets when to report, based on the total number of matches across the files a rule selects. For example, this allows up to two matches and reports when there are three or more:
 
-Use `base` to share settings, `languages` to reuse a pattern across languages, and `component: true` with annotation `apply` to run an AST rule where requested. The [shared YAML guide](https://github.com/deerhnt/sagrep/blob/master/docs/rules/yaml_extend.md) explains file selection and shared settings. See [AST components](https://github.com/deerhnt/sagrep/blob/master/docs/rules/ast.md#run-an-ast-rule-where-an-annotation-selects-it) for a reusable check.
+  ```yaml
+  occurs:
+    gt: 2
+  ```
+
+- `base` shares settings between rules. See the [shared YAML guide](https://github.com/deerhnt/sagrep/blob/master/docs/rules/yaml_extend.md), which also explains file selection.
+- `languages` reuses one pattern across several languages.
+- `component: true` defines an AST rule that runs only where an annotation selects it with `apply`. See [AST components](https://github.com/deerhnt/sagrep/blob/master/docs/rules/ast.md#run-an-ast-rule-where-an-annotation-selects-it).
 
 ## Result output
 
-sagrep prints a text report by default. `Result` shows whether the check passed, `Summary` shows the finding counts, and each finding shows its message and any available location. Run this Run AST mode search from the project directory:
+sagrep prints a text report by default. `Result` shows whether the check passed, `Summary` shows the finding counts, and each finding shows its message and any available location. For example, run this AST engine search from the project directory:
 
 ```console
-$ sagrep --run --pattern='emit(2)' examples/engines/ast/source/calls.js
+$ sagrep --ast --pattern='emit(2)' examples/engines/ast/source/calls.js
 ```
 
 ```text
@@ -439,10 +510,10 @@ The search exits `0`. Warnings also pass. An error finding or an execution error
 
 ### Save a text report
 
-Use `--write=FILE` to save the report. This command saves the same report to `report.txt` in the current directory:
+Use `-o FILE` or `--output=FILE` to save the report. This command saves the same report to `report.txt` in the current directory:
 
 ```console
-$ sagrep --run --pattern='emit(2)' examples/engines/ast/source/calls.js --write=report.txt
+$ sagrep --ast --pattern='emit(2)' examples/engines/ast/source/calls.js --output=report.txt
 ```
 
 ### Colored text output
@@ -493,7 +564,7 @@ See the [documentation index](https://github.com/deerhnt/sagrep/blob/master/docs
 | Rules | [Write AST rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/ast.md), [write Raw rules](https://github.com/deerhnt/sagrep/blob/master/docs/rules/raw.md), [select rules and count matches](https://github.com/deerhnt/sagrep/blob/master/docs/rules/filters-and-counts.md) |
 | Annotations | [Concepts and directives](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/overview.md), [YAML](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/yaml.md), [Comment](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/comments.md), [language names and extensions](https://github.com/deerhnt/sagrep/blob/master/docs/languages.md#annotation-language-names-and-extensions) |
 | Reports | [Report format and exit codes](https://github.com/deerhnt/sagrep/blob/master/docs/reports/output.md), [HTML reports](https://github.com/deerhnt/sagrep/blob/master/docs/reports/html-reports.md) |
-| Python integration | [Python runner](https://github.com/deerhnt/sagrep/blob/master/docs/python/runner.md), [Python raw search](https://github.com/deerhnt/sagrep/blob/master/docs/python/raw-search.md) |
+| Python integration | [Python runner](https://github.com/deerhnt/sagrep/blob/master/docs/python/runner.md) |
 
 ## Reference
 
@@ -517,8 +588,8 @@ For larger, production-like projects, use the [advanced examples](advanced-examp
 
 sagrep includes two **Agent Skills** for AI coding tools such as **Claude Code**, **Codex**, and GitHub Copilot. Combined with `--json` output and deterministic exit codes, they let AI agents run static analysis, security checks, and structural code searches, then verify fixes directly.
 
-- [sagrep](skills/sagrep/SKILL.md) covers running scans, direct AST/raw searches, interpreting JSON reports, and configuring projects.
-- [sagrep-rule](skills/sagrep-rule/SKILL.md) helps you author and validate YAML AST/Raw rules, `occurs` gates, and annotations.
+- [sagrep](skills/sagrep/SKILL.md) covers running scans, Direct Run searches with the AST engine and the Raw engine, interpreting JSON reports, and configuring projects.
+- [sagrep-rule](skills/sagrep-rule/SKILL.md) helps you author and validate AST and Raw rules, `occurs` gates, and annotations.
 
 See the [Skills guide](https://github.com/deerhnt/sagrep/blob/master/docs/skills.md) for example requests and when to use each skill.
 

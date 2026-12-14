@@ -39,9 +39,39 @@ without adding a file to `summary.files`.
   both keys expands each in mapping order.
 - **Direct Run / Annotations differ:** `--run=raw --regex` and Annotation `fire(regex)` execute only
   the regex condition without the extra raw-literal search.
-- **Regex engine:** Raw rules use Python's `regex` package (`(?i)`, `(?m)`, `(?s)`). Single-quote
+- **Regex engine:** Raw rules use Python's third-party `regex` package (not stdlib `re`), supporting
+  inline flags (`(?i)`, `(?m)`, `(?s)`) plus extended features: variable-length lookbehind
+  (`(?<=return\s+)`), Unicode properties (`\p{Lu}`, `\p{Greek}+`), match reset (`\K`), recursion
+  (`(?R)`), possessive quantifiers (`++`, `*+`), and fuzzy matching (`{i,d,s,e}`). Single-quote
   backslash-heavy expressions in YAML (`regex: '\ba\.b\b'`). Annotation regex uses Python `re`;
   native AST regex uses Rust `regex`.
+
+### Fuzzy matching (`i`, `d`, `s`, `e`)
+
+Python `regex` fuzzy constraints limit insertions (`i`), deletions (`d`), substitutions (`s`), or
+total edits (`e`). Always restrict the edit character class (e.g. `:[a-z]`, `:[0-9a-z]`) on `i`,
+`s`, and `e` so fuzzy edits do not consume adjacent spaces or punctuation:
+
+```yaml
+base:
+  files: [source/notes.txt]
+---
+id: fuzzy-insertion
+engine: raw
+regex: '\b(?:color){i<=1:[a-z]}\b'      # matches color, colour
+---
+id: fuzzy-deletion
+engine: raw
+regex: '\b(?:color){d<=1}\b'             # matches color, colr
+---
+id: fuzzy-substitution
+engine: raw
+regex: '\b(?:color){s<=1:[0-9a-z]}\b'    # matches color, col0r
+---
+id: fuzzy-any-error
+engine: raw
+regex: '\b(?:color){e<=1:[0-9a-z]}\b'    # matches color, colour, colr, col0r
+```
 
 ## Restrictions and scope
 

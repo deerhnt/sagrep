@@ -1,0 +1,41 @@
+base:
+  files: [source/code.js]
+---
+id: ext-variable-lookbehind
+engine: raw
+severity: info
+message: Function call directly after return with variable whitespace.
+regex: '(?<=return\s+)\w+\('
+---
+id: ext-recursive-parens
+engine: raw
+severity: info
+message: Balanced nested parenthesized argument list.
+regex: '\((?:[^()]++|(?R))*\)'
+---
+id: ext-possessive-string
+engine: raw
+severity: info
+message: Quoted string literal matched without backtracking.
+regex: '"(?:[^"\\]++|\\.)*"'
+---
+id: ext-match-reset-host
+engine: raw
+severity: error
+message: Avoid hardcoded host literals.
+files: [source/config.ini]
+regex: 'host\s*=\s*\K"[^"]+"'
+---
+id: ext-unicode-title-word
+engine: raw
+severity: info
+message: Title-cased Unicode word.
+files: [source/notes.txt]
+regex: '\p{Lu}\p{Ll}+'
+---
+id: ext-unicode-greek
+engine: raw
+severity: info
+message: Greek script word in notes.
+files: [source/notes.txt]
+regex: '\p{Greek}+'

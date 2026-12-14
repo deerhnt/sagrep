@@ -2,13 +2,13 @@
 
 [Documentation](../README.md) / Rule authoring
 
-Raw rules search literal strings and regular expressions in file contents. Use them for documentation, configuration, logs, and source tokens that should also match inside comments. Save rules when you want reusable scopes, messages, severity, and count conditions. For one-off searches, use [Run Raw mode](../workflows/run.md#literal-raw-search).
+The Raw engine searches literal text and regular expressions in file contents without parsing syntax. Use Raw rules for documentation, configuration, logs, and source tokens that should also match inside comments. Save rules when you want reusable scopes, messages, severity, and count conditions. For one-off searches, use the Raw engine in [Direct Run](../workflows/run.md#literal-raw-search).
 
 Use `severity: info`, `severity: warning`, `severity: error`, or `severity: hint`. Reports retain JSON `warning` and display text `Warning`; `hint` stays distinct from `info`. Error findings alone cause report failure.
 
 ## Write Raw rules
 
-Select Raw Search with `engine: raw`; `engine: ast` or omission selects AST.
+Set `engine: raw` and put `pattern` (case-sensitive literal text) or `regex` at the top level. Raw rules do not accept `language` or `languages`. An omitted `engine` selects the AST engine, where the condition belongs under `rule`. See [AST rules](ast.md).
 
 Follow the [sagrep installation guide](../getting-started.md#install) to run this example. Create `raw-demo` with the following four files. Scan creates `.gen/` when it runs.
 
@@ -118,7 +118,113 @@ regex: '(?i)token'
 
 This rule produces three findings on `notes.txt`: `pattern` finds uppercase `TOKEN`, the regex finds uppercase and lowercase, and the raw literal spelling `(?i)token` is absent. Overlapping results from the conditions are retained.
 
-For a bare `regex: a.b`, the raw literal spelling also occurs, so that rule returns **three** findings here: literal `a.b`, regex `a.b`, and regex `axb`. This behavior is part of the YAML Raw contract and also affects `occurs` counts. The tutorial's `\ba.b\b` expression has no raw literal occurrence and returns only its two regex matches. Run Raw mode's `--regex` executes one regex condition and does not add this literal search.
+For a bare `regex: a.b`, the raw literal spelling also occurs, so that rule returns **three** findings here: literal `a.b`, regex `a.b`, and regex `axb`. This behavior is part of the YAML Raw contract and also affects `occurs` counts. The tutorial's `\ba.b\b` expression has no raw literal occurrence and returns only its two regex matches. The Raw engine in Direct Run's `--regex` executes one regex condition and does not add this literal search.
+
+## Extended regex features
+
+Because the Raw engine uses Python's third-party [`regex`](https://pypi.org/project/regex/) package rather than the standard-library `re` module, both YAML Raw rules (`regex:`) and Direct Run (`--raw --regex`) support extended regular expression features not available in `re`.
+
+| Feature | Pattern | Example match | Use case |
+| --- | --- | --- | --- |
+| Variable-length lookbehind | `(?<=return\s+)\w+\(` | `compute(` in `return   compute(x)` | Match tokens preceded by variable whitespace or prefixes without including the prefix. |
+| Unicode properties | `\p{Lu}\p{Ll}+` | `Café` in `Café API naïve` | Match Unicode categories or scripts (such as `\p{Greek}+` or `\p{Cyrillic}+`). |
+| Match start reset (`\K`) | `host\s*=\s*\K"[^"]+"` | `"db.internal"` in `host = "db.internal"` | Report only the value span while requiring a preceding key. |
+| Recursive patterns | `\((?:[^()]++\|(?R))*\)` | `(a, inner(b, c))` in `call(a, inner(b, c))` | Match balanced nested delimiters such as function argument lists. |
+| Fuzzy matching | `\b(?:authentication){e<=1:[A-Za-z]}\b` | `authntication`, `authentication` | Find typos or near-matches within an edit-distance limit in docs or comments. |
+| Possessive quantifiers | `"(?:[^"\\]++\|\\.)*"` | `"a\"b"` in `const s = "a\"b";` | Avoid catastrophic backtracking on long or unterminated quoted strings. |
+
+### Fuzzy matching edit types (`i`, `d`, `s`, `e`)
+
+Fuzzy constraints in `regex` can limit insertions (`i`), deletions (`d`), substitutions (`s`), or total edits (`e`). Given the input `color colour colr col0r`:
+
+| Constraint | Type | Pattern | Matches |
+| --- | --- | --- | --- |
+| `i<=1` | Insertion (extra character) | `\b(?:color){i<=1:[a-z]}\b` | `color`, `colour` |
+| `d<=1` | Deletion (missing character) | `\b(?:color){d<=1}\b` | `color`, `colr` |
+| `s<=1` | Substitution (replaced character) | `\b(?:color){s<=1:[0-9a-z]}\b` | `color`, `col0r` |
+| `e<=1` | Any error (`i`, `d`, or `s`) | `\b(?:color){e<=1:[0-9a-z]}\b` | `color`, `colour`, `colr`, `col0r` |
+
+Restricting the edit character class (such as `:[a-z]` or `:[0-9a-z]`) keeps insertions and substitutions from consuming surrounding spaces or punctuation.
+
+### Direct Run CLI examples
+
+All of the patterns above work directly with `--raw --regex`:
+
+```console
+# Variable-length lookbehind, Unicode properties, \K, recursion, and possessive quantifiers
+$ sagrep --raw --regex='(?<=return\s+)\w+\(' examples/engines/raw-extended/source/code.js
+$ sagrep --raw --regex='\p{Lu}\p{Ll}+' examples/engines/raw-extended/source/notes.txt
+$ sagrep --raw --regex='host\s*=\s*\K"[^"]+"' examples/engines/raw-extended/source/config.ini
+$ sagrep --raw --regex='\((?:[^()]++|(?R))*\)' examples/engines/raw-extended/source/code.js
+$ sagrep --raw --regex='"(?:[^"\\]++|\\.)*"' examples/engines/raw-extended/source/code.js
+
+# Fuzzy matching: insertion (i), deletion (d), substitution (s), and any edit (e)
+$ sagrep --raw --regex='\b(?:color){i<=1:[a-z]}\b' examples/engines/raw-extended/source/notes.txt
+$ sagrep --raw --regex='\b(?:color){d<=1}\b' examples/engines/raw-extended/source/notes.txt
+$ sagrep --raw --regex='\b(?:color){s<=1:[0-9a-z]}\b' examples/engines/raw-extended/source/notes.txt
+$ sagrep --raw --regex='\b(?:color){e<=1:[0-9a-z]}\b' examples/engines/raw-extended/source/notes.txt
+$ sagrep --raw --regex='\b(?:authentication){e<=1:[A-Za-z]}\b' examples/engines/raw-extended/source/notes.txt
+```
+
+### YAML Raw rule examples
+
+The same expressions work in YAML Raw rules (wrap them in single quotes so YAML preserves backslashes):
+
+```yaml
+base:
+  files: [source/code.js]
+---
+id: ext-variable-lookbehind
+engine: raw
+severity: info
+message: Function call directly after return with variable whitespace.
+regex: '(?<=return\s+)\w+\('
+---
+id: ext-recursive-parens
+engine: raw
+severity: info
+message: Balanced nested parenthesized argument list.
+regex: '\((?:[^()]++|(?R))*\)'
+---
+id: ext-match-reset-host
+engine: raw
+severity: error
+message: Avoid hardcoded host literals.
+files: [source/config.ini]
+regex: 'host\s*=\s*\K"[^"]+"'
+---
+id: fuzzy-insertion
+engine: raw
+severity: info
+message: Match color with at most one inserted letter.
+files: [source/notes.txt]
+regex: '\b(?:color){i<=1:[a-z]}\b'
+---
+id: fuzzy-deletion
+engine: raw
+severity: info
+message: Match color with at most one deleted letter.
+files: [source/notes.txt]
+regex: '\b(?:color){d<=1}\b'
+---
+id: fuzzy-substitution
+engine: raw
+severity: info
+message: Match color with at most one substituted character.
+files: [source/notes.txt]
+regex: '\b(?:color){s<=1:[0-9a-z]}\b'
+---
+id: fuzzy-any-error
+engine: raw
+severity: warning
+message: Match color with at most one edit of any type.
+files: [source/notes.txt]
+regex: '\b(?:color){e<=1:[0-9a-z]}\b'
+```
+
+For a complete runnable project with all extended and fuzzy rules, see [examples/engines/raw-extended/](../../examples/engines/raw-extended/README.md).
+
+Note that extended `regex` syntax applies only to the Raw engine. AST rules use ast-grep's regex engine, and dynamic Annotations use Python's standard `re` module.
 
 ## Scope and count changes
 

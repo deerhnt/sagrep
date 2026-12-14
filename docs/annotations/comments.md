@@ -54,7 +54,7 @@ The first command was run against the checked-in sample. It produced **five find
 | `@require(info): MISSING` | `matched_text: ""`, location `origin` at line 2, severity `info` | The required value was missing; report the directive. |
 | `@deny(warning): TOKEN` | `matched_text: "TOKEN"`, location `match` at line 7, severity `warning` | The forbidden value was found; report its match. |
 
-The JSON messages include the resolved search scope: `Found raw "TOKEN" in "Example" class.`, `Required raw "MISSING" was not found in "Example" class.`, and `Disallowed raw "TOKEN" was found in "Example" class.` These markers precede the sample's `Example` class, so the resolver searches that class. A marker resolved to a method names that method instead. The Raw header also shows the scope, for example `[Warning] Annotation (@fire / method)`. Use `@fire` to highlight matches, `@require` to flag a missing match, and `@deny` to flag forbidden matches. An explicit count option changes when the directive reports; see [Dynamic directives](overview.md#dynamic-directives).
+The JSON messages include the resolved search scope: `Found raw "TOKEN" in "Example" class.`, `Required raw "MISSING" was not found in "Example" class.`, and `Disallowed raw "TOKEN" was found in "Example" class.` These markers precede the sample's `Example` class, so the resolver searches that class. A marker resolved to a method names that method instead. The text report header also shows the scope, for example `[Warning] Annotation (@fire / method)`. Use `@fire` to highlight matches, `@require` to flag a missing match, and `@deny` to flag forbidden matches. An explicit count option changes when the directive reports; see [Dynamic directives](overview.md#dynamic-directives).
 
 The second command produces an empty report and exits 0. It disables Comment processing, not YAML annotations.
 
@@ -137,7 +137,7 @@ If all you need is a message, no search pattern or AST component is required. `@
 
 ## When a comment appears to be ignored
 
-1. Check that the file is under a configured source root and has a recognized Annotation extension. A language for Run AST mode does not register a new Comment language.
+1. Check that the file is under a configured source root and has a recognized Annotation extension. A language for the AST engine in Direct Run does not register a new Comment language.
 2. Check `no_annotations` and `--no-annotations`. The CLI flag disables this route, including Comment messages and apply selection.
 3. Check the resolved scope and the count that triggers a finding. By default, `@require` stays silent if it finds a match, and `@deny` stays silent if it finds none.
 4. Check whether the value appears only in excluded comments/docstrings.

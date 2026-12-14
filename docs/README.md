@@ -8,12 +8,12 @@ sagrep checks code in many languages against your team's rules. Run checks acros
 
 sagrep checks code in languages including `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`. See [supported languages](languages.md) for annotation names, extensions, and scope differences.
 
-The installed ast-grep determines AST language support, which is not limited to the annotation catalog. Raw search needs no language selection. Share an AST rule across languages when its pattern is valid in each.
+The AST engine matches code structure using ast-grep, whose languages extend beyond the annotation catalog. The Raw engine searches file text without selecting a language. Share an AST rule across languages when its pattern is valid in each.
 
 - [Project README](../README.md) — what sagrep does and how to install it.
 - [Getting started](getting-started.md) — install sagrep and run your first scan.
 - [Supported languages](languages.md) — language support, extensions, and examples.
-- [Workflows and engines](workflows/scan.md#workflows-and-engines) — see how Scan and Direct Run use rules, annotations, and engines.
+- [Workflows and engines](workflows/overview.md) — see how Scan and Direct Run use rules, annotations, and engines.
 - [How sagrep uses ast-grep](why-sagrep.md#how-sagrep-uses-ast-grep) — see where AST matching fits into a Scan.
 - [Skills](skills.md) — use sagrep with an AI coding assistant.
 
@@ -39,17 +39,17 @@ Set up sagrep and choose command-line options.
 Run configured lint rules or search for a one-off pattern.
 
 - [Scan](workflows/scan.md) — run saved rules and annotations.
-- [Direct Run](workflows/run.md) — search for an AST pattern with `--run` or a text pattern with `--run=raw`.
+- [Direct Run](workflows/run.md) — search for an AST pattern with `--ast` or a text pattern with `--raw`.
 - [Filter files and rules](search/filtering.md) — select which files and rules to use.
 - [AST path compatibility](search/ast-path-compatibility.md) — configure path spelling for ast-grep.
 
 ## Rules
 
-Define reusable AST and raw-search rules.
+Define reusable YAML rules. Use `engine: ast` (the default) for structural matching or `engine: raw` for file text.
 
 - [AST rules](rules/ast.md) — match code by structure using ast-grep.
 - [Shared YAML settings](rules/yaml_extend.md) — select files, configure extensions, and share rule defaults.
-- [Raw rules](rules/raw.md) — search for literal raw or regular expressions.
+- [Raw rules](rules/raw.md) — search for literal text or regular expressions.
 - [Rule filters and counts](rules/filters-and-counts.md) — select which rules run and where.
 - [Match counts with `occurs`](rules/occurs.md) — configure count conditions for AST and Raw rules.
 
@@ -74,4 +74,3 @@ Read findings, interpret exit codes, or open an HTML report.
 Lint source code or search text from a Python program.
 
 - [Python runner](python/runner.md) — run configured rules and receive a report.
-- [Python raw search](python/raw-search.md) — search strings or files from Python.

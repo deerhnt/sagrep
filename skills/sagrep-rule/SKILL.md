@@ -64,7 +64,9 @@ Separate multiple YAML documents in one file with `---`. Each document has one s
   (`separate: true`).
 - **Raw (`engine: raw`):** Raw text search; `language`, `languages`, and `component` are rejected
   (though `base.languages` is safely ignored). Top-level `regex` runs **both** a raw-literal search
-  and a Python `regex` search, and both count toward `occurs`.
+  and a Python third-party `regex` search (supporting extended features: variable-length lookbehind,
+  `\p{...}`, `\K`, `(?R)`, possessive quantifiers, and fuzzy `{i,d,s,e}`; see
+  [Raw rules](references/rules-raw.md)), and both count toward `occurs`.
 - **Dynamic Annotations (`fire`, `require`, `deny`):** Syntax-scoped Python `re` or literal raw
   search (comments and qualifying Python docstrings excluded; strings searched; `$A` has no special
   meaning). Use `(regex)` or `/pattern/flags` for regex, and write count options for **when to
@@ -113,7 +115,7 @@ With Comment processing enabled in Scan, this reports an `error` origin at the m
    must match the generated `.gen` path).
 2. Choose the route above and read its reference before combining syntax or moving a pattern across
    AST, Raw, and Annotation engines. Prototype an AST pattern with
-   `sagrep --run --pattern='print($A)' FILE --json` before saving it as a rule. For ast-grep rule
+   `sagrep --ast --pattern='print($A)' FILE --json` before saving it as a rule. For ast-grep rule
    recipes (`pattern`, `kind`, `regex`, relational rules), see [ast-grep
    rules](references/ast-grep-rules.md).
 3. Write minimal conditions with clear `id`, `severity` (`error`, `warning`, `info`, `hint`), and

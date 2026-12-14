@@ -6,9 +6,9 @@ sagrep supports projects using languages such as `C++`, `Python`, `Rust`, and `T
 
 AST matching uses the languages supported by the installed ast-grep. Raw search works on text files without selecting a language. A shared AST rule can target several languages when its pattern is valid in each; use separate rules when syntax differs.
 
-## Run AST mode language detection
+## AST engine language detection in Direct Run
 
-Run AST mode uses `--lang=auto` by default. For example, `sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py` detects Python. Bare `--run` is equivalent to `--run=ast`. ast-grep detects languages from file extensions using its native rules. Specify `--lang=LANGUAGE` to select a language explicitly.
+The AST engine in Direct Run uses `--lang=auto` by default. For example, `sagrep --ast --pattern='print($A)' examples/basics/ast/source/example.py` detects Python. Bare `--run` is equivalent to `--run=ast`. ast-grep detects languages from file extensions using its native rules. Specify `--lang=LANGUAGE` to select a language explicitly.
 
 ## Annotation language names and extensions
 

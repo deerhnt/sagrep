@@ -5,13 +5,10 @@ Select cases: python -m pytest tests/test_dependency_injection.py -q -k compiler
 """
 
 import logging
-import importlib
-import importlib.util
 from inspect import Parameter, signature
 from pathlib import Path
 
 import pytest
-import regex
 
 from sagrep.annotation.comment_annotation import CommentAnnotationRuleExtractor, CommentDirectiveParser
 from sagrep.annotation.comment_markers import CommentMarkerDiscovery, CommentMarkerRouter
@@ -40,18 +37,10 @@ from sagrep.output_build.transformer import FindingConverter
 from sagrep.process.runner import SagrepRunner
 from sagrep.process.source_scanner import SourceScanner
 from sagrep.shared.parallel import ParallelRunner
-from sagrep.raw_search import PathSpec, SearchRule, RawSearcher
+from sagrep.raw_search import RawSearcher
 from sagrep.raw_search.matching import PositionResolver, RuleCompiler, RawMatcher
 from sagrep.raw_search.preparation import FileSelector, SearchInputBuilder
 from sagrep.raw_search.result_assembly import SearchResultAssembler
-
-
-@pytest.mark.parametrize("module_name", ["module", "parallel", "exceptions"])
-def test_shared_modules_replace_old_import_paths(module_name: str) -> None:
-    """Request: move common modules without compatibility -> only shared paths exist."""
-    module = importlib.import_module(f"sagrep.shared.{module_name}")
-    assert module.__name__ == f"sagrep.shared.{module_name}"
-    assert importlib.util.find_spec(f"sagrep.{module_name}") is None
 
 
 def test_shared_exception_preserves_top_level_export() -> None:
@@ -60,14 +49,6 @@ def test_shared_exception_preserves_top_level_export() -> None:
     from sagrep.shared.exceptions import SaGrepError as SharedSaGrepError
 
     assert SaGrepError is SharedSaGrepError
-
-
-def test_shared_types_replace_base_module() -> None:
-    """Request: move base.py to shared/types.py -> both aliases use the new path."""
-    module = importlib.import_module("sagrep.shared.types")
-    assert module.JsonObject == dict[str, object]
-    assert module.FindingRange == dict[str, dict[str, int]]
-    assert importlib.util.find_spec("sagrep.base") is None
 
 
 @pytest.fixture(params=[False, True])
@@ -219,21 +200,6 @@ def test_source_scanner_keeps_comment_discovery_disabled(tmp_path: Path) -> None
 def test_diagnostics_accepts_logger() -> None:
     logger = logging.Logger("supplied-diagnostics")
     assert Diagnostics(logger=logger)._logger is logger
-
-
-def test_injected_compiler_controls_file_and_memory_search(tmp_path: Path) -> None:
-    class ReplacementCompiler(RuleCompiler):
-        """Replace literal compilation to verify both public search routes use the dependency."""
-
-        def compile_rule(self, rule: SearchRule) -> regex.Pattern[str]:
-            return super().compile_rule(SearchRule("replacement"))
-
-    source = tmp_path / "source.txt"
-    source.write_text("replacement", encoding="utf-8")
-    searcher = RawSearcher(compiler=ReplacementCompiler())
-    rule = SearchRule("needle")
-    assert len(searcher.search_text("replacement", "memory.txt", [rule])[0].matches) == 1
-    assert len(searcher.search([PathSpec(("*.txt",), (rule,))], tmp_path)[0][0].matches) == 1
 
 
 def test_context_dependencies_remain_required() -> None:

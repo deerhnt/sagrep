@@ -150,7 +150,7 @@ The result has **five findings in two files**:
 
 The AST component definition appears in [Apply components](overview.md#apply-components). Files generated under this sample's `.gen/` are executable AST rules; the authored dispatch remains the input you maintain.
 
-Dynamic result messages identify the directory searched. A positive result can read `Found raw "TOKEN" in path "source/".` A regex result names the regex in the same way. A zero-match result also retains its configured directory scope; when several directories are configured, the message lists each distinct directory, such as `Required raw "MISSING" was not found in paths "src/a/", "src/b/".` The Raw title identifies YAML dynamic results with `/ yaml`.
+Dynamic result messages identify the directory searched. A positive result can read `Found raw "TOKEN" in path "source/".` A regex result names the regex in the same way. A zero-match result also retains its configured directory scope; when several directories are configured, the message lists each distinct directory, such as `Required raw "MISSING" was not found in paths "src/a/", "src/b/".` The text report header identifies YAML dynamic results with `/ yaml`.
 
 For your own dispatch, set `language` explicitly or inherit it from `base`. With no `files`, it inherits Base files, or selects the owning Scan root when there is no inherited scope. `files: []` selects that root and clears an inherited file scope. Counts aggregate over the selected files **per directive and language**. Message-only dispatch has no language requirement.
 

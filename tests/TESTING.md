@@ -199,7 +199,7 @@ python -m pytest tests/occurs/test_raw_aggregation.py -q -m "detailed or not det
 ## Gitignore
 
 ```console
-python -m pytest tests/test_cli_gitignore.py tests/test_gitignore_matcher.py tests/test_raw_search_gitignore.py tests/test_search_gitignore_integration.py -q -m "detailed or not detailed"
+python -m pytest tests/test_cli_gitignore.py tests/test_gitignore_matcher.py tests/test_search_gitignore_integration.py -q -m "detailed or not detailed"
 ```
 
 Real Git/ast-grep tests cover Scan/Run, Raw/AST, literal/regex, ON/OFF/default,

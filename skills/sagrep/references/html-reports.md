@@ -8,11 +8,11 @@ Run from the directory containing `project/` and its existing configuration:
 
 ```sh
 sagrep --config=project/ --json | sagrep-report
-sagrep --run --pattern='print($A)' example.py --json | sagrep-report
+sagrep --ast --pattern='print($A)' example.py --json | sagrep-report
 ```
 
 Keep stdout free for the JSON and leave stderr separate from the pipe. Do not pipe `--dry-run`
-output (a command preview, not JSON) or `--write` output (the JSON goes to the file, not stdout).
+output (a command preview, not JSON) or `--output` output (the JSON goes to the file, not stdout).
 
 ## Keep the scan exit status
 
@@ -20,11 +20,11 @@ A Scan with error findings can emit valid JSON and exit `1`, and the pipeline re
 converter's status. When both statuses matter, save the JSON first and convert it separately:
 
 ```sh
-sagrep --config=project/ --json --write=result.json; echo "scan exit: $?"
+sagrep --config=project/ --json --output=result.json; echo "scan exit: $?"
 sagrep-report result.json
 ```
 
-The parent directory of `--write` must already exist.
+The parent directory of `--output` must already exist.
 
 ## Options and output
 

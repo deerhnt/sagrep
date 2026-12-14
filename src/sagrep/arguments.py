@@ -79,11 +79,30 @@ class DirectRawArguments:
         ])
 
 
+class DirectRunArgumentParser(argparse.ArgumentParser):
+    """Resolve Direct Run selectors to one engine after argparse collects them."""
+
+    def parse_known_args(
+        self, args: list[str] | None = None, namespace: argparse.Namespace | None = None,
+    ) -> tuple[argparse.Namespace, list[str]]:
+        parsed, extras = super().parse_known_args(args, namespace)
+        self.resolve_run_mode(parsed)
+        return parsed, extras
+
+    def resolve_run_mode(self, args: argparse.Namespace) -> None:
+        selected = getattr(args, "run", None)
+        for mode in vars(args).pop("run_modes", None) or ():
+            if selected not in (None, mode):
+                self.error(f"conflicting Direct Run engines: {selected} and {mode}")
+            selected = mode
+        args.run = selected
+
+
 class ArgumentParserBuilder:
     """Own sagrep's CLI option schema independently of argument validation."""
 
-    def build(self) -> argparse.ArgumentParser:
-        parser = argparse.ArgumentParser(
+    def build(self) -> DirectRunArgumentParser:
+        parser = DirectRunArgumentParser(
             prog="sagrep",
             allow_abbrev=False,
             description="Lint and validate source code with AST engine rules, Raw engine rules, and annotations.",
@@ -121,23 +140,29 @@ class ArgumentParserBuilder:
             help="Filter source files in Scan or Run (for example, --find name=*.py --find path=*/src/*; quote patterns if the shell expands them).",
         )
         parser.add_argument(
-            "--run",
+            "--run", "-R",
+            action="append",
+            dest="run_modes",
             choices=("ast", "raw"),
             nargs="?",
             const="ast",
             default=None,
-            help="Run AST or Raw mode; bare --run selects AST.",
+            help="Select a Direct Run engine (bare: ast).",
         )
+        parser.add_argument("--ast", action="append_const", const="ast", dest="run_modes",
+                            help="Run a structural AST search.")
+        parser.add_argument("--raw", action="append_const", const="raw", dest="run_modes",
+                            help="Run a literal or regex text search.")
         parser.add_argument("-p", "--pattern", dest="run_pattern", metavar="PATTERN",
                             help="Direct Run only. Code pattern for AST or literal condition for Raw.")
         parser.add_argument("-l", "--lang", dest="run_lang", metavar="LANG",
-                            help="For --run=ast only. Language name or auto (default: infer from file extension).")
+                            help="For --ast only. Language name or auto (default: infer from file extension).")
         parser.add_argument("--selector", metavar="KIND",
-                            help="For --run=ast only. Select a node kind within --pattern.")
+                            help="For --ast only. Select a node kind within --pattern.")
         parser.add_argument("-k", "--kind", metavar="KIND",
-                            help="For --run=ast only. Match a node kind.")
-        parser.add_argument("--regex", dest="run_regex", metavar="EXPRESSION",
-                            help="For --run=raw only. Search with a regular expression.")
+                            help="For --ast only. Match a node kind.")
+        parser.add_argument("-e", "--regex", dest="run_regex", metavar="EXPRESSION",
+                            help="For --raw only. Search with a regular expression.")
         parser.add_argument("--strictness", help="Native AST strictness for Scan only.")
         parser.add_argument(
             "--separate", type=int, choices=(0, 1), default=None,
@@ -171,13 +196,14 @@ class ArgumentParserBuilder:
 
     def _add_output_arguments(self, parser: argparse.ArgumentParser) -> None:
         parser.add_argument(
-            "--write",
-            dest="output",
+            "-o", "--output",
+            metavar="FILE",
             help="Write the report to this UTF-8 file instead of stdout.",
         )
+        parser.add_argument("--write", dest="output", help=argparse.SUPPRESS)
         parser.add_argument(
-            "--json", nargs="?", const="compact", choices=("pretty", "compact"),
-            help="Output JSON instead of text (bare: compact; --json=pretty: indent=2).",
+            "-j", "--json", nargs="?", const="compact", choices=("pretty", "compact"),
+            help="Output JSON instead of text (bare: compact; -j=pretty: indent=2).",
         )
         parser.add_argument(
             "--color", action="store_true", default=None,
@@ -220,8 +246,9 @@ class CliArgumentParser:
         parser = ArgumentParserBuilder().build()
         boundary = arguments.index("--") if "--" in arguments else len(arguments)
         # Bind the bare flag's default without consuming a following search path.
-        options = ["--json=compact" if argument == "--json" else argument for argument in arguments[:boundary]]
+        options = ["--json=compact" if argument in {"--json", "-j"} else argument for argument in arguments[:boundary]]
         args, extra_args = parser.parse_known_intermixed_args(options)
+        parser.resolve_run_mode(args)
         args.paths.extend(arguments[boundary + 1:])
         raw_rule = self._validate_search_arguments(parser, args, extra_args)
         if args.run is None:

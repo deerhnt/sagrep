@@ -5,8 +5,8 @@ Direct Run (both Run AST mode and Run Raw mode):
 
 ```sh
 sagrep --config=project/ --find='name=*.py' --find='path=*/src/*' --json
-sagrep --run --pattern='print($A)' --find='name=*.py' --find=not --find='name=*.generated.py' project/ --json
-sagrep --run=raw --pattern=Needle --find='name=*.py' project/ --json
+sagrep --ast --pattern='print($A)' --find='name=*.py' --find=not --find='name=*.generated.py' project/ --json
+sagrep --raw --pattern=Needle --find='name=*.py' project/ --json
 ```
 
 Quote values containing globs, regexes, or spaces so the shell does not expand or split them
@@ -51,5 +51,5 @@ search root passed to `find`.
 - **Windows:** `System32\find.exe` fails with `FIND: Parameter format not correct`. Set
   `find_bin_path` in `sag-config.json` (or `PATH`) to GNU `find` (such as Git's `usr/bin/find.exe`).
 - **Dry-run:** `--dry-run` shows configured executable paths without verifying or running them. For
-  Run Raw mode, `find-command => sagrep --run raw ...` describes the in-process sequence rather than
+  Run Raw mode, `find-command => sagrep --raw ...` describes the in-process sequence rather than
   a runnable shell pipeline.

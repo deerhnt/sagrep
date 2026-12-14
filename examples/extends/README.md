@@ -32,15 +32,6 @@ The [combined project](../combined/) retains representative extension rules
 alongside its other features. For Base inheritance, dispatch, and component
 examples, see [Rules](../rules/) and [Annotations](../annotations/).
 
-## Python Raw Search
-
-The [Raw Search sample](raw_search/) uses the Python module to search
-an in-memory string and five files. It runs without ast-grep.
-
-```console
-python examples/extends/raw_search/raw_search.py
-```
-
 ## JSON field selection
 
 The `occurs` project also provides two alternate settings files:

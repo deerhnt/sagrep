@@ -2,7 +2,7 @@
 
 [Documentation](../README.md) / Rule authoring
 
-AST Search finds code by structure. For example, `emit($A)` finds calls with one argument even when spacing differs; it does not find the same text inside a comment. Save AST conditions in YAML to reuse them across a project, assign messages and severity, and combine their findings with findings from other rules and annotations. Sagrep also provides [extended directives](#configure-ast-rules-with-extended-directives) to share defaults, select files and languages, count matches, and reuse rules.
+The AST engine matches code structure using ast-grep. For example, `emit($A)` finds calls with one argument even when spacing differs; it does not find the same text inside a comment. Save AST conditions in YAML to reuse them across a project, assign messages and severity, and combine their findings with findings from other rules and annotations. Sagrep also provides [extended directives](#configure-ast-rules-with-extended-directives) to share defaults, select files and languages, count matches, and reuse rules.
 
 This guide builds a complete Scan project for **JavaScript, Python, and PHP**. For a one-off command without YAML, start with [Direct Run](../workflows/run.md#structural-ast-search). For Raw rules and count conditions, see [Rule Filters and Counts](filters-and-counts.md).
 
@@ -113,7 +113,7 @@ rule:
 | `files` | Restrict the rule's targets. This Common rule resolves paths from the directory containing `sgconfig.yml`. [File scope rules](yaml_extend.md#select-files-with-files) |
 | `rule` | The native ast-grep condition. Put AST `pattern` inside this object. |
 
-`engine: ast` is optional because AST is the default. Add `engine: raw` only when writing an ordinary Raw rule, whose `pattern` is top-level. Do not mix those two layouts. Native fields are described in the official [rule configuration reference](https://ast-grep.github.io/reference/yaml.html).
+Omit `engine` or set `engine: ast`. Put AST conditions such as `pattern` under `rule`. A [Raw rule](raw.md) instead uses `engine: raw` and puts `pattern` or `regex` at the top level. Native fields are described in the official [rule configuration reference](https://ast-grep.github.io/reference/yaml.html).
 
 ## 4. Execute and read the result
 
@@ -135,7 +135,7 @@ Run just the Python rule, or write the complete report to a file:
 
 ```console
 $ sagrep --config=ast-demo/ --rule-filter='^demo-py-emit$' --json
-$ sagrep --config=ast-demo/ --json=pretty --write=ast-report.json
+$ sagrep --config=ast-demo/ --json=pretty --output=ast-report.json
 ```
 
 The first returns three findings in one file. The second writes nine findings to `ast-report.json` in the invocation directory instead of printing the report. Its parent directory must exist. Both commands exit 0.

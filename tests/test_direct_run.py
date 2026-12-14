@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 
 from sagrep import cli
+from sagrep.arguments import CliArgumentParser
 from sagrep.shared.types import JsonObject
 
 
@@ -17,10 +18,32 @@ def test_bare_run_matches_explicit_ast(tmp_path: Path, monkeypatch, capsys) -> N
     (tmp_path / "calls.js").write_text("emit(1);", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
     reports = []
-    for run in ("--run", "--run=ast"):
+    for run in ("--run", "--run=ast", "-R", "-R=ast", "--ast"):
         assert cli.main([run, "--pattern=emit($A)", "calls.js", "--json"]) == 0
         reports.append(json.loads(capsys.readouterr().out))
-    assert reports[0] == reports[1]
+    assert reports == [reports[0]] * len(reports)
+
+
+@pytest.mark.parametrize("mode", [("--raw",), ("-R", "raw"), ("--run=raw", "--raw")])
+@pytest.mark.parametrize("json_option, expected", [("-j", "compact"), ("-j=pretty", "pretty")])
+def test_raw_aliases_preserve_paths_and_json_format(mode, json_option, expected) -> None:
+    args, forwarded, rule = CliArgumentParser().parse([*mode, "-e", "a.b", json_option, "source.txt", "--", "-j"])
+    assert args.run == "raw"
+    assert args.json == expected
+    assert args.paths == ["source.txt", "-j"]
+    assert forwarded == []
+    assert rule is not None and rule.is_regex and rule.search_value == "a.b"
+
+
+@pytest.mark.parametrize(
+    "options", [("--ast", "--raw"), ("--run=ast", "--raw"), ("--raw", "-R"), ("-R=raw", "--ast"),
+                ("--run=raw", "--run=ast")],
+)
+def test_direct_run_rejects_conflicting_engines(options, capsys) -> None:
+    with pytest.raises(SystemExit) as error:
+        CliArgumentParser().parse([*options, "-p", "needle"])
+    assert error.value.code == 2
+    assert "conflicting Direct Run engines" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize(("options", "expected"), [
@@ -327,11 +350,12 @@ def test_raw_defaults_to_cwd_and_deduplicates_roots(tmp_path: Path, monkeypatch,
     assert json.loads(capsys.readouterr().out)["summary"]["findings"] == 0
 
 
-def test_raw_invalid_utf8_positions_can_be_written_as_json(tmp_path: Path, monkeypatch, capsys) -> None:
+@pytest.mark.parametrize("output_option", ["--output", "-o", "--write"])
+def test_raw_invalid_utf8_positions_can_be_written_as_json(tmp_path: Path, monkeypatch, capsys, output_option: str) -> None:
     """Request: preserve invalid-UTF8 Text positions -> write valid UTF-8 JSON with escaped source bytes."""
     (tmp_path / "source.txt").write_bytes(b"\xff needle\r\n")
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["--run", "raw", "--pattern", "needle", "source.txt", "--json", "--write", "report.json"]) == 0
+    assert cli.main(["--run", "raw", "--pattern", "needle", "source.txt", "--json", output_option, "report.json"]) == 0
     captured = capsys.readouterr()
     assert captured.err == ""
     assert captured.out == ""
@@ -586,11 +610,13 @@ def test_help_describes_run_options(capsys) -> None:
     assert error.value.code == 0
     help_text = capsys.readouterr().out
     assert set(re.findall(r"--run(?:-[a-z]+)?", help_text)) == {"--run"}
-    assert re.search(r"-p PATTERN, --pattern PATTERN\s+Direct Run only", help_text)
-    assert re.search(r"--regex EXPRESSION\s+For --run=raw only", help_text)
-    assert re.search(r"-l LANG, --lang LANG\s+For --run=ast only", help_text)
-    assert re.search(r"--selector KIND\s+For --run=ast only", help_text)
-    assert re.search(r"-k KIND, --kind KIND\s+For --run=ast only", help_text)
+    assert re.search(r"-p(?: PATTERN)?, --pattern PATTERN\s+Direct Run only", help_text)
+    assert re.search(r"-e(?: EXPRESSION)?, --regex EXPRESSION\s+For --raw only", help_text)
+    assert re.search(r"-o(?: FILE)?, --output FILE\s+Write the report", help_text)
+    assert "--write" not in help_text
+    assert re.search(r"-l(?: LANG)?, --lang LANG\s+For --ast only", help_text)
+    assert re.search(r"--selector KIND\s+For --ast only", help_text)
+    assert re.search(r"-k(?: KIND)?, --kind KIND\s+For --ast only", help_text)
 
 
 def test_ast_kind_preserves_source_and_reports_matching_node(tmp_path: Path, monkeypatch, capsys) -> None:

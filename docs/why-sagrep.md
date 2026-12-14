@@ -2,6 +2,13 @@
 
 **sagrep checks code in many languages against your team's rules.** If reviewers keep asking for the same thing, define the requirement once and run sagrep on each change. The report says which check found a problem and includes the source or declaration location when available.
 
+## Why sagrep?
+
+* **Quick setup, no complex infrastructure:** Install via PyPI (`pip install sagrep`) and run immediately locally, in CI, or with AI agents—no daemons or heavy setup required.
+* **Flexible rule authoring:** Combine structural AST rules, text/regex searches, YAML rules, and inline code annotations (`@fire`, `@require`, `@deny`) to fit your workflow.
+* **Match count limits and shared rules:** In a Scan, flag when matches exceed a count limit, and share rule settings or patterns across files and languages.
+
+
 ## Check multiple languages together
 
 Check a mixed-language project in one Scan and review findings together. sagrep checks code in languages including `C`, `C++`, `C#`, `CSS`/`SCSS`, `Elixir`, `Go`, `HTML`, `Java`, `JavaScript`, `Kotlin`, `Lua`, `PHP`, `Python`, `Ruby`, `Rust`, `Scala`, `Swift`, `TypeScript`, and `TSX`. See [supported languages](languages.md) for annotation names, extensions, and scope differences.
@@ -34,7 +41,7 @@ During [Scan](workflows/scan.md), sagrep handles the project workflow:
 2. **Evaluate checks.** sagrep uses the AST matches returned by ast-grep, searches file contents for Raw rules, and evaluates annotations in their declared scope. Match-count conditions can report a violation even when the AST matcher returns zero results.
 3. **Combine findings and set the exit status.** Each finding has a severity and, when available, a source or declaration location. An error finding makes Scan exit with status `1`. [Report format and exit codes](reports/output.md)
 
-Use [Direct Run](workflows/run.md) to try a single AST or Raw condition from the command line. Run AST mode uses ast-grep for structural matching. The results can help you refine a pattern before saving it as a YAML rule for repeated use.
+Use [Direct Run](workflows/run.md) to try a single AST or Raw condition from the command line. The AST engine in Direct Run uses ast-grep for structural matching. The results can help you refine a pattern before saving it as a YAML rule for repeated use.
 
 | Your review rule | What sagrep adds | Section |
 | --- | --- | --- |

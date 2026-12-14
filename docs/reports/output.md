@@ -21,7 +21,7 @@ To browse a saved JSON report, convert it with [`sagrep-report`](html-reports.md
 Run this from the repository root after installation:
 
 ```console
-$ sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py --json
+$ sagrep --ast --pattern='print($A)' examples/basics/ast/source/example.py --json
 ```
 
 The JSON report contains status, counts, `summary`, and `findings`. This is the complete result for the [sample input](../../examples/basics/ast/source/example.py), formatted for reading:
@@ -45,14 +45,14 @@ The JSON report contains status, counts, `summary`, and `findings`. This is the 
 }
 ```
 
-A location can identify a `match` or an annotation `origin`; locations and rule IDs can be null. Displayed lines and columns are one-based. `--write` chooses a destination, not the format; use `--json` even for a `.json` filename.
+A location can identify a `match` or an annotation `origin`; locations and rule IDs can be null. Displayed lines and columns are one-based. `--output` chooses a destination, not the format; use `--json` even for a `.json` filename.
 
 ### Save a Scan report as JSON
 
 Run this from the sagrep project directory with ast-grep on `PATH`:
 
 ```console
-$ sagrep --config=examples/basics/ast/ --json=pretty --write=report.json
+$ sagrep --config=examples/basics/ast/ --json=pretty --output=report.json
 ```
 
 The Scan exits `0` and saves the complete report below to `report.json`. The `no-debug-print` warning appears in both `warnings` and the severity breakdown. Its finding includes the rule ID, the search expression, and the match location. See the [field reference](#field-reference) for each value.
@@ -254,7 +254,7 @@ Request JSON explicitly with `--json`. Read findings from `findings`, counts fro
 Run this from the repository root; it creates or replaces `report.json` there:
 
 ```console
-$ sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py --json=pretty --write=report.json
+$ sagrep --ast --pattern='print($A)' examples/basics/ast/source/example.py --json=pretty --output=report.json
 ```
 
 The command exits 0 and writes a PASSED pretty JSON report with one info finding; it does not print a second report to stdout. To avoid overwriting an existing report, choose a different output path whose parent directory exists. To check the saved counts:
@@ -267,10 +267,10 @@ $ python -c 'import json; from pathlib import Path; print(json.loads(Path("repor
 {'findings': 1, 'files': 1, 'by_severity': {'error': 0, 'warning': 0, 'info': 1, 'hint': 0}}
 ```
 
-Use `--verbose=1` for stage summaries, `--verbose=2` for selection and matching decisions, and `--verbose=3` for system details. For example, the command below still returns the same finding as the Run AST mode search; its diagnostics go to stderr and its JSON report goes to stdout:
+Use `--verbose=1` for stage summaries, `--verbose=2` for selection and matching decisions, and `--verbose=3` for system details. For example, the command below still returns the same finding as the AST engine search; its diagnostics go to stderr and its JSON report goes to stdout:
 
 ```console
-$ sagrep --run --pattern='print($A)' examples/basics/ast/source/example.py --verbose=2 --log-output=none --json
+$ sagrep --ast --pattern='print($A)' examples/basics/ast/source/example.py --verbose=2 --log-output=none --json
 ```
 
 `--log-output=none` suppresses raw native streams; it does not suppress required execution errors. To inspect detailed internal context, use `--verbose=3`, and consider `--log-output=none` if raw native output is not needed.

@@ -28,7 +28,7 @@ streams. After changing a rule, run the actual Scan on both matching and nonmatc
 Direct Run can isolate a pattern, while Scan verifies the authored rule's scope and count behavior.
 
 When adapting a rule, change one dimension at a time: start with a positive `pattern` against one
-real file (for example `sagrep --run --pattern='print($A)' FILE --json`), add a nonmatching snippet,
+real file (for example `sagrep --ast --pattern='print($A)' FILE --json`), add a nonmatching snippet,
 then constraints or relations, and add `occurs` last, because a rejected count hides otherwise
 correct matches. If nothing is reported, compare the file selection at `--verbose=2` before changing
 the condition.

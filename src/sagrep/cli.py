@@ -3,7 +3,7 @@
 Usage:
     python -m sagrep --config=sag-config.json
     python -m sagrep --config=sag-config.json --json=pretty
-    python -m sagrep --config=sag-config.json --json --write result.json
+    python -m sagrep --config=sag-config.json --json --output result.json
     python -m sagrep --config=examples/combined/
     python -m sagrep --run=ast --lang JavaScript --pattern 'foo($A)' src
     python -m sagrep --run=raw --regex '(?im)^needle$' src

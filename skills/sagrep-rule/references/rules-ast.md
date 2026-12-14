@@ -36,7 +36,7 @@ Key points for `sagrep` AST rules:
 - **Structure, not text:** Comments and string literals never match AST `pattern` rules. Do not
   translate a text regex into an AST pattern by adding `$` variables.
 - **Prototype first:** Verify a structural pattern on a real file with
-  `sagrep --run --pattern='print($A)' source/app.py --json` before saving it under `.rules/`.
+  `sagrep --ast --pattern='print($A)' source/app.py --json` before saving it under `.rules/`.
 - **Share defaults per file:** Separate multiple rules with `---` and use a `base` document for
   shared `language`/`languages`, `files`, and `file_extensions` (see [YAML
   extensions](yaml-extensions.md)).
