@@ -28,7 +28,7 @@ Safe patterns in `source/app.ts` (`textContent`, callback `setTimeout`, `localSt
 ## Run
 
 ```sh
-sagrep --config advanced-examples/frontend/frontend-security/ --json
+sagrep --config=advanced-examples/frontend/frontend-security/ --json
 ```
 
 Expected: **19 findings** (`9 error`, `10 warning`) in 3 files (`source/app.ts`, `source/legacy_widget.js`, `source/index.html`), exit status `1`.

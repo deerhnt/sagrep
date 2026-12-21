@@ -86,17 +86,17 @@ The Scan configuration selects source targets. A rule's `files` setting refines 
 
 ## Select rule files and IDs
 
-Use `--rule-filter='file:security;^security-'` to select YAML filenames and rule IDs by regex. Alternatives in each category are ORed; filename and ID categories both apply. Filename filtering happens before a file is loaded. See [Filter Source Files and Scan Rules](../search/filtering.md) for the full option syntax and how to combine it with `--find`.
+Use `--rule-yml=security --rule-id='^security-'` to select IDs starting with `security-` from YAML filenames containing `security`. Repeat either flag for alternatives. Filename filtering happens before a file is loaded. See [Filter Source Files and Scan Rules](../search/filtering.md) for the full option syntax and how to combine it with `--find`.
 
 For example, from the sagrep repository root:
 
 ```console
-$ sagrep --config=examples/engines/ast/ --rule-filter='file:^patterns\.yml$;^ast-call-pattern$' --json
+$ sagrep --config=examples/engines/ast/ --rule-yml='^patterns[.]yml$' --rule-id='^ast-call-pattern$' --json
 ```
 
 This loads `patterns.yml` and selects `ast-call-pattern`, returning three findings in one file. The filename regex includes the `.yml` extension. Changing only the ID to `^ast-inside$` returns one finding from the same file. Changing the filename expression to one that selects no file cannot be compensated by an ID match in that excluded file.
 
-Use semicolons or commas to separate alternatives. Rule filters alone exclude standalone Annotation findings; add a selector such as `@fire` to include them. Filename filtering still limits which YAML declarations are loaded. Declared IDs across selected files are validated before ID filtering, so hiding a duplicate ID with an ID regex is not a way to make a duplicate declaration valid.
+With `--rule-yml` alone, eligible YAML annotations from the selected files can produce findings. Add `--rule-id=@fire` to select only `fire` directives from those files. Scan validates declared IDs across all selected files before applying ID selectors.
 
 ## Interpret occurrence conditions
 

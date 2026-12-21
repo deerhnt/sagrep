@@ -60,7 +60,7 @@ class FatOrderController:
 Run:
 
 ```sh
-sagrep --config advanced-examples/patterns/size-guard/ --json
+sagrep --config=advanced-examples/patterns/size-guard/ --json
 ```
 
 Expected summary:
@@ -96,7 +96,7 @@ class OrderController:
 Run:
 
 ```sh
-sagrep --config advanced-examples/patterns/size-guard/passing.json --json
+sagrep --config=advanced-examples/patterns/size-guard/passing.json --json
 ```
 
 Expected:

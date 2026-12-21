@@ -1,0 +1,20 @@
+id: no-debug-print
+language: Python
+severity: error
+message: Remove debug print calls.
+rule:
+  pattern: print($A)
+---
+id: no-eval
+language: Python
+severity: error
+message: Avoid eval().
+rule:
+  pattern: eval($A)
+---
+id: no-todo-marker
+engine: raw
+severity: warning
+files: [source/*.py]
+message: Resolve TODO markers.
+pattern: TODO

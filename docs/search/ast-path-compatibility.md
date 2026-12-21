@@ -86,7 +86,7 @@ Repeat normal generation after changing `legacy_path`. If cached scopes differ f
 
 1. Check the `files` and `ignores` in the generated native YAML, not just the authored rule. The generated directory is controlled by `env_path` and `rules_gen_dir`; see [JSON Configuration](../configuration/config.md).
 2. With `legacy_path: true`, check that each applicable relative scope has its `./` alternative. Check `ignores` too: an excluded file should remain excluded under either spelling.
-3. If the expected rule or file is absent, use `--verbose=2` to inspect selection and check `--rule-filter`, `--find`, and gitignore settings. See [Verbose Output](../configuration/verbose.md) and [Filter Source Files and Scan Rules](filtering.md).
+3. If the expected rule or file is absent, use `--verbose=2` to inspect selection and check `--rule-yml`, `--rule-id`, `--find`, and gitignore settings. See [Verbose Output](../configuration/verbose.md) and [Filter Source Files and Scan Rules](filtering.md).
 
 Dry run validates and previews the command without regenerating the YAML. A normal Scan is needed to refresh generated scopes after changing this setting.
 

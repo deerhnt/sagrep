@@ -12,10 +12,10 @@ ast-grep installed.
 | [metavariables](metavariables/) | Reuse of a captured PHP variable | 1 | 1 |
 
 ```console
-sagrep --config examples/rules/lint/ --json
-sagrep --config examples/rules/markers/ --json
-sagrep --config examples/rules/metavariables/ --json
-sagrep --config examples/rules/markers/ --rule-filter '^scope-comment-' --json
+sagrep --config=examples/rules/lint/ --json
+sagrep --config=examples/rules/markers/ --json
+sagrep --config=examples/rules/metavariables/ --json
+sagrep --config=examples/rules/markers/ --rule-id='^scope-comment-' --json
 ```
 
 The lint command exits 1 because its report includes errors. Marker and

@@ -3,7 +3,7 @@
 Run from the `sagrep` project directory with ast-grep installed for Scan:
 
 ```console
-$ sagrep --config examples/engines/raw-extended/ --json
+$ sagrep --config=examples/engines/raw-extended/ --json
 ```
 
 The sample reports 19 findings in three files and exits 1 (`ext-match-reset-host` is an error finding).
@@ -14,7 +14,7 @@ The sample reports 19 findings in three files and exits 1 (`ext-match-reset-host
 Filter to only the fuzzy matching rules:
 
 ```console
-$ sagrep --config examples/engines/raw-extended/ --rule-filter='^fuzzy-' --json
+$ sagrep --config=examples/engines/raw-extended/ --rule-id='^fuzzy-' --json
 ```
 
 Or run any expression directly without ast-grep using Direct Raw:

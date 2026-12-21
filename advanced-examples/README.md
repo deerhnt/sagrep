@@ -53,19 +53,19 @@ Standalone single-source security projects demonstrating vulnerability detection
 Run a security example:
 
 ```sh
-sagrep --config advanced-examples/security/php-web-security/ --json
+sagrep --config=advanced-examples/security/php-web-security/ --json
 ```
 
 Run a bad example:
 
 ```sh
-sagrep --config advanced-examples/patterns/size-guard/ --json
+sagrep --config=advanced-examples/patterns/size-guard/ --json
 ```
 
 Run its passing profile:
 
 ```sh
-sagrep --config advanced-examples/patterns/size-guard/passing.json --json
+sagrep --config=advanced-examples/patterns/size-guard/passing.json --json
 ```
 
 The sample directories are intentionally separate from the package's basic

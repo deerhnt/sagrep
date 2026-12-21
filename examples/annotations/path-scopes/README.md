@@ -8,9 +8,9 @@ Run each case separately so a shell's stop-on-error setting does not skip the
 next case. Scan generates native rules in `environment/.gen/`.
 
 ```console
-python -m sagrep --config examples/annotations/path-scopes/settings/yaml.json --json
-python -m sagrep --config examples/annotations/path-scopes/settings/comment.json --json
-python -m sagrep --config examples/annotations/path-scopes/settings/comment-space.json --json
+python -m sagrep --config=examples/annotations/path-scopes/settings/yaml.json --json
+python -m sagrep --config=examples/annotations/path-scopes/settings/comment.json --json
+python -m sagrep --config=examples/annotations/path-scopes/settings/comment-space.json --json
 ```
 
 | Settings | JSON `result` | `summary.findings` | `summary.files` | Exit |
@@ -30,7 +30,7 @@ and stays out of the report. `comment-space.json` starts at the directory with
 a space in its name. [Settings](settings/README.md)
 
 To check the report path base, change to `examples/annotations/path-scopes/settings/`
-and run `python -m sagrep --config yaml.json --json`. Expect the same counts
+and run `python -m sagrep --config=yaml.json --json`. Expect the same counts
 with finding paths starting at `../target/`.
 
 For an automated check, install the test extra with

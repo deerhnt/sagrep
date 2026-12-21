@@ -3,7 +3,7 @@
 From the `sagrep` project directory with ast-grep installed:
 
 ```console
-sagrep --config examples/annotations/inheritance/ --json
+sagrep --config=examples/annotations/inheritance/ --json
 ```
 
 The project reports 10 findings (eight warnings and two hints) in four files and exits 0. Its

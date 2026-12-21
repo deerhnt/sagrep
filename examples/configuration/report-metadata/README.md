@@ -6,8 +6,8 @@ can identify the report. A small Raw rule produces one warning.
 Run from the sagrep project root:
 
 ```console
-sagrep --config examples/configuration/report-metadata/
-sagrep --config examples/configuration/report-metadata/ --json=pretty
+sagrep --config=examples/configuration/report-metadata/
+sagrep --config=examples/configuration/report-metadata/ --json=pretty
 ```
 
 The text report starts with:

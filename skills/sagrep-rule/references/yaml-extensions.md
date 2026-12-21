@@ -94,7 +94,7 @@ AST rule per deduplicated language, rewriting `id` to `<id>-<suffix>` and `langu
 
 - A rule with singular `language: Python` (including when overriding `base.languages`) keeps its
   unsuffixed `id`.
-- `--rule-filter` matching the authored `id` (such as `^check-emit$`) selects all generated
+- `--rule-id` matching the authored `id` (such as `^check-emit$`) selects all generated
   variants; matching `^check-emit-py$` selects only that variant.
 - `languages` and `file_extensions` are **not** paired by index. Use `languages` only when the AST
   `rule` pattern and node kinds are valid in every language.

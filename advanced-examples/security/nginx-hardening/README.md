@@ -22,7 +22,7 @@ Safe directives in `source/site.conf` (`autoindex off;`, `ssl_protocols TLSv1.2 
 ## Run
 
 ```sh
-sagrep --config advanced-examples/security/nginx-hardening/ --json
+sagrep --config=advanced-examples/security/nginx-hardening/ --json
 ```
 
 Expected: **11 findings** (`3 error`, `8 warning`) in 1 file, exit status `1`.

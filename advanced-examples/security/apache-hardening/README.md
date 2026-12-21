@@ -24,7 +24,7 @@ Safe directives in `source/httpd.conf` (`Options -Indexes +FollowSymLinks`, `SSL
 ## Run
 
 ```sh
-sagrep --config advanced-examples/security/apache-hardening/ --json
+sagrep --config=advanced-examples/security/apache-hardening/ --json
 ```
 
 Expected: **13 findings** (`4 error`, `9 warning`) in 2 files (`source/httpd.conf`, `source/.htaccess`), exit status `1`.

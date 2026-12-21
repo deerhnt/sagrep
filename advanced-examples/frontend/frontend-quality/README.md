@@ -67,7 +67,7 @@ source/
 Bad profile:
 
 ```sh
-sagrep --config advanced-examples/frontend/frontend-quality/ --json
+sagrep --config=advanced-examples/frontend/frontend-quality/ --json
 ```
 
 Expected: **16 findings in 4 files** (all 15 rules fire; `frontend-quality-test-skip-ratchet`
@@ -76,7 +76,7 @@ reports both skipped tests once the count exceeds 1).
 Passing profile:
 
 ```sh
-sagrep --config advanced-examples/frontend/frontend-quality/passing.json --json
+sagrep --config=advanced-examples/frontend/frontend-quality/passing.json --json
 ```
 
 Expected: **0 findings**. The passing test file keeps one tracked `it.skip(...)`

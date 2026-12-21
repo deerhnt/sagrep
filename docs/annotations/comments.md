@@ -133,6 +133,22 @@ These directives have separate purposes even when written together:
 
 `@info` and `@todo` emit literal messages. `@require: validate` reports at the comment if `validate` is missing from the resolved scope. `@apply` selects a registered AST component for the file; define `sample-emit` as shown in [Apply components](overview.md#apply-components). Each declaration is evaluated independently.
 
+## Suppress validation with `@ignore`
+
+Use `@ignore` in a source comment to disable lint validation for the entire containing file:
+
+```python
+# @ignore all
+# @ignore ALL
+# @ignore no-debug-print, no-todo-marker
+```
+
+- **`@ignore all`** (case-insensitive: `all`, `ALL`, `All`) suppresses all AST rules, Raw rules, Comment Annotations, and YAML Annotations for that file.
+- **`@ignore rule-id1, rule-id2`** suppresses the listed rule IDs (including `languages`-expanded base IDs and `@apply` component IDs) for that file. An optional colon (`@ignore: rule-id1, rule-id2`) is also accepted.
+- Multiple `@ignore` comments in the same file merge by union (`all` takes precedence).
+- Ignored matches are excluded before `occurs` counting and work with `--no-rules-generation`. Passing `--no-annotations` disables Comment Annotations, including `@ignore`.
+- See the runnable [ignore example](../../examples/annotations/ignore/README.md).
+
 If all you need is a message, no search pattern or AST component is required. `@doc`/`@info` use `info` severity, `@warning`/`@todo` use `warning`, and `@error` uses error. Only error findings cause FAILED/exit 1; successful reports with just warning/info/hint findings are PASSED/exit 0. The full [message sample](../../examples/annotations/messages/README.md) includes comments for every supported language and checked output counts.
 
 ## When a comment appears to be ignored

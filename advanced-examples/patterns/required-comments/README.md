@@ -52,7 +52,7 @@ owner comment.
 Run:
 
 ```sh
-sagrep --config advanced-examples/patterns/required-comments/ --json
+sagrep --config=advanced-examples/patterns/required-comments/ --json
 ```
 
 Expected summary:
@@ -91,7 +91,7 @@ language and treats the profile as a project-wide required header check.
 Run:
 
 ```sh
-sagrep --config advanced-examples/patterns/required-comments/passing.json --json
+sagrep --config=advanced-examples/patterns/required-comments/passing.json --json
 ```
 
 Expected report:

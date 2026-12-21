@@ -22,7 +22,7 @@ Catch leftover debug/test statements, debug flags, local URLs, diagnostic endpoi
 ## Run
 
 ```sh
-sagrep --config advanced-examples/security/debug-env-exposure/ --json
+sagrep --config=advanced-examples/security/debug-env-exposure/ --json
 ```
 
 Expected: **45 findings** (`20 error`, `25 warning`) in 7 files, exit status `1`.

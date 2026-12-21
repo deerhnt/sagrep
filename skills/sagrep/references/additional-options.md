@@ -9,40 +9,37 @@ configuration](configuration.md#discovery-precedence-and-path-bases). `--dry-run
 `--no-rules-generation`, and noninteractive runs never create files.
 
 ```sh
-sagrep --config=project/ --rule-filter='file:^checks\.yml$;^no-print$' --json
-sagrep --config=project/ --rule-filter='@deny;@fire' --json
+sagrep --config=project/ --rule-yml='^checks[.]yml$' --rule-id='^no-print$' --json
+sagrep --config=project/ --rule-id=@deny --rule-id=@fire --json
 sagrep --config=project/ --no-rules-generation --json
 ```
 
 | Option | Use and interaction |
 | --- | --- |
-| `--rule-filter=EXPR` | Scan-only selector; replaces JSON `filter` (repeating keeps the last flag; `--rule-filter=''` clears a saved filter). See syntax rules below. |
+| `--rule-yml=PATTERN` | Scan-only regex on the YAML filename including its extension. Repeat for alternatives. |
+| `--rule-id=SELECTOR` | Scan-only regex on rule IDs or an exact annotation like `@deny`. Repeat for alternatives. |
 | `--no-annotations` | Scan-only effect; disables Comment Annotations while keeping YAML `dispatch` annotations active. |
-| `--no-rules-generation` | Validate and reuse `.gen/` without writing. Fails if `.gen/` is missing or does not match the currently selected AST rules (including any active `--rule-filter`). Accepted but ineffective in Direct Run. |
+| `--no-rules-generation` | Validate and reuse `.gen/` without writing. Fails if `.gen/` is missing or does not match the currently selected AST rules. Accepted but ineffective in Direct Run. |
 | `--gitignore[=BOOL]` | Respect `.gitignore` (default `1`; accepts `0`/`1`, `true`/`false`, `yes`/`no`; bare flag means `1`). Native AST and Python Raw differ on explicit files, hidden paths, and `.ignore`, while `.rules/` is always excluded. |
 | `--separate={0,1}` | Scan-only (rejected in Direct Run). Default `1` (or JSON `separate`): split AST matches carrying `metadata.find` into individual occurrences before `occurs` counting; `0` keeps native node units. |
 | `--strictness=VALUE` | Scan-only native `ast-grep` matching strictness, forwarded to `ast-grep`; rejected in Direct Run. An unsupported value fails execution with exit `1`. |
 
-### `--rule-filter` syntax and report hints
+### Rule selectors and report hints
 
-Split alternatives with `;` or `,` (split happens **before** regex parsing, and `{` / `}` are
-reserved for filename wrappers, so avoid `{N}` regex quantifiers and `,` inside patterns):
+- `--rule-yml=sample` loads YAML basenames containing `sample`, including `_sample.yml`. Files
+  starting with `_` need a filename match to load. Use `--rule-yml='^sample[.]yml$'` for an exact name.
+- `--rule-id=check` selects IDs containing `check`. Matching an authored multi-language AST ID
+  selects all generated variants. Match a generated ID such as `^check-py$` to select one variant.
+- `--rule-id=@deny` selects that annotation type from eligible YAML and source comments. Combine it
+  with `--rule-yml` to select YAML directives from specific files.
 
-- **Rule ID regex (`REGEX`):** Case-sensitive Python regex searched anywhere in rule IDs (`^id$` for
-  exact match). Matching an authored multi-language AST ID selects all generated language variants
-  (such as `-js` and `-py`); matching a suffixed ID selects only that variant.
-- **Rule filename regex (`file:REGEX` or `{REGEX}`):** Case-sensitive regex on rule-file basenames
-  including `.yml`/`.yaml`, applied before YAML loading (restricts YAML `dispatch` files as well,
-  not Comment annotations).
-- **Annotation selector (`@name`):** Exact directive name (such as `@deny` or `@todo`), not regex.
+Filename and ID regexes are case-sensitive by default. Repeat either flag to accept any of its
+operands. When both flags are present, the ID or directive must come from the selected rule files.
+Either flag replaces the saved JSON `filter` for that Scan.
 
-Alternatives within a category use OR; when both filename and ID selectors are present, rules must
-match both. Rule filename/ID filters exclude standalone annotation findings unless `@name` is also
-specified, and add `filters_hint.rules` (prepared AST/Raw rule count, not finding count) to JSON
-reports. `@name`-only filters omit AST/Raw rules and omit `filters_hint.rules`.
-
-For source-file predicates, see [Find selection](find-selection.md). For JSON equivalents, see
-[Project configuration](configuration.md).
+JSON `filters_hint.rules` counts executable AST and Raw rules. A filename selection with only YAML
+annotation findings counts zero rules. An annotation-only ID selection without a filename filter
+omits the rule count. See [Find selection](find-selection.md) for source-file predicates.
 
 ## Diagnostic controls
 

@@ -48,7 +48,8 @@ Version output goes to stdout and exits 0. It needs no project configuration or 
 | `-k, --kind` | `--ast` only. Match a node kind, optionally combined with `--pattern`. |
 | `-e, --regex` | For `--raw` only. A regex condition instead of `--pattern`. |
 | `PATH ...` | Literal Direct Run targets. Use `--` before a path beginning with `-`. |
-| [`--rule-filter`](../search/filtering.md#rule-filter) | Scan rule-ID or filename regex selection, or exact `@name` annotation selection. |
+| [`--rule-yml=PATTERN`](../search/filtering.md#select-rule-files) | Match rule YAML filenames including the extension, for example `--rule-yml=sample`. Repeat for alternatives. |
+| [`--rule-id=SELECTOR`](../search/filtering.md#select-rules-and-annotations) | Match authored or generated rule IDs, or select an exact annotation name such as `@deny`. Repeat for alternatives. |
 | [`--find`](../search/filtering.md#find) | Repeatable source-file predicate in Scan and Direct Run. |
 | `--strictness` | Native AST strictness (Scan only). |
 | `--no-ignore` | Native ast-grep `--no-ignore` (Scan only; separate from `--gitignore`). |
@@ -56,7 +57,8 @@ Version output goes to stdout and exits 0. It needs no project configuration or 
 | `--no-rules-generation` | Validate and reuse previously generated rules without rewriting them. |
 | `--no-annotations` | Disable Comment Annotation processing. |
 | `--gitignore[=BOOL]` | Enable/disable gitignore filtering (default on; accepts `1`/`0`, `true`/`false`, `yes`/`no`, `on`/`off`). |
-| `-j, --json[=pretty\|compact]` | JSON report; bare flag uses compact JSON. Omit for text. |
+| `-j, --json[=pretty\|compact]` | JSON report. The bare flag uses compact JSON. |
+| `--sarif` | SARIF 2.1.0 report for Scan or Direct Run. |
 | `--color` | Enable colored text output (overrides JSON `color`). |
 | `-o FILE`, `--output=FILE` | Write a UTF-8 report to the specified file. Its parent directory must exist. The legacy `--write` alias is still accepted. |
 | `--verbose[=1,2,3]` | Diagnostics: summary, investigation, or system detail. Bare flag selects 1. |
@@ -73,7 +75,7 @@ Version output goes to stdout and exits 0. It needs no project configuration or 
 | Direct Run (AST engine) | `--ast` and at least one of `--pattern` or `--kind` | `--lang` defaults to `auto`. |
 | Direct Run (Raw engine) | `--raw` and exactly one of `--pattern` / `--regex` | No language selection. |
 
-`--rule-filter`, `--strictness`, `--no-ignore`, `--separate`, and `--ignore-config` are Scan-only. `--find` is available in all search modes. The Raw engine in Direct Run requires exactly one nonempty pattern or regex. Raw regex uses Python `regex`. The AST engine in Direct Run rejects `--regex`.
+`--rule-yml`, `--rule-id`, `--strictness`, `--no-ignore`, `--separate`, and `--ignore-config` are Scan-only. `--find` is available in all search modes. The Raw engine in Direct Run requires exactly one nonempty pattern or regex. Raw regex uses Python `regex`. The AST engine in Direct Run rejects `--regex`.
 
 Scan forwards only `--strictness` and `--no-ignore` to ast-grep; other native options (such as `--rule` or `--inline-rules`) are rejected. Direct Run forwards no native options.
 
@@ -81,16 +83,18 @@ Scan forwards only `--strictness` and `--no-ignore` to ast-grep; other native op
 | --- | --- |
 | `-j=pretty` or `--json=pretty` | Indented JSON report. |
 | `-j` or `--json` (or explicit `=compact`) | Compact JSON report. |
-| `--output=report.json` without `--json` | Text written to that filename; extensions do not choose formats. |
+| `--sarif --output=report.sarif` | Write a SARIF report to the specified file. |
+| `--sarif --json` (or `--sarif -j`) | Usage error (exit `2`). Choose one report format. |
+| `--output=report.json` with no format flag | Write the default text report to that filename. |
 | `--no-annotations` during Scan | Comment processing is disabled; YAML annotations still run. |
 | `--verbose=2 --json` | JSON report on stdout, diagnostics on stderr. |
 | `--log-output=none` | Raw native stream logging is disabled; execution errors are still reported. |
 
-Bare `-j` and `--json` leave the following positional target unchanged.
+Bare `-j`, `--json`, and `--sarif` leave the following positional target unchanged. File extensions have no effect on the format.
 
 ## File predicates and previews
 
-See [Filter Source Files and Scan Rules](../search/filtering.md) for supported `--find` predicates, `--rule-filter` syntax, and JSON defaults.
+See [Filter Source Files and Scan Rules](../search/filtering.md) for supported `--find` predicates, rule selectors, and saved filters.
 
 Dry run does not search files or execute ast-grep; native AST pattern and language syntax are therefore not validated by a native execution. The printed command is a preview and is not guaranteed to be portable across shells. Configured executable paths are shown without checking their availability. For the Raw engine in Direct Run with find, `find-command => sagrep --run raw ...` describes the in-process sequence; it is not a runnable shell pipeline.
 

@@ -5,7 +5,7 @@
 **Sections**
 
 - [Find](#find): `--find` selects **source files** to search. For example, `--find=name=*.js` selects JavaScript files. It runs the external GNU `find` command (as used on Linux) and works in Scan and Direct Run.
-- [Rule filter](#rule-filter): `--rule-filter` selects **rule files, rule IDs, or annotations** in Scan. For example, `--rule-filter='^ast-call-pattern$'` selects a rule ID. It does not select source files.
+- [Scan rule selection](#scan-rule-selection) uses `--rule-yml` for YAML basenames and `--rule-id` for named rules or annotations. See [Save a rule filter in JSON](#save-a-rule-filter-in-json) for project defaults.
 - [Combine both](#combining-filters) in Scan to choose which rules run on which source files.
 
 The text report shows active selection counts above `Summary:`, for example `Filtered: 1 files, 1 rules`. Files are paths returned by GNU find outside `.rules`; rules are prepared AST and Raw rules. These are not finding counts. A selection of zero is shown as `0`. See [Reports](../reports/output.md) for the optional JSON `filters_hint` field.
@@ -291,43 +291,89 @@ relative paths resolve from the settings directory, omitted or null values use
 
 `find_opts` is available in all search modes. The CLI option replaces the saved value for that invocation. `find_opts: null` disables GNU find selection. An empty list or object enables find without additional predicates. Prefer a list for repeated predicates and negation, where order matters.
 
-## Rule filter
+## Scan rule selection
 
-Use `--rule-filter=EXPRESSION` in Scan to select AST and Raw rules or annotation findings. It does not select source files and is not available in Direct Run.
+Choose the flag for the name you know.
 
-### Choose what to match
+| What you know | Use | Example |
+| --- | --- | --- |
+| The YAML filename | `--rule-yml=PATTERN` | `--rule-yml=checks` |
+| The `id:` in the YAML or the rule ID in a report | `--rule-id=SELECTOR` | `--rule-id='^no-print$'` |
+| The annotation directive name | `--rule-id=@NAME` | `--rule-id=@deny` |
+| The source filename to search | `--find=name=GLOB` | `--find='name=*.py'` |
 
-Rule and filename alternatives use Python regular expressions. A bare expression searches rule IDs. Prefix it with `file:` or enclose it in braces to search rule-file basenames, including `.yml` or `.yaml`. A basename has no directory path, so the same filename in different rule directories can match. Annotation selectors such as `@deny` match directive names exactly, not as regular expressions.
+Both rule flags are Scan-only. Use one value per flag, written as `--option=VALUE`. Repeat a flag for alternatives. For example, `--rule-yml=sample --rule-yml=dispatch` accepts filenames matching either regex. Commas, semicolons, and braces stay part of the regex. Blank operands, invalid regexes, and unknown annotation names exit with status 2.
 
-Matching is case-sensitive and searches anywhere in the ID or basename. Use `^` and `$` to match the whole name. Quote expressions containing shell special characters such as `$`, `|`, `;`, or braces.
+### Select rule files
 
-For a multi-language AST rule, a match on the authored ID selects all language variants. Otherwise, each generated ID is tested separately. For example, `^test-extends-extensions2-php$` selects only the PHP variant of `test-extends-extensions2`.
+A `--rule-yml` pattern searches the filename including its extension. Use the filename's descriptive part, such as `sample` for `_sample.yml`.
 
-| Expression | Selection |
+| Pattern | What it matches |
 | --- | --- |
-| `call` | Rule IDs containing `call`, not only the ID `call` |
-| `^ast-call-pattern$` | The single rule ID `ast-call-pattern` |
-| `^ast-` | All rule IDs starting with `ast-` |
-| `file:patterns` | Rule-file basenames containing `patterns` |
-| `file:^patterns\.yml$` or `{^patterns\.yml$}` | Rule files named `patterns.yml` |
-| `^ast-call-pattern$;^ast-inside$` | Either rule ID |
-| `file:^patterns\.yml$,file:^checks\.yml$` | Rule files with either basename |
-| `file:^patterns\.yml$;^ast-call-pattern$` | The rule ID within the selected file |
+| `sample` | Any filename containing `sample`, including `sample-extra.yaml`, `_sample.yml`, and `resample.yml` |
+| `sample[.]yml$` | Filenames ending in `sample.yml`, including `_sample.yml` |
+| `sample$` | No YAML filenames because the extension follows `sample` |
 
-### Combine alternatives
+Both rule flags use case-sensitive Python regexes that search anywhere in the name. Use `^` for the start, `$` for the end, and `[.]` for a literal dot. Add `(?i)` to ignore case. Quote patterns containing shell characters such as `$` or `|`.
 
-Separate alternatives with `;` or `,`. Alternatives in the same category use OR. If both filename and ID alternatives are present, a rule must pass both categories. For example, `file:^patterns\.yml$;^ast-call-pattern$;^ast-inside$` selects either ID, but only from files named `patterns.yml`.
+Scan applies the filename filter before reading YAML from Common, appended Common, or source-local rule directories. It searches the last path segment, including when `rules_dir` is customized. Selected source-local rules keep their original source scope.
 
-Filename filtering happens before YAML loading; ID filtering selects rules from the loaded files, including generated AST variants. If either category matches nothing, no ordinary AST or Raw rules are selected. An invalid regex or malformed filter is an error. Empty alternatives between separators are ignored.
+Selected files undergo YAML and duplicate-ID validation before ID filtering. For YAML Apply, select both the dispatch file and any referenced component files.
 
-Separators are split before regex parsing, including inside regex groups or character classes. Braces are reserved for the filename wrapper and cannot be used inside a pattern, including regex quantifiers such as `{2}`. Use another regex form when necessary; for example, `aa` instead of `a{2}`.
+With `--rule-yml` alone, Scan evaluates named rules and YAML annotations from the selected files. A filename filter limits direct annotation findings to YAML. Comment Apply bindings can still produce findings from selected component rules.
+
+### Run a rule file only when selected
+
+Start the filename with `_` to keep a rule file out of routine scans. For example, keep routine rules in `checks.yml` and put an on-demand rule named `sample-check` in `_sample.yml`.
+
+Run from your configured project directory. This example assumes you have no [saved filter](#save-a-rule-filter-in-json).
+
+| Command | What happens to `_sample.yml` |
+| --- | --- |
+| `sagrep` | Scan loads `checks.yml` and skips `_sample.yml`. |
+| `sagrep --rule-yml=sample` | Scan loads `_sample.yml` and runs its rules. |
+| `sagrep --rule-id='^sample-check$'` | Scan skips `_sample.yml` because it selects files before checking IDs. |
+
+Use `sample` as the search text. It matches any rule filename containing `sample`. A matching filename pattern in the saved JSON `filter` also loads the file, so keep that pattern for the command line if you want to run the file only on demand.
+
+### Select rules and annotations
+
+| Selector | What it matches |
+| --- | --- |
+| `sample-check` | Rule IDs containing the fragment, such as `sample-check-extra` |
+| `^sample-check$` | The exact rule ID `sample-check` |
+| `^log-call$` | All variants of the multi-language rule authored as `log-call` |
+| `^log-call-py$` | The generated Python variant `log-call-py` |
+| `@deny` | The exact `deny` directive, including forms such as `deny(warning)` |
+
+`--rule-id=deny` searches for named rules containing `deny`. Use `--rule-id=@deny` to select the annotation. The name must be complete. For example, `--rule-id=@den` exits with status 2.
+
+Supported names are `@fire`, `@require`, `@deny`, `@doc`, `@info`, `@warning`, `@error`, and `@todo`. Annotation findings still follow their normal scope, count, and location rules. For example, a finding whose origin is under `.rules` is omitted. `--no-annotations` disables Comment Annotation processing.
+
+`@apply` is a usage error. Select an applied component through its authored or generated ID. A YAML or Comment Apply declaration must bind the component before it can produce a finding.
+
+Repeat the flag to combine named rules and annotations. For example, `--rule-id='^sample-check$' --rule-id=@deny` selects that exact rule plus eligible YAML and Comment `deny` directives.
+
+### Use both flags
+
+Scan first selects the YAML files, then limits results to the selected rule IDs or annotation names.
+
+| Example | Result |
+| --- | --- |
+| `--rule-yml=sample --rule-id='^sample-local$'` | Loads matching files such as `_sample.yml`, then selects the exact rule `sample-local`. |
+| `--rule-yml=dispatch --rule-id=@deny` | Selects YAML `deny` directives declared in matching files. |
+| `--rule-id=@deny` | Selects YAML `deny` directives from eligible files and Comment `deny` directives from sources. |
+
+If nothing qualifies and Scan succeeds, it exits 0. The selected-rule count covers executable AST and Raw rules. A filename selection with only YAML annotation findings shows zero selected rules. An annotation-only ID selection without a filename filter omits the rule count. `--find` controls the source-file count independently.
+
+With `--no-rules-generation`, the cached AST rules must match the current selection, including any opted-in files.
 
 ### Run a filtered Scan
 
-Select one rule from the AST example using its exact ID:
+Select one rule from the AST example using its exact ID.
 
 ```console
-$ sagrep --config=examples/engines/ast/ --rule-filter='^ast-call-pattern$'
+$ sagrep --config=examples/engines/ast/ --rule-id='^ast-call-pattern$'
 ```
 
 The complete report shows one selected rule and three hints, each with its position and count condition:
@@ -363,29 +409,9 @@ Summary: 3 findings in 1 file
 Completed.
 ```
 
-From the sagrep repository root, select two rules from the [AST example](../../examples/engines/ast/):
-
-```console
-$ sagrep --config=examples/engines/ast/ --rule-filter='^ast-call-pattern$;^ast-inside$' --json
-```
-
-The IDs are alternatives: each matching rule can run. To select a filename instead, use `--rule-filter='file:^patterns\.yml$'`; this selects matching rule files, not a rule ID named `patterns.yml`.
-
-Rule filename and ID filters exclude standalone annotation findings unless the expression also names an annotation.
-
-The report's `Filtered` rule count is the number of prepared AST and Raw rules, not the number of findings. Use `--verbose=2` to inspect filename and rule-ID selection decisions; see [Verbose Output](../configuration/verbose.md).
-
-### Select annotations
-
-Use `@name` to match an exact annotation directive name in Comment or YAML findings. Separate names with `;` or `,`. Annotation-only expressions omit AST and Raw findings and do not show a rule count.
-
-```console
-$ sagrep --config=examples/combined/ --rule-filter='@deny;@fire'
-```
-
-Mix directive names and rule selectors to report both sets, for example `--rule-filter='@deny;^ast-call-pattern$'`. Filename filters still restrict which YAML files are loaded, including YAML annotation declarations; they do not restrict Comment annotations. Use `--find` to restrict source files. `--no-annotations` still disables Comment Annotations, not YAML Annotations.
-
 ### Save a rule filter in JSON
+
+Use `filter` in `sag-config.json` to set a default for Scan.
 
 ```json
 {
@@ -393,20 +419,24 @@ Mix directive names and rule selectors to report both sets, for example `--rule-
 }
 ```
 
-`filter` is for Scan only. The CLI option replaces the saved value for that invocation; repeating `--rule-filter` keeps the last value rather than adding alternatives. To disable a saved filter for one invocation, pass an empty argument, for example `--rule-filter=''` in a POSIX shell. Use one expression with separators to select alternatives.
+The saved expression uses plain regexes for IDs, `file:REGEX` or `{REGEX}` for filenames, and exact `@name` selectors for annotations. It splits alternatives on `;` and `,` before parsing regexes and reserves braces for the filename wrapper. A saved filename pattern can enable files starting with `_`.
+
+A saved filename-only filter selects named rules. To include direct annotations, add an exact annotation selector. For example, `"filter": "file:dispatch;@deny"` selects named rules from matching files and eligible YAML and Comment `deny` findings.
+
+Passing either CLI rule flag replaces the entire saved expression for that Scan. The equivalent CLI selection for the example is `--rule-yml='^patterns[.]yml$' --rule-id='^ast-call-pattern$'`. Set `filter` to `null` to clear the saved default.
 
 ## Combining filters
 
-Limit those same rules to one source basename:
+Select either of two rule IDs and run them on one source filename.
 
 ```console
-$ sagrep --config=examples/engines/ast/ --rule-filter='^ast-call-pattern$;^ast-inside$' --find=name=calls.js --json
+$ sagrep --config=examples/engines/ast/ --rule-id='^ast-call-pattern$' --rule-id='^ast-inside$' --find=name=calls.js --json
 ```
 
-To select one YAML file, one rule ID, and one source basename:
+Select one YAML filename, one rule ID, and one source filename.
 
 ```console
-$ sagrep --config=examples/engines/ast/ --rule-filter='file:^patterns\.yml$;^ast-call-pattern$' --find=name=calls.js --json
+$ sagrep --config=examples/engines/ast/ --rule-yml='^patterns[.]yml$' --rule-id='^ast-call-pattern$' --find=name=calls.js --json
 ```
 
 This selects `ast-call-pattern` from `patterns.yml` and reports its three matches in `source/calls.js`.

@@ -15,6 +15,7 @@ from ..config_rule.rule_models import RuleEntry
 from ..diagnostics import Diagnostics
 from ..shared.module import PathResolver
 from ..annotation.comment_annotation import CommentAnnotationRuleExtractor
+from ..annotation.comment_ignore import CommentIgnoreResolver, FileIgnoreSet
 from ..annotation.comment_markers import CommentMarkerRouter, SourceCommentRoutes
 from ..annotation.matcher import AnnotationMatcher
 from ..annotation.models import AnnotationResult, CommentDynamicInputs
@@ -38,6 +39,7 @@ class ScanInputs:
     sources: SourceScanResults
     comment_inputs: tuple[CommentDynamicInputs, ...]
     messages: tuple[AnnotationResult, ...]
+    ignores: FileIgnoreSet
 
 
 class RuleScan:
@@ -113,34 +115,37 @@ class RuleScan:
         """Sequence Scan preparation, matching, evaluation, and conversion in pipeline order."""
         inputs = self._prepare_scan(selected_paths)
         rule_entries = inputs.rule_entries
+        authored_ids = {entry.rule_id: entry.authored_id for entry in rule_entries if entry.authored_id}
         ast_matches = self._ast_search.search(
             self._command, self.pre_transformer, selected_paths, multiple_arrays=self.config.find_opts is not None,
             separate=self.config.separate, rule_entries=rule_entries,
         )
+        ast_matches = inputs.ignores.filter_ast(ast_matches, self._command.working_path, authored_ids)
         annotation_matches = self._annotation_matcher.search_batch(
             inputs.rules.dynamic_inputs, inputs.comment_inputs,
             tuple(self.config.scan_paths), (self.env.gen_path,),
             **({"selected_paths": selected_paths} if selected_paths is not None else {}),
         )
         annotation_matches = self._exclude_annotation_sources(annotation_matches)
+        annotation_matches = inputs.ignores.filter_annotations(annotation_matches)
         self.diagnostics.log_stage(
             "matching.annotation", groups=len(annotation_matches),
             matches=sum(len(result.matches) for result in annotation_matches),
         )
         ast_findings, zero_match_findings = self.occurs_filter.process(rule_entries, ast_matches)
-        raw_results = self.occurs_filter.process_raw(
-            inputs.rules.raw_inputs,
-            SearchResultAssembler().exclude_rules_sources(inputs.sources.raw_results, self.env.sgconfig_base_path),
+        raw_groups = SearchResultAssembler().exclude_rules_sources(
+            inputs.sources.raw_results, self.env.sgconfig_base_path,
         )
+        raw_groups = inputs.ignores.filter_raw(raw_groups, self.env.sgconfig_base_path)
+        raw_results = self.occurs_filter.process_raw(inputs.rules.raw_inputs, raw_groups)
         annotation_results = AnnotationEvaluator(
             self.occurs_filter.evaluator, diagnostics=self.diagnostics,
         ).process(annotation_matches)
         annotation_results = self._merge_annotation_messages(annotation_results, inputs)
-        if self.config.has_rule_filter or self.config.rule_filter_annotations:
-            annotation_results = tuple(
-                result for result in annotation_results
-                if result.directive.directive_name in self.config.rule_filter_annotations
-            )
+        annotation_results = tuple(
+            result for result in annotation_results
+            if self.config.matches_annotation(result.directive.directive_name, is_yaml=result.route == "yaml")
+        )
         findings = self.finding_converter.transform_branches(
             ast_findings, zero_match_findings, raw_results, annotation_results,
             input_base_path=self._command.working_path,
@@ -207,9 +212,24 @@ class RuleScan:
             selected_paths=selected_paths,
         ).scan(rules.raw_path_specs)
         routes = self._route_comment_sources(sources)
+        ignores = CommentIgnoreResolver().resolve_sources(routes)
+        if ignores:
+            self.diagnostics.log_stage(
+                "association.ignore",
+                files=len(ignores),
+                all=sum(policy.ignore_all for _, policy in ignores.items()),
+            )
+            for ignored_path, policy in ignores.items():
+                scope = "all" if policy.ignore_all else ",".join(sorted(policy.rule_ids))
+                self.diagnostics.log_detail(
+                    "association.ignore",
+                    f"path={self.diagnostics.format_path(ignored_path)} scope={scope}",
+                )
+        routes = ignores.filter_comment_routes(routes)
         selections = CommentApplyResolver(self.component_registry).resolve_sources(
             routes, self.env.sgconfig_base_path,
         )
+        selections = ignores.filter_apply_selections(selections)
         comment_inputs = CommentAnnotationRuleExtractor().extract_sources(routes)
         preparer = AnnotationMessagePreparer()
         messages = preparer.prepare_yaml(rules.rule_groups) + preparer.prepare_comments(routes)
@@ -228,7 +248,7 @@ class RuleScan:
             self.diagnostics.log_rule_generation_skipped()
         else:
             self.diagnostics.log_generated_rule_files(generated_rule_paths, self.env.gen_path)
-        return ScanInputs(list(generator.executable_entries), rules, sources, comment_inputs, messages)
+        return ScanInputs(list(generator.executable_entries), rules, sources, comment_inputs, messages, ignores)
 
     def _route_comment_sources(self, sources: SourceScanResults) -> tuple[SourceCommentRoutes, ...]:
         """Discard excluded marker groups before interpreting any directives."""

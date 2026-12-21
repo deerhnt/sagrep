@@ -43,6 +43,7 @@ Repository commands run from the **sagrep repository root**. Error findings exit
 | Reuse an AST rule | `apply` | Findings from the selected AST component. |
 | Include a note | `doc`, `info` | The declaration itself; severity info. |
 | Request manual work/review | `warning`, `todo` | The declaration itself; severity warning. |
+| Suppress file validation | `ignore` | Comment only. Disables all checks (`@ignore all` / `@ignore ALL`) or listed rule IDs (`@ignore rule-a, rule-b`) for the file. |
 | Include an error-level message | `error` | The declaration itself; severity error. |
 
 Start with the default behavior. Add a count option only when the allowed number of occurrences is part of the requirement. A message is useful for manual work that cannot be inferred from a source match.
@@ -75,7 +76,7 @@ dispatch:
     - todo: Complete this example.
 ```
 
-A message-only dispatch needs no language. Its finding uses the YAML declaration as its origin, so a declaration under `.rules` is omitted from the report. To report YAML messages, configure a different `rules_dir` and place the declarations there. A mixed dispatch with search or apply keeps their language requirements. `--no-annotations` disables Comment messages only.
+A message-only dispatch needs no language. Its finding uses the YAML declaration as its origin, so a declaration under `.rules` is omitted from the report. To report YAML messages, configure a different `rules_dir` and place the declarations there. A mixed dispatch with search or apply keeps their language requirements. `--no-annotations` disables Comment Annotations. YAML messages remain eligible.
 
 From the repository root, with sagrep and ast-grep installed, try the [message samples](../../examples/annotations/messages/README.md):
 
@@ -182,7 +183,7 @@ An unknown selector is an execution error, not an empty search result. Component
 
 ## Read findings and investigate missing results
 
-Dynamic matches contain the matched source text. An accepted zero count has no match to show, so its finding points to the directive's **origin**, the YAML key or Comment marker. The report omits origins under `.rules`. Dynamic and message findings have no authored rule ID; selected component findings retain their AST rule identity.
+Dynamic matches contain the matched source text. An accepted zero count has no match to show, so its finding points to the directive's **origin**, the YAML key or Comment marker. The report omits origins under `.rules`. Dynamic and message findings have no authored rule ID. Use an exact selector such as `--rule-id=@deny` to focus on a directive type. For findings from an Apply binding, select the component's rule ID. See [rule and annotation selectors](../search/filtering.md#select-rules-and-annotations).
 
 | Symptom | What to inspect |
 | --- | --- |

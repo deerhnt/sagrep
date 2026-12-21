@@ -76,7 +76,7 @@ The commands below run from the repository root. Single-quoted patterns work in 
 The [AST sample project](../examples/engines/ast/) includes settings, source files, and YAML rules. With ast-grep installed, run one selected rule with Scan:
 
 ```console
-$ sagrep --config=examples/engines/ast/ --rule-filter='^ast-call-pattern$'
+$ sagrep --config=examples/engines/ast/ --rule-id='^ast-call-pattern$'
 ```
 
 The command exits `0` and reports three hints in one file:
@@ -112,7 +112,7 @@ Summary: 3 findings in 1 file
 Completed.
 ```
 
-Each finding also includes the rule ID and matched location. Scan writes generated rules under `examples/engines/ast/.gen/`; it does not rewrite source files. Remove the filter to run all selected rules in the project. See [Filter Source Files and Scan Rules](search/filtering.md) for `--find` and `--rule-filter` examples, and [Rule Filters and Counts](rules/filters-and-counts.md) for count conditions.
+Each finding also includes the rule ID and matched location. Scan writes generated rules under `examples/engines/ast/.gen/`; it does not rewrite source files. Remove the filter to run all selected rules in the project. See [Filter Source Files and Scan Rules](search/filtering.md) for `--find`, `--rule-yml`, and `--rule-id` examples, and [Rule Filters and Counts](rules/filters-and-counts.md) for count conditions.
 
 ## Missing Scan configuration
 
@@ -183,7 +183,7 @@ Each report has one finding in one file:
 For a larger example of reusable AST settings, the [inheritance sample](../examples/rules/inheritance/.rules/a_inheritance.yml) shares languages, file paths, and extensions through `base`. Run the one rule:
 
 ```console
-$ sagrep --config=examples/rules/inheritance/ --rule-filter='^base-shared-ast$' --json
+$ sagrep --config=examples/rules/inheritance/ --rule-id='^base-shared-ast$' --json
 ```
 
 It reports three `emit("TOKEN")` matches in three JavaScript and Python files. The generated rule IDs include `base-shared-ast-js` and `base-shared-ast-py`.

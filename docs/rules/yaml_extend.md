@@ -108,7 +108,7 @@ rule:
 The rule inherits the scope and languages. Repeated language and extension values are removed. From the sagrep project directory, with sagrep and ast-grep installed, run:
 
 ```console
-$ sagrep --config=examples/rules/inheritance/ --rule-filter='^base-shared-ast$'
+$ sagrep --config=examples/rules/inheritance/ --rule-id='^base-shared-ast$'
 ```
 
 The command produces this text report:

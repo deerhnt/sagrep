@@ -3,7 +3,7 @@
 Run from the `sagrep` project directory with ast-grep installed:
 
 ```console
-sagrep --config examples/configuration/paths/settings/sag-config.json --json
+sagrep --config=examples/configuration/paths/settings/sag-config.json --json
 ```
 
 With only the included rules, the sample reports 108 findings in six files and
@@ -18,13 +18,13 @@ filename containing spaces, Unicode, and brackets.
 To verify the path bases, run this command from the `sagrep` project directory.
 
 ```console
-python -m sagrep --config examples/configuration/paths/settings/ --rule-filter '^path-common-ast-child$' --json
+python -m sagrep --config=examples/configuration/paths/settings/ --rule-id='^path-common-ast-child$' --json
 ```
 
 Then run from `examples/configuration/paths/settings/`.
 
 ```console
-python -m sagrep --config . --rule-filter '^path-common-ast-child$' --json
+python -m sagrep --config=. --rule-id='^path-common-ast-child$' --json
 ```
 
 Both runs exit 0 and report one hint for the same file. The path ends in

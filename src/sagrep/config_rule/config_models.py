@@ -46,10 +46,28 @@ class Config:
     json_output: dict[str, bool] = field(default_factory=dict)
     rule_filter_annotations: frozenset[str] = frozenset()
     meta: dict[str, str] = field(default_factory=dict)
+    cli_rule_selection: bool = False
 
     @property
     def has_rule_filter(self) -> bool:
         return bool(self.rule_filter_files or self.rule_filter_ids)
+
+    @property
+    def includes_named_rules(self) -> bool:
+        if self.cli_rule_selection:
+            return bool(self.rule_filter_ids) or not self.rule_filter_annotations
+        return self.has_rule_filter or not self.rule_filter_annotations
+
+    def matches_annotation(self, name: str, *, is_yaml: bool) -> bool:
+        """Select a direct annotation finding by directive name and declaration route."""
+        if self.cli_rule_selection:
+            if self.rule_filter_files and not is_yaml:
+                return False
+            if not self.rule_filter_ids and not self.rule_filter_annotations:
+                return True
+        elif not self.has_rule_filter and not self.rule_filter_annotations:
+            return True
+        return name in self.rule_filter_annotations
 
 
 @dataclass(frozen=True)

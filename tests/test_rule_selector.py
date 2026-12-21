@@ -4,13 +4,29 @@ Run: python -m pytest tests/test_rule_selector.py -q
 Select unfiltered behavior: python -m pytest tests/test_rule_selector.py -q -k unfiltered
 """
 
+from pathlib import Path
 import re
 
 import pytest
 
 from sagrep.config_rule.rule_selection import RuleSelector
-from sagrep.config_rule.rule_models import RuleEntry
+from sagrep.config_rule.rule_models import RuleEntry, RuleFile
 from sagrep.diagnostics import Diagnostics
+
+
+@pytest.mark.parametrize(("patterns", "expected"), [
+    ([], ["common/.rules/_examples/checks.yml"]),
+    (["_samp", "sample"], ["common/.rules/_sample.yml", "source/.rules/_sample.yml"]),
+])
+def test_filename_selection_checks_only_the_basename(patterns: list[str], expected: list[str]) -> None:
+    paths = [
+        Path("source/.rules/_sample.yml"),
+        Path("common/.rules/_sample.yml"),
+        Path("common/.rules/_examples/checks.yml"),
+    ]
+    files = [RuleFile(path.parts[0] == "source", False, path, path.parents[1], None) for path in paths]
+    selector = RuleSelector(rule_filter_files=[re.compile(pattern) for pattern in patterns])
+    assert [file.file_path.as_posix() for file in selector.select_rule_files(files)] == expected
 
 
 def test_unfiltered_selection_retains_input_list_and_diagnostics(capsys: pytest.CaptureFixture[str]) -> None:

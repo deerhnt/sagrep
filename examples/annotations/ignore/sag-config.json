@@ -1,0 +1,5 @@
+{
+  "env_path": ".",
+  "scan_paths": ["source"],
+  "no_annotations": false
+}

@@ -3,8 +3,8 @@
 Run from the `sagrep` project directory with ast-grep installed:
 
 ```console
-sagrep --config examples/engines/ast/ --json
-sagrep --config examples/engines/ast/ --rule-filter '^ast-inside$' --json
+sagrep --config=examples/engines/ast/ --json
+sagrep --config=examples/engines/ast/ --rule-id='^ast-inside$' --json
 ```
 
 The full project reports 29 findings in three source files; the filtered rule

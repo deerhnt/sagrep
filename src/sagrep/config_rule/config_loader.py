@@ -243,7 +243,15 @@ class ConfigLoader:
         raw_scan_paths = tuple(self._get_str_list(config_item, "scan_paths"))
         scan_paths = self.path_resolver.resolve_paths(list(raw_scan_paths), base_dir=config_dir_path)
 
-        rule_filter_ids, rule_filter_files, rule_filter_annotations = self._parse_filter(config_item.get(CONFIG_FILTER))
+        file_patterns = getattr(args, "rule_yml", None) or []
+        id_selectors = getattr(args, "rule_id", None) or []
+        cli_rule_selection = bool(file_patterns or id_selectors)
+        if cli_rule_selection:
+            rule_filter_ids = [selector for selector in id_selectors if isinstance(selector, re.Pattern)]
+            rule_filter_files = file_patterns
+            rule_filter_annotations = frozenset(selector for selector in id_selectors if isinstance(selector, str))
+        else:
+            rule_filter_ids, rule_filter_files, rule_filter_annotations = self._parse_filter(config_item.get(CONFIG_FILTER))
 
         find_opts = self._normalize_find_options(config_item)
 
@@ -270,6 +278,7 @@ class ConfigLoader:
             rule_filter_ids=rule_filter_ids,
             rule_filter_files=rule_filter_files,
             rule_filter_annotations=rule_filter_annotations,
+            cli_rule_selection=cli_rule_selection,
             find_opts=find_opts,
             find_bin_path=self._executable_path(config_item, "find_bin_path", config_dir_path),
             ast_grep_bin_path=self._executable_path(config_item, "ast_grep_bin_path", config_dir_path),

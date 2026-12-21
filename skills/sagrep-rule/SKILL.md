@@ -55,6 +55,7 @@ Separate multiple YAML documents in one file with `---`. Each document has one s
 | Declare syntax-aware text checks or `apply` outside source | YAML `dispatch` in a Scan rule file | [Annotations (YAML)](references/annotations.md#yaml-route) |
 | Keep a syntax-scoped requirement beside code | Comment `@fire` / `@require` / `@deny` / `@apply` | [Annotations (Comment)](references/annotations.md#comment-route) |
 | Emit a manual review note without searching | `doc` / `info` / `warning` / `todo` / `error` | [Annotations (Messages)](references/annotations.md#messages) |
+| Suppress validation for a whole file from source code | Comment `@ignore all` / `@ignore rule-id1, rule-id2` | [Annotations (Ignore)](references/annotations.md#ignore) |
 | Apply production patterns (`occurs` gates, size guards, regex idioms, per-module `dispatch`) | Copy-ready recipes and AST vs. Raw trade-offs | [Practical recipes](references/recipes.md) |
 
 ### Key differences across engines
@@ -128,8 +129,8 @@ With Comment processing enabled in Scan, this reports an `error` origin at the m
    positive counts for ratchets/windows such as `gt: 2` passing with 2 matches), quoting, or
    `apply` behavior.
 
-Zero findings can mean no selected files, no match, an excluded `.rules/` origin, or a rejected
-`occurs` count. `--dry-run` does not validate native AST matching. Error findings exit `1`
+Zero findings can mean no selected files, no match, an excluded `.rules/` origin, a file-level
+`@ignore` comment, or a rejected `occurs` count. `--dry-run` does not validate native AST matching. Error findings exit `1`
 (`result: "failed"`); warning/info/hint-only or empty reports exit `0` (`result: "passed"`);
 execution errors also exit `1` with details on stderr; invalid CLI arguments exit `2`.
 

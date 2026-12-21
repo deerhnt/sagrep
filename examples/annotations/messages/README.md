@@ -4,9 +4,9 @@ Run from the `sagrep` project directory (the directory containing `pyproject.tom
 with sagrep installed and ast-grep on `PATH`.
 
 ```console
-sagrep --config examples/annotations/messages/ --json=pretty
-sagrep --config examples/annotations/messages/ --no-annotations --json
-sagrep --config examples/annotations/messages/ --verbose=2 --log-output none --json
+sagrep --config=examples/annotations/messages/ --json=pretty
+sagrep --config=examples/annotations/messages/ --no-annotations --json
+sagrep --config=examples/annotations/messages/ --verbose=2 --log-output=none --json
 ```
 
 The default and verbose searches return **105 findings in 21 files**, exit 1.

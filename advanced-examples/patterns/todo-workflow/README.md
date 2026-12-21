@@ -57,14 +57,14 @@ the file is scanned until the team resolves and removes the annotation.
 To focus on these messages, run:
 
 ```sh
-sagrep --config advanced-examples/patterns/todo-workflow/ \
-  --rule-filter='^@todo$' --json
+sagrep --config=advanced-examples/patterns/todo-workflow/ \
+  --rule-id=@todo --json
 ```
 
 ## Bad run
 
 ```sh
-sagrep --config advanced-examples/patterns/todo-workflow/ --json
+sagrep --config=advanced-examples/patterns/todo-workflow/ --json
 ```
 
 The three language samples each have one untracked TODO and one `@todo`
@@ -97,7 +97,7 @@ TODO(PAY-123): Remove the fallback after the release record is updated.
 They contain no `@todo` message:
 
 ```sh
-sagrep --config advanced-examples/patterns/todo-workflow/passing.json --json
+sagrep --config=advanced-examples/patterns/todo-workflow/passing.json --json
 ```
 
 Expected:

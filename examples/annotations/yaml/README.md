@@ -6,8 +6,8 @@ Use the Common and Scan projects below to compare component locations. Use
 Run from the repository's `sagrep/` directory:
 
 ```console
-sagrep --config examples/annotations/yaml/common/ --json=pretty
-sagrep --config examples/annotations/yaml/scan/ --json=pretty
+sagrep --config=examples/annotations/yaml/common/ --json=pretty
+sagrep --config=examples/annotations/yaml/scan/ --json=pretty
 ```
 
 Both commands return **5 findings across 2 files**, exit 1, with empty stderr.
@@ -47,11 +47,11 @@ Run a group at a time. The filename filter loads just its YAML file. Dynamic
 and message groups also name their annotation selectors.
 
 ```console
-python -m sagrep --config examples/annotations/yaml/patterns/ --rule-filter='file:^fire[.]yml$;@fire' --json=pretty
-python -m sagrep --config examples/annotations/yaml/patterns/ --rule-filter='file:^require[.]yml$;@require' --json=pretty
-python -m sagrep --config examples/annotations/yaml/patterns/ --rule-filter='file:^deny[.]yml$;@deny' --json=pretty
-python -m sagrep --config examples/annotations/yaml/patterns/ --rule-filter='file:^messages[.]yml$;@doc;@info;@warning;@todo;@error' --json=pretty
-python -m sagrep --config examples/annotations/yaml/patterns/ --rule-filter='file:^apply[.]yml$' --json=pretty
+python -m sagrep --config=examples/annotations/yaml/patterns/ --rule-yml='^fire[.]yml$' --rule-id='@fire' --json=pretty
+python -m sagrep --config=examples/annotations/yaml/patterns/ --rule-yml='^require[.]yml$' --rule-id='@require' --json=pretty
+python -m sagrep --config=examples/annotations/yaml/patterns/ --rule-yml='^deny[.]yml$' --rule-id='@deny' --json=pretty
+python -m sagrep --config=examples/annotations/yaml/patterns/ --rule-yml='^messages[.]yml$' --rule-id='@doc' --rule-id='@info' --rule-id='@warning' --rule-id='@todo' --rule-id='@error' --json=pretty
+python -m sagrep --config=examples/annotations/yaml/patterns/ --rule-yml='^apply[.]yml$' --json=pretty
 ```
 
 | Group | Findings | Exit |
@@ -62,7 +62,7 @@ python -m sagrep --config examples/annotations/yaml/patterns/ --rule-filter='fil
 | Messages | 5 | 1 |
 | Apply | 3 | 0 |
 
-Run the same project without `--rule-filter` for all 31 findings. Run commands
+Run the same project without either rule selector for all 31 findings. Run commands
 separately if your shell stops on exit 1. The cases with error findings still
 emit valid JSON. [Exit status and automation](../../../docs/reports/output.md#exit-status-and-automation)
 

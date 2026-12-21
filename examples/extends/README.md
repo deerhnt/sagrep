@@ -11,10 +11,10 @@ ast-grep. Findings with error severity cause exit status 1.
 | [files](files/) | `files` | `included.js` matches; `excluded.js` is outside the rule's file selection. One finding. |
 
 ```console
-sagrep --config examples/extends/occurs/ --json
-sagrep --config examples/extends/languages/ --json
-sagrep --config examples/extends/file-extensions/ --json
-sagrep --config examples/extends/files/ --json
+sagrep --config=examples/extends/occurs/ --json
+sagrep --config=examples/extends/languages/ --json
+sagrep --config=examples/extends/file-extensions/ --json
+sagrep --config=examples/extends/files/ --json
 ```
 
 All four commands report errors and exit 1. Each project generates its own
@@ -37,8 +37,8 @@ examples, see [Rules](../rules/) and [Annotations](../annotations/).
 The `occurs` project also provides two alternate settings files:
 
 ```console
-sagrep --config examples/extends/occurs/json-no-hints.json --json=pretty
-sagrep --config examples/extends/occurs/json-no-content.json --json=pretty
+sagrep --config=examples/extends/occurs/json-no-hints.json --json=pretty
+sagrep --config=examples/extends/occurs/json-no-content.json --json=pretty
 ```
 
 The first omits `search_hint` and `found_hint`; the second omits `matched_text`

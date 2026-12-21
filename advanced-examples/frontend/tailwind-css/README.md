@@ -188,7 +188,7 @@ belongs in `@apply`, while arbitrary property bundles should be reviewed.
 Run:
 
 ```sh
-sagrep --config advanced-examples/frontend/tailwind-css/ --json
+sagrep --config=advanced-examples/frontend/tailwind-css/ --json
 ```
 
 Expected:
@@ -221,7 +221,7 @@ after the migration is complete.
 Run:
 
 ```sh
-sagrep --config advanced-examples/frontend/tailwind-css/passing.json --json
+sagrep --config=advanced-examples/frontend/tailwind-css/passing.json --json
 ```
 
 Expected:

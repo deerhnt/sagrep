@@ -288,19 +288,19 @@ python -m pytest tests/test_language_definitions.py tests/test_language_conversi
 ```
 
 ```console
-python -m sagrep --config tests/testdata/annotation1/
+python -m sagrep --config=tests/testdata/annotation1/
 ```
 
 ## Diagnostics (POSIX shell)
 
 ```console
-python -m sagrep --config tests/testdata/annotation1/ --verbose=1 > /dev/null
-python -m sagrep --config tests/testdata/annotation1/ --verbose=2 > /dev/null
-python -m sagrep --config tests/testdata/annotation1/ --verbose=3 --log-output none > /dev/null
+python -m sagrep --config=tests/testdata/annotation1/ --verbose=1 > /dev/null
+python -m sagrep --config=tests/testdata/annotation1/ --verbose=2 > /dev/null
+python -m sagrep --config=tests/testdata/annotation1/ --verbose=3 --log-output=none > /dev/null
 ```
 
 Levels: 1 summary, 2 decisions, 3 internal details and default raw native output.
-`--log-output none` hides native responses. Use `--verbose=3` instead of removed `--debug`.
+`--log-output=none` hides native responses. Use `--verbose=3` instead of removed `--debug`.
 
 ## References
 

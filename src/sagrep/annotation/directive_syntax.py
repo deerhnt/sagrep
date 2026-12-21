@@ -6,9 +6,10 @@ import re
 from dataclasses import dataclass
 
 APPLY_DIRECTIVE_NAME = "apply"
+IGNORE_DIRECTIVE_NAME = "ignore"
 DYNAMIC_DIRECTIVE_NAMES = frozenset({"fire", "require", "deny"})
 MESSAGE_SEVERITIES = {"doc": "info", "info": "info", "warning": "warning", "error": "error", "todo": "warning"}
-ANNOTATION_NAMES = DYNAMIC_DIRECTIVE_NAMES | MESSAGE_SEVERITIES.keys() | {APPLY_DIRECTIVE_NAME}
+ANNOTATION_NAMES = DYNAMIC_DIRECTIVE_NAMES | MESSAGE_SEVERITIES.keys() | {APPLY_DIRECTIVE_NAME, IGNORE_DIRECTIVE_NAME}
 ANNOTATION_MARKER_PATTERN = re.compile(rb"@(?:" + b"|".join(name.encode() for name in sorted(ANNOTATION_NAMES)) + rb")\b")
 
 
@@ -236,6 +237,22 @@ class DirectiveSyntaxHelper:
             raise DirectiveSyntaxError("invalid apply selector")
         return ApplySelector(target, is_group)
 
+    def parse_ignore_targets(self, value: str) -> tuple[bool, frozenset[str]]:
+        """Validate comma-separated ignore targets or the case-insensitive 'all' keyword."""
+        tokens: list[str] = []
+        for raw_token in value.split(","):
+            token = raw_token.strip()
+            if not token:
+                raise DirectiveSyntaxError("empty ignore target is not allowed")
+            if self._INVALID_SELECTOR_CHARACTERS.search(token):
+                raise DirectiveSyntaxError(f"invalid ignore target: {token!r}")
+            tokens.append(token)
+        if any(token.lower() == "all" for token in tokens):
+            if len(tokens) > 1:
+                raise DirectiveSyntaxError("'all' cannot be combined with specific rule IDs")
+            return True, frozenset()
+        return False, frozenset(tokens)
+
     def _find_closing_slash(self, value: str) -> int | None:
         escaped = False
         for position in range(1, len(value)):
@@ -276,10 +293,12 @@ class DirectiveSyntaxParser:
         position = self._skip_spaces(text, position)
         options, position = self._parse_options(text, position)
         position = self._skip_spaces(text, position)
-        if self._peek(text, position) != ":":
+        if self._peek(text, position) == ":":
+            position += 1
+        elif name != IGNORE_DIRECTIVE_NAME:
             raise DirectiveSyntaxError("directive must contain ':' before its value")
 
-        value, value_is_quoted = self._parse_value(text[position + 1 :])
+        value, value_is_quoted = self._parse_value(text[position:])
         if not value:
             raise DirectiveSyntaxError("directive value is required")
         return DirectiveSyntax(name, options, value, value_is_quoted=value_is_quoted)
@@ -329,6 +348,10 @@ class DirectiveSyntaxParser:
     def parse_apply_selector(self, value: str) -> ApplySelector:
         """Parse an apply selector through the common helper."""
         return self._values.parse_apply_selector(value)
+
+    def parse_ignore_targets(self, value: str) -> tuple[bool, frozenset[str]]:
+        """Parse ignore targets through the common helper."""
+        return self._values.parse_ignore_targets(value)
 
     def _parse_name(self, text: str) -> tuple[str, int]:
         match = self._NAME_PATTERN.match(text)

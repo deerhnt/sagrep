@@ -19,7 +19,7 @@ rule:
 
 | Field | Role |
 | --- | --- |
-| `id` | Globally unique across all selected rule files (checked before `--rule-filter`). |
+| `id` | Globally unique across all selected rule files (checked before `--rule-id`). |
 | `language` | Tree-sitter grammar (`Python`, `JavaScript`, `TypeScript`, `Tsx`, `Php`, `Java`, ...); `files` alone does not pick one. |
 | `severity` | `error`, `warning`, `info`, or `hint`; only `error` exits `1`. |
 | `message` | Review or fix guidance. |
@@ -144,8 +144,8 @@ recipes](recipes.md).
 - **Result separation:** Scan splits multi-match regex AST nodes into individual pattern occurrences
   before `occurs` counting (`separate: true` by default; override with `--separate=0` or JSON
   `separate`). Direct Run does not apply separation or `occurs` and rejects `--separate`.
-- **Rule filtering:** `--rule-filter='^no-print$'` matches rule IDs;
-  `--rule-filter='file:^checks\.yml$;^no-print$'` combines filename (with extension) and ID
+- **Rule filtering:** `--rule-id='^no-print$'` matches rule IDs;
+  `--rule-yml='^checks\.yml$' --rule-id='^no-print$'` combines filename (with extension) and ID
   categories. Alternatives inside a category are ORed; both categories apply.
 - **Regeneration:** Run ordinary Scan after editing `.rules/` so `.gen/` updates.
   `--no-rules-generation` validates the cache and fails on mismatch instead of regenerating.

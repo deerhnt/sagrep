@@ -13,8 +13,8 @@ From this directory, run the following cases independently. Both exit 0 and
 report one hint at `../target/src/source.js`.
 
 ```console
-python -m sagrep --config "path samples.json" --rule-filter '^path-common-ast-child$' --json
-python -m sagrep --config scan-file.json --rule-filter '^path-common-ast-child$' --json
+python -m sagrep --config="path samples.json" --rule-id='^path-common-ast-child$' --json
+python -m sagrep --config=scan-file.json --rule-id='^path-common-ast-child$' --json
 ```
 
 Quote the configuration filename containing a space. The single-file case uses

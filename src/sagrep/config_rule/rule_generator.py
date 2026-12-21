@@ -166,7 +166,7 @@ class RuleGenerator:
 
         self.selector = selector if selector is not None else RuleSelector(
             config.rule_filter_files, config.rule_filter_ids,
-            include_rules=config.has_rule_filter or not config.rule_filter_annotations,
+            include_rules=config.includes_named_rules,
             diagnostics=diagnostics,
         )
         self.output_path_resolver = RuleOutputPathResolver(rules_dir)

@@ -3,10 +3,12 @@
 import argparse
 from collections.abc import Iterable
 from pathlib import Path
+import re
 import shlex
 
 import regex
 
+from .annotation.directive_syntax import ANNOTATION_NAMES, APPLY_DIRECTIVE_NAME, IGNORE_DIRECTIVE_NAME
 from .constant import CONFIG_DEFAULTS, LOG_LEVEL_CHOICES, VERBOSE_LEVEL_CHOICES, VERBOSE_LEVEL_COMPACT, VERSION
 from .shared.types import JsonObject
 from .raw_search.matching import RuleCompiler
@@ -24,6 +26,29 @@ def _parse_bool(value: str) -> bool:
     if normalized in _FALSE_VALUES:
         return False
     raise argparse.ArgumentTypeError(f"invalid truth value {value!r}")
+
+
+def _parse_rule_regex(value: str) -> re.Pattern[str]:
+    if not value.strip():
+        raise argparse.ArgumentTypeError("operand must not be blank")
+    try:
+        return re.compile(value)
+    except (re.error, OverflowError, RecursionError) as error:
+        raise argparse.ArgumentTypeError(f"invalid regex {value!r}: {error}") from error
+
+
+def _parse_rule_id(value: str) -> re.Pattern[str] | str:
+    """Return a named-rule pattern or an exact finding directive name."""
+    if not value.startswith("@"):
+        return _parse_rule_regex(value)
+    name = value[1:]
+    if name == APPLY_DIRECTIVE_NAME:
+        raise argparse.ArgumentTypeError("@apply binds component rules; select the component ID instead")
+    if name == IGNORE_DIRECTIVE_NAME:
+        raise argparse.ArgumentTypeError("@ignore suppresses rules and produces no findings")
+    if name not in ANNOTATION_NAMES:
+        raise argparse.ArgumentTypeError(f"unknown annotation selector {value!r}")
+    return name
 
 
 class AstGrepArgs:
@@ -128,9 +153,12 @@ class ArgumentParserBuilder:
 
     def _add_search_arguments(self, parser: argparse.ArgumentParser) -> None:
         parser.add_argument(
-            "--rule-filter",
-            dest="filter",
-            help="Filter rule IDs, rule filenames (file:pattern or {pattern}), or annotations (@name). Split values with ; or ,.",
+            "--rule-yml", action="append", type=_parse_rule_regex, metavar="PATTERN",
+            help="Scan only. YAML filename regex (repeatable).",
+        )
+        parser.add_argument(
+            "--rule-id", action="append", type=_parse_rule_id, metavar="SELECTOR",
+            help="Scan only. Rule ID regex or exact @name (repeatable).",
         )
         parser.add_argument(
             "--find",
@@ -201,10 +229,12 @@ class ArgumentParserBuilder:
             help="Write the report to this UTF-8 file instead of stdout.",
         )
         parser.add_argument("--write", dest="output", help=argparse.SUPPRESS)
-        parser.add_argument(
+        formats = parser.add_mutually_exclusive_group()
+        formats.add_argument(
             "-j", "--json", nargs="?", const="compact", choices=("pretty", "compact"),
             help="Output JSON instead of text (bare: compact; -j=pretty: indent=2).",
         )
+        formats.add_argument("--sarif", action="store_true", help="Output a SARIF 2.1.0 report instead of text.")
         parser.add_argument(
             "--color", action="store_true", default=None,
             help="Color Error, Warning, and Info finding titles in text output.",
@@ -294,8 +324,9 @@ class CliArgumentParser:
         return self._validate_raw_arguments(parser, args)
 
     def _validate_scan_only_options(self, parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
-        if args.filter is not None:
-            parser.error("--rule-filter is only available in Scan")
+        for option, value in (("--rule-yml", args.rule_yml), ("--rule-id", args.rule_id)):
+            if value is not None:
+                parser.error(f"{option} is only available in Scan")
         if args.strictness is not None:
             parser.error("--strictness is only available in Scan")
         if args.separate is not None:

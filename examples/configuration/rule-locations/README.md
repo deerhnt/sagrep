@@ -3,7 +3,7 @@
 From the `sagrep` project directory with ast-grep installed:
 
 ```console
-sagrep --config examples/configuration/rule-locations/ --json
+sagrep --config=examples/configuration/rule-locations/ --json
 ```
 
 The project reports seven findings in six files and exits 1. Compare Common

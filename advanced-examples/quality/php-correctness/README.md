@@ -36,7 +36,7 @@ statuses with non-strict `in_array()`.
 Run:
 
 ```sh
-sagrep --config advanced-examples/quality/php-correctness/ --json
+sagrep --config=advanced-examples/quality/php-correctness/ --json
 ```
 
 Expected: **7 findings** (`5 error`, `2 warning`) in 1 file, exit status `1`.
@@ -50,7 +50,7 @@ with context, accesses array keys explicitly, and passes `true` to `in_array()`.
 Run:
 
 ```sh
-sagrep --config advanced-examples/quality/php-correctness/passing.json --json
+sagrep --config=advanced-examples/quality/php-correctness/passing.json --json
 ```
 
 Expected: **0 findings**, exit status `0`.

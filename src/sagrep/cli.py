@@ -3,10 +3,10 @@
 Usage:
     python -m sagrep --config=sag-config.json
     python -m sagrep --config=sag-config.json --json=pretty
-    python -m sagrep --config=sag-config.json --json --output result.json
+    python -m sagrep --config=sag-config.json --json --output=result.json
     python -m sagrep --config=examples/combined/
-    python -m sagrep --run=ast --lang JavaScript --pattern 'foo($A)' src
-    python -m sagrep --run=raw --regex '(?im)^needle$' src
+    python -m sagrep --run=ast --lang=JavaScript --pattern='foo($A)' src
+    python -m sagrep --run=raw --regex='(?im)^needle$' src
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from .diagnostics import Diagnostics
 from .output_build.cli_output import CliOutput
 from .output_build.models import Report
 from .output_build.renderers import JsonRenderer, ReportRenderer, TextRenderer
+from .output_build.sarif_renderer import SarifRenderer
 from .process.runner import SagrepRunner
 from .shared.exceptions import SaGrepError, SaGrepExecutionError
 from .raw_search.models import SearchRule
@@ -84,7 +85,7 @@ class CliApplication:
             return 1
         if result is None:
             return 0
-        return self._publish(result, settings, args, diagnostics)
+        return self._publish(result, settings, args, diagnostics, working_path)
 
     def _run_rule_scan(
         self, args: argparse.Namespace, extra_args: list[str], working_path: Path,
@@ -135,13 +136,15 @@ class CliApplication:
 
     def _publish(
         self, report: Report, settings: Config | DirectRunSettings,
-        args: argparse.Namespace, diagnostics: Diagnostics,
+        args: argparse.Namespace, diagnostics: Diagnostics, working_path: Path,
     ) -> int:
         """Apply output settings and preserve the CLI's delivery error status."""
         if settings.meta:
             report["meta"] = settings.meta
         renderer: ReportRenderer
-        if args.json is not None:
+        if args.sarif:
+            renderer = SarifRenderer(working_path, VERSION, args.run)
+        elif args.json is not None:
             renderer = JsonRenderer(
                 pretty=args.json == "pretty", output_text_max=settings.output_text_max,
                 output_lines_max=settings.output_lines_max, json_output=settings.json_output,

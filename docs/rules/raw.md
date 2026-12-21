@@ -264,7 +264,7 @@ occurs:
 Save it in `ast-demo/.rules/raw.yml` from [AST Rules](ast.md), then run from the directory containing `ast-demo`:
 
 ```console
-$ sagrep --config=ast-demo/ --rule-filter='^find-.*-raw$|^require-license-raw$' --json
+$ sagrep --config=ast-demo/ --rule-id='^find-.*-raw$|^require-license-raw$' --json
 ```
 
 With that guide's unchanged sources, the report has five findings in one file: three literal `emit` matches, one `emit(2)` regex match in `demo.py`, and one locationless license-marker absence. It exits 1. The absence finding has no matched file, so it does not add another file to the summary.

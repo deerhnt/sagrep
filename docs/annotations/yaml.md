@@ -247,7 +247,7 @@ With a custom `rules_dir` outside `.rules`, this emits one info and one warning 
 - A dispatch belongs in a Scan rule file such as `source/.rules/dispatch.yml`, not the Common `.rules/` directory at the environment root.
 - Each dispatch must be the sole top-level key of its YAML document. Use `---` between Base, dispatch, and ordinary rule documents.
 - Search/apply needs a language declaration or inherited language; messages alone do not.
-- Rule-only filters exclude YAML Annotation findings. Add a selector such as `@fire` to include that directive. Filename filters still decide which YAML files are loaded; see [Scan filters](../search/filtering.md#select-annotations).
+- Use `--rule-yml` to load selected YAML files and include their eligible annotations. Add `--rule-id=@fire` to select only `fire` directives from those files. See [rule and annotation selectors](../search/filtering.md#select-rules-and-annotations).
 - Use `--verbose=2` to inspect selection and counts. `--no-annotations` does not disable YAML Annotation.
 
 For a version with shared components in the Common rule directory, see the [YAML sample guide](../../examples/annotations/yaml/README.md). The dispatch itself remains in Scan scope.

@@ -326,7 +326,18 @@ See [Extended regex features](https://github.com/deerhnt/sagrep/blob/master/docs
 
 ### Filter: choose which rules run
 
-Use `--rule-filter` to select saved rules by ID, filename, or annotation directive. The [rule filter guide](https://github.com/deerhnt/sagrep/blob/master/docs/search/filtering.md#run-a-filtered-scan) shows the command and complete report for selecting a single AST rule.
+Use `--rule-yml` to select rule YAML files by filename and `--rule-id` to select rule IDs or annotations. The [rule filter guide](https://github.com/deerhnt/sagrep/blob/master/docs/search/filtering.md#run-a-filtered-scan) shows the command and complete report for selecting a single AST rule.
+
+#### Run a check only when you ask for it
+
+Name a rule file `_sample.yml` to run it only when selected. Run these commands from your configured project directory. The example assumes you have no saved filename filter.
+
+| Command | What happens to `_sample.yml` |
+| --- | --- |
+| `sagrep` | Scan skips it. |
+| `sagrep --rule-yml=sample` | Scan loads it and runs its rules. |
+
+Use `sample` as the search text. It matches any rule filename containing `sample`. See [Run a rule file only when selected](https://github.com/deerhnt/sagrep/blob/master/docs/search/filtering.md#run-a-rule-file-only-when-selected).
 
 ### Find: choose which source files are checked
 
@@ -392,6 +403,7 @@ Both annotation forms run during Scan. Their main directives are:
 | `deny` | Reports each forbidden match |
 | `apply` | Runs a selected AST component |
 | `todo`, `warning` | Adds a message to the report |
+| `ignore` | Suppresses all or selected rules for the containing file (Comment only) |
 
 `fire`, `require`, and `deny` take literal text or a regular expression, but they are **not the Raw engine**: sagrep parses the source first and excludes comments (and qualifying Python docstrings) from the search. An AST pattern such as `emit($A)` is treated as plain text here. For structural matching, use `apply`. The [annotation overview](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/overview.md) explains each directive.
 
@@ -458,10 +470,12 @@ run() {
 
 Here, `@fire` reports each `method-value` in `run()`, `@require` reports that `method-missing` is absent, and `@deny` reports `method-value` as forbidden. The `method-value` inside the string counts, because only comments and docstrings are excluded.
 
+To disable validation for an entire file from source code, add `# @ignore all` (or `@ignore ALL`) or list specific rule IDs such as `# @ignore rule-id1, rule-id2`. See the [Comment `@ignore` example](https://github.com/deerhnt/sagrep/tree/master/examples/annotations/ignore/) and [Comment Annotations](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/comments.md#suppress-validation-with-ignore).
+
 Run only the `require` directives:
 
 ```console
-$ sagrep --config=examples/annotations/comments/common/ --rule-filter=@require
+$ sagrep --config=examples/annotations/comments/common/ --rule-id=@require
 ```
 
 The Scan exits `1` because `run()` has no `method-missing` text. The sample file also has a class-level `@require(info): MISSING`, which produces an Info finding. See the [complete report](https://github.com/deerhnt/sagrep/blob/master/docs/why-sagrep.md#write-the-requirement-next-to-the-code) and [Comment Annotations](https://github.com/deerhnt/sagrep/blob/master/docs/annotations/comments.md) for scope and discovery.

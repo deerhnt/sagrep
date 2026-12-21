@@ -106,7 +106,7 @@ rule:
 
 | Field | How to choose it |
 | --- | --- |
-| `id` | A unique name for reports and `--rule-filter`. All selected rule files share one ID namespace. |
+| `id` | A unique name for reports and `--rule-id`. All selected rule files share one ID namespace. |
 | `language` | The grammar for the code, such as `JavaScript`, `Python`, or `Php`. A file glob alone does not select a grammar. |
 | `severity` | Set `info`, `warning`, or `error`; reports retain the value. |
 | `message` | Explain what the reader should review. |
@@ -134,7 +134,7 @@ Each finding includes its rule ID, language, message, severity, matched text, an
 Run just the Python rule, or write the complete report to a file:
 
 ```console
-$ sagrep --config=ast-demo/ --rule-filter='^demo-py-emit$' --json
+$ sagrep --config=ast-demo/ --rule-id='^demo-py-emit$' --json
 $ sagrep --config=ast-demo/ --json=pretty --output=ast-report.json
 ```
 
@@ -197,7 +197,7 @@ rule:
 From the directory containing `ast-demo`, run:
 
 ```console
-$ sagrep --config=ast-demo/ --rule-filter='^review-' --json
+$ sagrep --config=ast-demo/ --rule-id='^review-' --json
 ```
 
 This produces three findings in three files: `console.log("debug detail")`, `eval(expression)`, and `var_dump($value)`. The other calls do not match their respective rule. The filter prevents the earlier demo rules from adding results. These are review signals: matching a call alone does not establish whether its use is wrong, safe, or reachable at runtime.
@@ -254,7 +254,7 @@ rule:
 From the sagrep repository root, run that sample:
 
 ```console
-$ sagrep --config=examples/engines/ast/ --rule-filter='^ast-inside$' --json
+$ sagrep --config=examples/engines/ast/ --rule-id='^ast-inside$' --json
 ```
 
 See the official [rule object reference](https://ast-grep.github.io/reference/rule.html) for `kind`, `regex`, logical conditions, and relations. `stopBy: end` lets the relation search beyond the immediate parent. Include a positive structural condition such as `pattern` or `kind` when excluding nodes with `not`.

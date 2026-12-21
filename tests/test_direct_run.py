@@ -164,7 +164,7 @@ def test_direct_search_without_settings(tmp_path: Path, monkeypatch, capsys, eng
     ["--run", "raw", "--pattern", "foo", "--lang", "JavaScript"],
     ["--run", "raw", "--regex", "foo", "--lang", "JavaScript"],
     ["--run", "raw", "--pattern", "foo", "--find", "name=*.js", "--strictness", "ast"],
-    ["--run", "raw", "--pattern", "foo", "--rule-filter", "foo"],
+    ["--run", "raw", "--pattern", "foo", "--rule-id", "foo"],
     ["--run", "ast", "--lang", "JavaScript", "--pattern", "foo", "--rewrite", "bar"],
     ["--run", "ast", "--lang", "JavaScript", "--pattern", "foo", "--no-ignore"],
     ["--pattern", "foo"], ["--lang", "JavaScript"], ["--regex", "foo"],

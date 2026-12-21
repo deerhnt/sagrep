@@ -26,16 +26,21 @@ class RuleSelector:
         self._diagnostics = diagnostics
 
     def select_rule_files(self, rule_files: list[RuleFile]) -> list[RuleFile]:
-        """Return rule files whose filename matches any configured pattern."""
+        """Gate opt-in basenames before the loader reads YAML."""
         sorted_rule_files = sorted(rule_files, key=lambda entry: entry.file_path)
 
         selected = [
             rule_file
             for rule_file in sorted_rule_files
-            if not self._file_patterns or any(pattern.search(rule_file.file_path.name) for pattern in self._file_patterns)
+            if self._matches_filename(rule_file.file_path.name)
         ]
         self._log_selection("filename_filter", [str(file.file_path) for file in sorted_rule_files], {str(file.file_path) for file in selected})
         return selected
+
+    def _matches_filename(self, basename: str) -> bool:
+        if self._file_patterns:
+            return any(pattern.search(basename) for pattern in self._file_patterns)
+        return not basename.startswith("_")
 
     def select_rule_entries(self, rule_entries: list[RuleEntry]) -> list[RuleEntry]:
         """Return rule entries whose id matches any configured pattern."""

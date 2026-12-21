@@ -3,7 +3,7 @@
 From the `sagrep` project directory with ast-grep installed:
 
 ```console
-sagrep --config examples/annotations/comments/languages/ --json
+sagrep --config=examples/annotations/comments/languages/ --json
 ```
 
 The project reports 278 findings in nine files and exits 1. The [source files](code/)

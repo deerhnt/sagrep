@@ -81,8 +81,7 @@ def make_generator(
         legacy_path=legacy_path,
         rule_filter_files=rule_filter_files or [],
         rule_filter_ids=rule_filter_ids or [],
-        has_rule_filter=bool(rule_filter_files or rule_filter_ids),
-        rule_filter_annotations=frozenset(),
+        includes_named_rules=True,
     )
     env = Env(
         sgconfig_base_path=output_path.parent,

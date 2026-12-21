@@ -14,6 +14,7 @@ values remain searchable. Use an AST component with `apply` when structure is th
 | `apply` | Report results of selected reusable AST components. |
 | `doc`, `info` | Emit a literal info message at its declaration. |
 | `warning`, `todo` | Emit a literal warning message at its declaration. |
+| `ignore` | Comment only. Suppress all checks (`@ignore all` / `ALL`) or listed rule IDs for the file. |
 | `error` | Emit a literal error-severity message at its declaration. |
 
 An explicit count says when to report, not how many matches the code must contain to pass. To
@@ -90,8 +91,8 @@ class Job:
 Only `bad`'s marker reports an error (exit `1`); `validate()` inside `good` does not satisfy `bad`'s
 method scope.
 
-- **Syntax:** `@name(options): value` (colon is required). Recognized comments follow the source
-  language; JSON is not an Annotation source language.
+- **Syntax:** `@name(options): value` (colon is required except for `@ignore`, where it is optional).
+  Recognized comments follow the source language; JSON is not an Annotation source language.
 - **Scope:** Enclosing supported method → following supported declaration → enclosing class →
   whole-file fallback. Do not assume every top-level function or object-literal method has method
   scope. The marker text itself does not count as a match.
@@ -121,9 +122,32 @@ dispatch:
 ```
 
 Message-only `dispatch` needs no language or target file. Message values must be nonempty strings
-(`/sample/i` and `(?i)sample` stay literal). Nonempty parentheses options are invalid for messages
-and `apply`. Report entries have null `rule_id`, `language`, and `search_hint`, and empty
+(`/sample/i` and `(?i)sample` stay literal). Nonempty parentheses options are invalid for messages,
+`apply`, and `ignore`. Report entries have null `rule_id`, `language`, and `search_hint`, and empty
 `matched_text`/`source_excerpt`.
+
+## Ignore
+
+Suppress lint validation for an entire source file from a Comment Annotation (Comment route only;
+not supported in YAML `dispatch`):
+
+```python
+# @ignore all
+# @ignore ALL
+# @ignore no-debug-print, no-todo-marker
+```
+
+- **Targets:** `all` (case-insensitive: `all`, `ALL`, `All`) suppresses all AST rules, Raw rules,
+  Comment Annotations, and YAML Annotations for the file. A comma-separated list of rule IDs
+  suppresses matching AST rules (including `languages`-expanded base IDs), Raw rules, and `@apply`
+  components for the file. An optional colon (`@ignore: rule-a, rule-b`) is accepted.
+- **Validation & merging:** Multiple `@ignore` comments in one file merge by union (`all` wins).
+  Empty targets, mixing `all` with rule IDs, whitespace/braces in a target token, and option
+  parentheses fail validation.
+- **Pipeline behavior:** Applies to the whole file regardless of comment position. Ignored matches
+  are removed before `occurs` counting and work with `--no-rules-generation`. Passing
+  `--no-annotations` disables Comment Annotations, including `@ignore`. `--rule-id=@ignore` is
+  rejected as a CLI usage error.
 
 ## Apply
 

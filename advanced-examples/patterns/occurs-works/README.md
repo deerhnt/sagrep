@@ -93,7 +93,7 @@ source/
 Bad profile:
 
 ```sh
-sagrep --config advanced-examples/patterns/occurs-works/ --json
+sagrep --config=advanced-examples/patterns/occurs-works/ --json
 ```
 
 Expected: **50 findings in 4 files** (all 22 rules fire: 11 Python, 13 TypeScript/React,
@@ -102,7 +102,7 @@ Expected: **50 findings in 4 files** (all 22 rules fire: 11 Python, 13 TypeScrip
 Passing profile:
 
 ```sh
-sagrep --config advanced-examples/patterns/occurs-works/passing.json --json
+sagrep --config=advanced-examples/patterns/occurs-works/passing.json --json
 ```
 
 Expected: **0 findings**. The passing fixtures intentionally retain allowed positive

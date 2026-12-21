@@ -120,7 +120,7 @@ The bad profile scans three files:
 Run:
 
 ```sh
-sagrep --config advanced-examples/frontend/css-policy/ --json
+sagrep --config=advanced-examples/frontend/css-policy/ --json
 ```
 
 Expected:
@@ -151,7 +151,7 @@ The passing profile scans HTML, CSS, and SCSS. Together they demonstrate:
 Run:
 
 ```sh
-sagrep --config advanced-examples/frontend/css-policy/passing.json --json
+sagrep --config=advanced-examples/frontend/css-policy/passing.json --json
 ```
 
 Expected:

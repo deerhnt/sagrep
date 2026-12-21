@@ -117,7 +117,6 @@ class TestConfigPathResolver:
 @pytest.mark.parametrize(("arguments", "attribute", "expected"), [
     ([], "config", None),
     (["--config", "../"], "config", "../"),
-    (["--rule-filter", "occurs"], "filter", "occurs"),
     (["--find", "mtime=1", "--find", "not", "--find", "size=+10k"], "find_opts", ["mtime=1", "not", "size=+10k"]),
     (["--run", "ast"], "run", "ast"),
     ([], "no_rules_gen", None),
@@ -284,7 +283,7 @@ def test_config_loads_rule_filters(tmp_path, expression, expected_ids, expected_
 def test_cli_generates_config_from_args(tmp_path) -> None:
     config_file = tmp_path / "sag-config.json"
     config_file.write_text(json.dumps({"env_path": str(tmp_path)}), encoding="utf-8")
-    args = build_arg_parser().parse_args(["--config", str(config_file), "--rule-filter", "^security-"])
+    args = build_arg_parser().parse_args(["--config", str(config_file), "--rule-id", "^security-"])
 
     config = ConfigLoader().load(args.config, args=args)
 

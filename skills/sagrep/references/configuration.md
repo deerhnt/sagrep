@@ -86,7 +86,7 @@ Use the exact JSON types below. Output format (`--json`, `--json=pretty`) and re
 | `rules_gen_dir` | String; `".gen"` | Scan | Generated native-rule directory name under `env_path`. |
 | `append_rules_paths` | String list; `[]` | Scan | Extra `<rules_dir>` directories, or parent directories containing `<rules_dir>`. |
 | `scan_paths` | String list; `[]` | Scan, Direct Run (replaced by `PATH`) | Source roots to search. |
-| `filter` | String or `null`; `null` | Scan / `--rule-filter` | Rule filename, rule ID, or `@name` annotation selector. |
+| `filter` | String or `null`; `null` | Scan / `--rule-yml` and `--rule-id` | Rule filename, rule ID, or `@name` annotation selector. |
 | `find_opts` | String list, object, or `null`; `null` | Scan, Direct Run / repeated `--find` | GNU `find` candidate-file predicates. |
 | `find_bin_path` | Nonempty string or `null`; `null` | Scan, Direct Run | GNU `find` executable path; `null` uses `PATH`. |
 | `ast_grep_bin_path` | Nonempty string or `null`; `null` | Scan, Direct Run | `ast-grep` executable path; `null` uses `PATH`. |
@@ -107,11 +107,10 @@ Truncation limits change rendered text only, never finding counts. Explicit `fin
 
 ## Filters, reuse, and AST path compatibility
 
-- **`filter`:** Same syntax and semantics as `--rule-filter` (alternatives split by `;` or `,`;
-  `file:REGEX` / `{REGEX}` for filenames, bare `REGEX` for rule IDs, `@name` for annotations); see
-  [Additional options](additional-options.md#--rule-filter-syntax-and-report-hints). Double
-  backslashes in JSON strings, and pass `--rule-filter=''` on the CLI to clear a saved filter for
-  one run:
+- **`filter`:** Saved Scan expression. Use an ID regex, `file:REGEX` or `{REGEX}` for
+  filenames, or an exact `@name` annotation. Alternatives split on `;` or `,` before
+  regex parsing. Double backslashes in JSON strings. Either CLI rule selector
+  overrides the whole expression for that Scan. Set `filter` to `null` to clear it.
 
   ```json
   {"filter": "file:^checks\\.yml$;^no-print$;@deny"}
@@ -127,9 +126,9 @@ Truncation limits change rendered text only, never finding counts. Explicit `fin
   leading `./` paths (ast-grep `<= 0.25.3`). Setting `true` (actual JSON boolean only) emits both
   `src/**` and `./src/**` in generated relative AST `files` and `ignores` without changing search
   roots, Raw/dynamic matching, or report paths.
-- **Generated-rule reuse:** After changing `legacy_path`, `filter` / `--rule-filter`, rule scopes,
-  or authored rules, run a normal Scan once to regenerate `.gen/` before using `no_rules_gen: true`
-  or `--no-rules-generation`. Reuse validates existing generated files against the currently
+- **Generated-rule reuse:** After changing `legacy_path`, rule selection, rule scopes, or authored
+  rules, run a normal Scan once to regenerate `.gen/` before using `no_rules_gen: true` or
+  `--no-rules-generation`. Reuse validates existing generated files against the currently
   selected AST rules and rejects missing or mismatched output instead of rewriting it.
 
 ## Missing setup and post-edit validation

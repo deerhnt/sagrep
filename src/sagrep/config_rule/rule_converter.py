@@ -669,7 +669,12 @@ class RuleConverter:
                     if not isinstance(variant_id, str) or not matches_id(variant_id):
                         continue
                 native = self._convert_expanded_document(document, rule_file)
-                variant = replace(entry, data=native, associated_apply_directives=[])
+                variant = replace(
+                    entry,
+                    data=native,
+                    associated_apply_directives=[],
+                    authored_id=entry.authored_id or entry.rule_id,
+                )
                 variant.occurs = entry.occurs
                 executable.append(variant)
         return executable

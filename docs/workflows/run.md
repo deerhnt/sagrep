@@ -19,17 +19,17 @@ Select paths as command arguments. `--find` can narrow the selected files. For r
 
 | AST engine option | Description |
 | --- | --- |
-| `-p, --pattern PATTERN` | Match a structural pattern. Use a pattern, a kind, or both. |
-| `-l, --lang LANG` | Select a language. The default, `auto`, detects languages from file extensions. |
-| `--selector KIND` | Select a node within the pattern context. Requires `--pattern`. |
-| `-k, --kind KIND` | Match a node kind. Use a kind, a pattern, or both. |
+| `-p`, `--pattern=PATTERN` | Match a structural pattern. Use a pattern, a kind, or both. |
+| `-l`, `--lang=LANG` | Select a language. The default, `auto`, detects languages from file extensions. |
+| `--selector=KIND` | Select a node within the pattern context. Requires `--pattern`. |
+| `-k`, `--kind=KIND` | Match a node kind. Use a kind, a pattern, or both. |
 
 | Raw engine option | Description |
 | --- | --- |
-| `-p, --pattern PATTERN` | Match case-sensitive literal text. Use exactly one of `--pattern` or `--regex`. |
-| `-e, --regex EXPRESSION` | Match a Python `regex` expression. Use exactly one of `--regex` or `--pattern`. |
+| `-p`, `--pattern=PATTERN` | Match case-sensitive literal text. Use exactly one of `--pattern` or `--regex`. |
+| `-e`, `--regex=EXPRESSION` | Match a Python `regex` expression. Use exactly one of `--regex` or `--pattern`. |
 
-For example, `sagrep --ast -l JavaScript -k call_expression src/` finds JavaScript call expressions. Kind searches with automatic language detection require native `ast-grep run --kind` support (verified with 0.51.3). Set `--lang` explicitly for kind searches on older releases.
+For example, `sagrep --ast --lang=JavaScript --kind=call_expression src/` finds JavaScript call expressions. Kind searches with automatic language detection require native `ast-grep run --kind` support (verified with 0.51.3). Set `--lang` explicitly for kind searches on older releases.
 
 Install sagrep first; only the AST engine in Direct Run needs ast-grep. Unless stated otherwise, run every command here from the **sagrep repository root**. The included [examples](../../examples/README.md) are the inputs, so you can compare the results without creating files.
 
@@ -211,7 +211,7 @@ $ sagrep --ast --pattern='emit($A)' examples/engines/ast/source/calls.js --verbo
 
 The first previews the native command without searching. It does not validate the pattern by executing ast-grep. The second prints the three-finding report on stdout and diagnostics on stderr.
 
-Direct Run does not accept Scan-only `--rule-filter`, `--strictness`, or `--separate`. See [CLI Options](../configuration/cli.md) and [Verbose Output](../configuration/verbose.md).
+Rule selectors (`--rule-yml` and `--rule-id`), `--strictness`, and `--separate` are Scan-only. See [CLI Options](../configuration/cli.md) and [Verbose Output](../configuration/verbose.md).
 
 ## Raw engine search
 

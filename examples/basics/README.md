@@ -13,10 +13,10 @@ The YAML command reports an error and exits 1 (FAILED).
 | [YAML Annotation](yaml/) | Python | The input contains the forbidden text `return 1`. |
 
 ```console
-sagrep --config examples/basics/ast/ --json
-sagrep --config examples/basics/raw/ --json
-sagrep --config examples/basics/comment/ --json
-sagrep --config examples/basics/yaml/ --json
+sagrep --config=examples/basics/ast/ --json
+sagrep --config=examples/basics/raw/ --json
+sagrep --config=examples/basics/comment/ --json
+sagrep --config=examples/basics/yaml/ --json
 ```
 
 Each project has `sag-config.json`, `sgconfig.yml`, and `source/`. Rule examples

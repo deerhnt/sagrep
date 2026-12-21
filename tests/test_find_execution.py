@@ -121,7 +121,8 @@ def test_direct_report_counts_only_active_find_predicates(
 @pytest.mark.parametrize(("format_args", "expected"), [
     ([], "Filtered: 1 files, 2 rules"),
     (["--json"], {"files": 1, "rules": 2}),
-    (["--json", "--rule-filter", "^absent-rule$"], {"files": 1, "rules": 0}),
+    (["--json", "--rule-id", "^absent-rule$"], {"files": 1, "rules": 0}),
+    (["--json", "--rule-yml=cases", "--rule-id=^absent-rule$"], {"files": 1, "rules": 0}),
 ])
 def test_scan_report_counts_selected_rules_before_matching(
     tmp_path: Path, gnu_tools: None, capsys, format_args: list[str], expected: str | dict[str, int],
@@ -155,13 +156,13 @@ def test_scan_report_counts_selected_rules_before_matching(
     ("^selected$", [], ["selected"]),
     ("^absent-rule$", [], []),
 ])
-def test_scan_rule_filter_selects_requested_finding_types(
+def test_saved_rule_filter_selects_requested_finding_types(
     tmp_path: Path, gnu_tools: None, capsys: pytest.CaptureFixture[str],
     expression: str, expected_annotations: list[str], expected_rules: list[str],
 ) -> None:
     settings = make_project(tmp_path)
     saved = json.loads(settings.read_text(encoding="utf-8"))
-    settings.write_text(json.dumps({**saved, "no_annotations": False}), encoding="utf-8")
+    settings.write_text(json.dumps({**saved, "no_annotations": False, "filter": expression}), encoding="utf-8")
     write_rules(tmp_path, [{"id": "selected", "engine": "raw", "pattern": "selected-token", "severity": "info"}])
     write_rules(tmp_path, [{"dispatch": {"language": "Python", "deny": "yaml-token"}}], scan=True)
     (tmp_path / "source" / "filtered.py").write_text(
@@ -169,7 +170,7 @@ def test_scan_rule_filter_selects_requested_finding_types(
         'value = "selected-token yaml-token comment-token fire-token"\n', encoding="utf-8",
     )
 
-    status = cli.main(["--config", str(settings), "--rule-filter", expression, "--json"])
+    status = cli.main(["--config", str(settings), "--json"])
     report = json.loads(capsys.readouterr().out)
     findings = report["findings"]
     assert sorted(finding["annotation"] for finding in findings if "annotation" in finding) == expected_annotations

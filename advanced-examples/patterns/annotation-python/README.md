@@ -60,7 +60,7 @@ source/
 Comment + YAML Annotations:
 
 ```sh
-sagrep --config advanced-examples/patterns/annotation-python/ --json
+sagrep --config=advanced-examples/patterns/annotation-python/ --json
 ```
 
 Expected: **20 findings in 4 files** (`12` errors, `8` warnings, exit status `1`).
@@ -68,7 +68,7 @@ Expected: **20 findings in 4 files** (`12` errors, `8` warnings, exit status `1`
 YAML Annotations only (`--no-annotations` disables Comment Annotations):
 
 ```sh
-sagrep --config advanced-examples/patterns/annotation-python/ --no-annotations --json
+sagrep --config=advanced-examples/patterns/annotation-python/ --no-annotations --json
 ```
 
 Expected: **14 findings in 4 files** (`8` errors, `6` warnings, exit status `1`).

@@ -44,14 +44,14 @@ an existing `project/` setup, run from its parent directory:
 
 ```sh
 sagrep --config=project/ --json
-sagrep --config=project/ --rule-filter='^no-print$' --json
+sagrep --config=project/ --rule-id='^no-print$' --json
 ```
 
 - **Rules and cache:** Normal Scan generates native AST rules (usually under `.gen/`). Edit authored
   `.rules/*.yml` files, never `.gen/`.
 - **Missing setup:** Noninteractive Scan fails if required configuration is missing instead of
   prompting; resolve setup before retrying.
-- **Scan options:** For `--ignore-config`, `--rule-filter`, `--no-rules-generation`,
+- **Scan options:** For `--ignore-config`, `--rule-yml`, `--rule-id`, `--no-rules-generation`,
   `--no-annotations`, `--gitignore`, `--separate`, and `--strictness`, see [Additional
   options](references/additional-options.md).
 
@@ -76,13 +76,13 @@ greet("world")
 ```sh
 sagrep --ast --pattern='print($A)' example.py --json
 sagrep --ast --pattern='$FUNC("world")' . --json
-sagrep --ast -l Python -k call example.py --json
+sagrep --ast --lang=Python --kind=call example.py --json
 ```
 
 - The first finds `print(name)`. The second searches the current directory for calls with the
   argument `"world"`. The third finds Python call nodes by kind.
 - Use `-p, --pattern` for a structural pattern or `-k, --kind` for a node kind.
-  Use `--selector KIND` with a pattern to select the node inside its context.
+  Use `--selector=KIND` with a pattern to select the node inside its context.
 - `-l, --lang` is an AST option and defaults to `auto`. Set it explicitly for
   kind searches on ast-grep releases that lack `run --kind`.
 - Single-quote patterns so the shell does not expand `$A` / `$$$ARGS`.
@@ -114,7 +114,7 @@ sagrep --raw --regex='\b(?:color){e<=1:[0-9a-z]}\b' notes.txt --json
   neither, cwd is searched. Use `--pattern=-val` for leading-hyphen patterns and `--` before
   leading-hyphen target paths.
 - `sag-config.json` is read only with explicit `--config`.
-- Scan-only options (`--rule-filter`, `--strictness`, `--separate`) are rejected.
+- Scan-only options (`--rule-yml`, `--rule-id`, `--strictness`, `--separate`) are rejected.
 
 Direct Run findings use `info` severity and exit `0` (zero matches also exits `0`). Invalid CLI
 option combinations or invalid `--regex` syntax exit `2`; runtime errors (such as missing targets or

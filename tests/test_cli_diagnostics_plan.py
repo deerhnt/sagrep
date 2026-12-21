@@ -125,10 +125,11 @@ def test_nested_diagnostic_context_restores_system_level(capsys) -> None:
 
 def test_new_cli_names_keep_existing_json_destinations() -> None:
     args = cli.build_arg_parser().parse_args([
-        "--write", "report.json", "--json", "--rule-filter", "calls",
+        "--write", "report.json", "--json", "--rule-id", "calls",
         "--dry-run", "--log-output", "stderr", "--no-rules-generation", "--no-annotations",
     ])
-    assert (args.output, args.json, args.filter) == ("report.json", "compact", "calls")
+    assert (args.output, args.json) == ("report.json", "compact")
+    assert [selector.pattern for selector in args.rule_id] == ["calls"]
     assert args.dryrun and args.no_rules_gen and args.no_annotations
     assert args.log_output == "stderr"
 
@@ -271,7 +272,7 @@ def test_scan_excluded_yaml_is_not_loaded(tmp_path: Path, capsys) -> None:
     settings = _project(tmp_path)
     invalid = tmp_path / ".rules" / "excluded.yml"
     invalid.write_text("id: [\n", encoding="utf-8")
-    assert cli.main(["--config", str(settings), "--json", "--rule-filter", "file:^rule", "--verbose=2", "--log-output", "none"]) == 0
+    assert cli.main(["--config", str(settings), "--json", "--rule-yml", "^rule", "--verbose=2", "--log-output", "none"]) == 0
     captured = capsys.readouterr()
     assert json.loads(captured.out)["summary"]["findings"] == 2
     assert f"excluded reason=filename_filter target={Path(os.path.relpath(invalid)).as_posix()}" in captured.err

@@ -28,7 +28,7 @@ sagrep --config=project/ --verbose=2 --json 2>diagnostics.log
 | Symptom | Check |
 | --- | --- |
 | Zero findings | Candidate files first: `--find` selection (`filters_hint.files`; `--dry-run` shows the search root), `.gitignore` (try `--gitignore=0`), and the `.rules/` exclusion. Then the condition: Run AST mode `--lang` and pattern, Run Raw mode `--pattern` is case-sensitive. |
-| Scan rule never fires | `--rule-filter` / `filter` selecting the rule, and a stale `.gen/` when using `--no-rules-generation`. |
+| Scan rule never fires | `--rule-yml`, `--rule-id`, or JSON `filter` selecting the rule, and a stale `.gen/` when using `--no-rules-generation`. |
 | Exit `1` with no JSON report | stderr: `--config` path, missing setup, `ast-grep` / `find` executable paths. |
 
 For file predicate errors, see [Find selection](find-selection.md). For JSON discovery, path bases,

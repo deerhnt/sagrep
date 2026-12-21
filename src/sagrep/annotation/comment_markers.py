@@ -10,7 +10,8 @@ from tree_sitter import Node, Parser
 from ..shared.parallel import ParallelRunner
 from .directive_syntax import (
     ANNOTATION_MARKER_PATTERN, ANNOTATION_NAMES, APPLY_DIRECTIVE_NAME,
-    DYNAMIC_DIRECTIVE_NAMES, MESSAGE_SEVERITIES, DirectiveSyntax, DirectiveSyntaxParser,
+    DYNAMIC_DIRECTIVE_NAMES, IGNORE_DIRECTIVE_NAME, MESSAGE_SEVERITIES,
+    DirectiveSyntax, DirectiveSyntaxParser,
 )
 from .languages import LanguageConfig, source_language_config_for
 from .models import DetectedMarker
@@ -85,6 +86,7 @@ class CommentMarkerRoutes:
     apply_markers: tuple[DetectedMarker, ...]
     dynamic_markers: tuple[DetectedMarker, ...]
     message_directives: tuple[tuple[DetectedMarker, int, DirectiveSyntax], ...] = ()
+    ignore_markers: tuple[DetectedMarker, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,6 +114,7 @@ class CommentMarkerRouter:
         apply_markers: list[DetectedMarker] = []
         dynamic_markers: list[DetectedMarker] = []
         messages: list[tuple[DetectedMarker, int, DirectiveSyntax]] = []
+        ignore_markers: list[DetectedMarker] = []
         for marker in markers:
             try:
                 syntax = self._parse_directives(marker.detected_text)
@@ -124,7 +127,9 @@ class CommentMarkerRouter:
                 apply_markers.append(marker)
             if names & DYNAMIC_DIRECTIVE_NAMES:
                 dynamic_markers.append(marker)
-        return CommentMarkerRoutes(tuple(apply_markers), tuple(dynamic_markers), tuple(messages))
+            if IGNORE_DIRECTIVE_NAME in names:
+                ignore_markers.append(marker)
+        return CommentMarkerRoutes(tuple(apply_markers), tuple(dynamic_markers), tuple(messages), tuple(ignore_markers))
 
     def _parse_directives(self, detected_text: str) -> tuple[DirectiveSyntax, ...]:
         # Retain parsed message values so the terminal message route needs no extra parsing.

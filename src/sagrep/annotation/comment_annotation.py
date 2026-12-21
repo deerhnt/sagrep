@@ -8,6 +8,7 @@ from pathlib import Path
 from .directive_syntax import (
     APPLY_DIRECTIVE_NAME,
     DYNAMIC_DIRECTIVE_NAMES,
+    IGNORE_DIRECTIVE_NAME,
     MESSAGE_SEVERITIES,
     DirectiveSyntaxParser,
 )
@@ -32,7 +33,7 @@ class CommentDirectiveParser:
         for ordinal, directive_text in enumerate(directive_texts):
             try:
                 syntax = self._syntax_parser.parse(directive_text)
-                if syntax.name == APPLY_DIRECTIVE_NAME or syntax.name in MESSAGE_SEVERITIES:
+                if syntax.name in (APPLY_DIRECTIVE_NAME, IGNORE_DIRECTIVE_NAME) or syntax.name in MESSAGE_SEVERITIES:
                     continue
                 if syntax.name not in DYNAMIC_DIRECTIVE_NAMES:
                     raise ValueError(f"unsupported directive: {syntax.name}")

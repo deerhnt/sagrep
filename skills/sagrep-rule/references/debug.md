@@ -6,11 +6,11 @@ and rule ID below with the ones under investigation.
 
 ```sh
 sagrep --config=project/ --verbose=2 --json
-sagrep --config=project/ --rule-filter='^no-print$' --verbose=2 --json
+sagrep --config=project/ --rule-id='^no-print$' --verbose=2 --json
 ```
 
-Run the first command before isolating a rule. A rule-only filter excludes standalone annotations.
-Use an annotation selector such as `--rule-filter=@require` to investigate a directive instead. At
+Run the first command before isolating a rule. A named-rule regex with `--rule-id` selects named
+findings. Use an exact selector such as `--rule-id=@require` to investigate a directive. At
 level 2, a record such as `Detail comment_dynamic -> ... directive=require matches=0` shows that a
 Comment directive was detected and what count its condition saw.
 
@@ -19,7 +19,7 @@ Comment directive was detected and what count its condition saw.
 | Rule is absent | Check the authored file, rule ID, discovery location, filters, and generated-rule reuse. |
 | File or directive is absent | Check candidate files, `files` and `ignores`, gitignore, the directive's language and location, and `--no-annotations` for Comment directives. |
 | Rule runs with no matches | Compare a known matching and nonmatching input in the same scope. For AST rules, check the language and structural pattern. For Raw and dynamic annotations, check regex mode and scope. |
-| Matches appear in diagnostics with no finding | Check the observed count against `occurs` or the annotation condition. For Scan AST, check whether `separate` changes the count. |
+| Matches appear in diagnostics with no finding | Check the observed count against `occurs` or the annotation condition, and check `Stage association.ignore` / `Detail association.ignore` for file-level `@ignore` suppression. For Scan AST, check whether `separate` changes the count. |
 | YAML message or `require` origin missing from the report | Origins inside any `.rules/` directory are excluded from reports; use a non-`.rules` `rules_dir` (such as `.checks`) to see them. |
 
 For native AST failures, escalate to `--verbose=3 --log-output=stderr`. For annotation association

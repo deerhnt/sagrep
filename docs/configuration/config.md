@@ -45,7 +45,7 @@ Thus `source/.rules/checks.yml` can use `files: [./sample.js]` to select `source
 | `rules_gen_dir` | `.gen` | Generated rule directory name. |
 | `append_rules_paths` | `[]` | Additional rule directories. |
 | `scan_paths` | `[]` | Search roots. |
-| `filter` | `null` | [Rule filename, ID, and annotation selectors](../search/filtering.md#rule-filter). |
+| `filter` | `null` | [Saved rule selection expression](../search/filtering.md#save-a-rule-filter-in-json). Either `--rule-yml` or `--rule-id` replaces this value for that Scan. |
 | `find_opts` | `null` | Ordered find predicates in all modes; null disables selection, empty list/object enables it. |
 | `find_bin_path` | `null` | Find executable path; null uses `PATH`. |
 | `ast_grep_bin_path` | `null` | ast-grep executable path; null uses `PATH`. |

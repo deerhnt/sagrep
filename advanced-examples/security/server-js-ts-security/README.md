@@ -31,7 +31,7 @@ Safe code in `source/server.ts` (parameterized `db.query`, static template liter
 ## Run
 
 ```sh
-sagrep --config advanced-examples/security/server-js-ts-security/ --json
+sagrep --config=advanced-examples/security/server-js-ts-security/ --json
 ```
 
 Expected: **19 findings** (`14 error`, `5 warning`) in 2 files (`source/server.ts`, `source/legacy_worker.js`), exit status `1`.

@@ -103,7 +103,7 @@ occurs:
 The sample file has exactly two matching calls, so the rule produces no findings:
 
 ```console
-$ sagrep --config=examples/extends/occurs/ --rule-filter='^occurs-more-than-two$'
+$ sagrep --config=examples/extends/occurs/ --rule-id='^occurs-more-than-two$'
 ```
 
 The command exits `0`:
@@ -133,7 +133,7 @@ occurs:
 No calls in the sample match the pattern. The rule produces one error with the count `0`:
 
 ```console
-$ sagrep --config=examples/extends/occurs/ --rule-filter='^occurs-none$'
+$ sagrep --config=examples/extends/occurs/ --rule-id='^occurs-none$'
 ```
 
 The command exits `1`:
@@ -170,7 +170,7 @@ Completed.
 Try `apply`. The sample rule is saved as a component, and the JavaScript file requests it:
 
 ```console
-$ sagrep --config=examples/annotations/comments/common/ --rule-filter='^sample-emit$'
+$ sagrep --config=examples/annotations/comments/common/ --rule-id='^sample-emit$'
 ```
 
 This produces one warning at `emit("TOKEN")`:
@@ -258,7 +258,7 @@ const outside = "OUTSIDE";
 ```
 
 ```console
-$ sagrep --config=examples/annotations/comments/common/ --rule-filter=@require
+$ sagrep --config=examples/annotations/comments/common/ --rule-id=@require
 ```
 
 The command exits `1`. The full report shows the class and method findings:

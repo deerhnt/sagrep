@@ -69,9 +69,13 @@ def test_documented_run_command(
     assert result.returncode == int(exit_code), f"{case_id}: {result.stderr}"
 
     if finding_count != "-":
-        if "--write" in arguments:
+        output_path = next(
+            (argument.removeprefix("--write=") for argument in arguments if argument.startswith("--write=")),
+            None,
+        )
+        if output_path is not None:
             assert result.stdout == ""
-            destination = tmp_path / arguments[arguments.index("--write") + 1]
+            destination = tmp_path / output_path
             output = destination.read_text(encoding="utf-8")
         else:
             output = result.stdout

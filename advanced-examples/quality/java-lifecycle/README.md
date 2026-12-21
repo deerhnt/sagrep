@@ -37,7 +37,7 @@ loses failures through `printStackTrace` and an empty catch.
 Run:
 
 ```sh
-sagrep --config advanced-examples/quality/java-lifecycle/ --json
+sagrep --config=advanced-examples/quality/java-lifecycle/ --json
 ```
 
 Expected: **7 findings in 1 file**. The executor-owner rule contributes two;
@@ -52,7 +52,7 @@ restores the interrupt flag after cancellation.
 Run:
 
 ```sh
-sagrep --config advanced-examples/quality/java-lifecycle/passing.json --json
+sagrep --config=advanced-examples/quality/java-lifecycle/passing.json --json
 ```
 
 Expected: **0 findings**.

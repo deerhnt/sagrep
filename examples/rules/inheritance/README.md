@@ -3,8 +3,8 @@
 Run from the `sagrep` project directory with ast-grep installed:
 
 ```console
-sagrep --config examples/rules/inheritance/ --json
-sagrep --config examples/rules/inheritance/ --rule-filter '^base-shared-ast$' --json
+sagrep --config=examples/rules/inheritance/ --json
+sagrep --config=examples/rules/inheritance/ --rule-id='^base-shared-ast$' --json
 ```
 
 The full project reports 29 findings in eight files; the filtered rule reports
@@ -15,9 +15,9 @@ inheritance and overrides against the [source files](source/).
 Each invalid case keeps its configuration beside its rule:
 
 ```console
-sagrep --config examples/rules/inheritance/invalid-base-engine/sag-config.json --json
-sagrep --config examples/rules/inheritance/invalid-string-language/sag-config.json --json
-sagrep --config examples/rules/inheritance/invalid-extensions/sag-config.json --json
+sagrep --config=examples/rules/inheritance/invalid-base-engine/sag-config.json --json
+sagrep --config=examples/rules/inheritance/invalid-string-language/sag-config.json --json
+sagrep --config=examples/rules/inheritance/invalid-extensions/sag-config.json --json
 ```
 
 Each intentionally exits 1, prints no JSON report, and explains the invalid

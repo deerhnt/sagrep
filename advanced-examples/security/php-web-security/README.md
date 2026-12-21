@@ -29,7 +29,7 @@ Safe patterns in `source/app.php` (prepared statements, `hash('sha256', ...)`, s
 ## Run
 
 ```sh
-sagrep --config advanced-examples/security/php-web-security/ --json
+sagrep --config=advanced-examples/security/php-web-security/ --json
 ```
 
 Expected: **14 findings** (`11 error`, `3 warning`) in 1 file, exit status `1`.

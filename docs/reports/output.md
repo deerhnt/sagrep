@@ -14,6 +14,19 @@ Set `meta.title` in `sag-config.json` to add context to a report:
 
 Text reports show the title above `Result:`. JSON reports include it in `meta`. A blank title is omitted, and `meta` is omitted when empty. Try both formats with the [report metadata configuration example](../../examples/configuration/report-metadata/README.md).
 
+## SARIF report
+
+Use `--sarif` to write SARIF 2.1.0 from a configured Scan or a Direct Run.
+
+```sh
+sagrep --config=examples/basics/raw --sarif --output=report.sarif
+sagrep --raw --pattern=TODO --sarif examples/basics/raw/source/example.txt
+```
+
+With no output file, the report goes to stdout. Diagnostics go to stderr. Scan findings retain their severity mapping (`error`, `warning`, or `note`). Direct Run matches are informational and use `level: "none"`. An error finding produces a report and exit code `1`. A search with zero findings produces a report with an empty `results` array and exits `0`.
+
+Source locations identify the start of a match or annotation in Unicode code points. Relative artifact URIs use the working directory where sagrep was invoked. Open the report with a SARIF-capable consumer. Use the JSON report with `sagrep-report`.
+
 ## JSON report
 
 To browse a saved JSON report, convert it with [`sagrep-report`](html-reports.md).
@@ -104,7 +117,7 @@ The Scan exits `0` and saves the complete report below to `report.json`. The `no
 | `result` | `failed` when errors exist; otherwise `passed`. |
 | `fix_required` | Error count, including zero. |
 | `warnings` | Warning count, always present including zero. |
-| `filters_hint` (optional) | Selection counts for active filters: `files` for find predicates and `rules` for the Scan rule filter. Inactive counts are omitted; zero counts are retained. Set `json_output.filters_hint` to `false` to omit the object. |
+| `filters_hint` (optional) | `files` counts selected source files when find predicates are active. `rules` counts executable AST and Raw rules when a filename pattern or rule-ID regex is active. Annotation-only selection without a filename pattern omits `rules`. Zero counts are retained. Set `json_output.filters_hint` to `false` to omit the object. See [Scan rule selection](../search/filtering.md#scan-rule-selection). |
 | `summary.findings` | Number of findings retained in this report, including origin/message findings. |
 | `summary.files` | Number of distinct non-null located files; a locationless finding adds no file. |
 | `summary.by_severity` | All four counts: `error`, `warning`, `info`, and `hint`. |
@@ -207,7 +220,7 @@ Do not interpret this shape as a malformed match. Review the rule's `message` an
 Try a locationless absence using the included Raw sample:
 
 ```console
-$ sagrep --config=examples/engines/raw/ --rule-filter='^string-zero$' --json
+$ sagrep --config=examples/engines/raw/ --rule-id='^string-zero$' --json
 ```
 
 It returns one finding and zero files. Compare the YAML Annotation sample:

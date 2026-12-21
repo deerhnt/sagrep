@@ -82,7 +82,7 @@ def test_run_rejects_the_scan_only_separate_option(engine: str, value: str, dryr
 @pytest.mark.parametrize(("options", "message"), [
     (["--unexpected"], "unsupported direct-search arguments: --unexpected"),
     (["--find", "mtime=1", "--strictness", "ast"], "--strictness is only available in Scan"),
-    (["--rule-filter", "token"], "--rule-filter is only available in Scan"),
+    (["--rule-id", "token"], "--rule-id is only available in Scan"),
     (["--strictness", "ast"], "--strictness is only available in Scan"),
 ])
 def test_run_validation_keeps_the_existing_first_error(options: list[str], message: str, capsys) -> None:
@@ -108,7 +108,7 @@ def test_cli_separate_controls_real_native_occurrence_counts(
 
     status = cli.main([
         "--config", str(occurs_project / "sag-config.json"), "--separate", value,
-        "--rule-filter", f"^{rule_id}$", "--json",
+        "--rule-id", f"^{rule_id}$", "--json",
     ])
 
     output = capsys.readouterr()
@@ -125,7 +125,7 @@ def test_cli_separate_reuses_generated_native_rules(occurs_project: Path, capsys
     """Request: preserve generated reuse -> changing normalization needs no native-rule rewrite."""
     install_ast_sources(occurs_project)
     install_ast_rules(occurs_project, "splitting.yml")
-    base = ["--config", str(occurs_project / "sag-config.json"), "--rule-filter", "^ast-auto-split$", "--json"]
+    base = ["--config", str(occurs_project / "sag-config.json"), "--rule-id", "^ast-auto-split$", "--json"]
     assert cli.main([*base, "--separate", "0"]) == 0
     assert json.loads(capsys.readouterr().out)["summary"]["findings"] == 0
     generated = {path: path.read_bytes() for path in (occurs_project / ".gen").rglob("*.yml")}
@@ -149,7 +149,7 @@ def test_omitted_cli_separate_preserves_the_real_scan_default(
         config = json.loads(settings.read_text(encoding="utf-8"))
         config["separate"] = json_separate
         settings.write_text(json.dumps(config), encoding="utf-8")
-    base = ["--config", str(settings), "--rule-filter", "^ast-auto-split$", "--json"]
+    base = ["--config", str(settings), "--rule-id", "^ast-auto-split$", "--json"]
 
     status = cli.main(base)
     original = json.loads(capsys.readouterr().out)
@@ -182,7 +182,7 @@ def test_cli_separate_leaves_text_and_both_annotation_counts_unchanged(
 
     assert cli.main([
         "--config", str(settings), "--separate", value, "--json",
-        "--rule-filter", "^(ast-auto-split|text-control)$;@fire",
+        "--rule-id", "^(ast-auto-split|text-control)$", "--rule-id=@fire",
     ]) == 1
 
     report = json.loads(capsys.readouterr().out)
@@ -217,7 +217,7 @@ def test_separate_uses_the_existing_text_file_renderer(occurs_project: Path, val
 
     status = cli.main([
         "--config", str(occurs_project / "sag-config.json"), "--separate", value,
-        "--rule-filter", "^ast-auto-split$", "--write", str(destination),
+        "--rule-id", "^ast-auto-split$", "--write", str(destination),
     ])
 
     assert capsys.readouterr().out == ""

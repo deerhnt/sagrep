@@ -4,8 +4,8 @@ From the `sagrep` project directory with ast-grep installed, generate the
 native rules with the first command. Run the second separately to reuse them.
 
 ```console
-sagrep --config examples/combined/ --json
-sagrep --config examples/combined/ --no-rules-generation --json
+sagrep --config=examples/combined/ --json
+sagrep --config=examples/combined/ --no-rules-generation --json
 ```
 
 Both scans produce a valid JSON report with 88 findings in 20 files and exit 1

@@ -7,7 +7,7 @@ Scan is the default workflow when you omit Direct Run flags. Use it for repeatab
 ## How a Scan runs
 
 1. **Load project settings.** `sag-config.json` sets `scan_paths` (where to search), `env_path` (where Common rules and generated rules live), and `sgconfig_path` (which native ast-grep configuration to use). The native `sgconfig.yml` points `ruleDirs` at the generated rule directory. See [JSON configuration](../configuration/config.md) for defaults and path bases.
-2. **Find rules and select source files.** Put shared rules in the environment's `.rules/` and source-local rules in a `.rules/` directory beside the code. Use `--rule-filter` to choose which rules and annotations run, and `--find` to narrow the candidate files. See [file and rule filters](../search/filtering.md).
+2. **Find rules and select source files.** Put shared rules in the environment's `.rules/` and source-local rules in a `.rules/` directory beside the code. Use `--rule-yml` to select rule YAML files, `--rule-id` to select rules and annotations, and `--find` to narrow source files. See [file and rule filters](../search/filtering.md).
 3. **Generate and evaluate.** Scan generates native AST rules in `.gen/` and passes them to ast-grep. Raw rules search selected file contents directly. YAML and Comment Annotations evaluate their own scopes; an `apply` directive selects an AST component. See [rule generation and reuse](#generate-edit-and-reuse-rules) and [annotations](../annotations/overview.md).
 4. **Read the report.** Scan combines findings in one report. Error findings cause exit `1`. A completed Scan with only warnings, info, or hints exits `0`. Use `--json` for automation, and check stderr if the command exits `1` without producing a report. See [reports and exit codes](../reports/output.md).
 
@@ -169,7 +169,7 @@ message: Found the hello text.
 pattern: hello
 ```
 
-Run the same Scan again. The report now contains one warning from the AST rule and one info finding from the Raw rule. Both match `source/sample.js`, and the Scan still exits 0. To run only the Raw rule, add `--rule-filter='^setup-hello$'` to the Scan command.
+Run the same Scan again. The report now contains one warning from the AST rule and one info finding from the Raw rule. Both match `source/sample.js`, and the Scan still exits 0. To run only the Raw rule, add `--rule-id='^setup-hello$'` to the Scan command.
 
 ## Choose between the default and explicit environment layout
 
@@ -184,6 +184,8 @@ Changing only `env_path` without matching `ruleDirs` can make ast-grep load a di
 ## Generate, edit, and reuse rules
 
 A normal Scan loads authored YAML, validates and converts it, writes generated AST rules, and runs the enabled searches. Keep edits in authored `.rules/` files. After changing them, run normally to regenerate.
+
+For an on-demand check, name its rule file `_sample.yml`. From your configured project directory, run `sagrep --rule-yml=sample` to select it. A plain `sagrep` skips the file unless a saved filename filter matches it. See [Run a rule file only when selected](../search/filtering.md#run-a-rule-file-only-when-selected).
 
 ```mermaid
 flowchart LR
@@ -211,4 +213,4 @@ If your native AST scan needs both plain and `./` path spellings, set `"legacy_p
 
 Suppose JSON sets `"use_gitignore": false`. Passing `--gitignore=1` enables filtering for that invocation; leaving the option out retains the JSON value. Similarly, `--separate=0` overrides JSON `separate` for native AST Scan only. JSON booleans are `true`/`false`, not the strings `"true"`/`"false"`.
 
-`--rule-filter` selects rules and annotations; `--find` selects candidate source files for AST, Raw, and file-scoped annotations. See [Filter Source Files and Scan Rules](../search/filtering.md) for syntax, examples, and the corresponding JSON settings.
+`--find` selects candidate source files for AST, Raw, and file-scoped annotations. See [Filter Source Files and Scan Rules](../search/filtering.md) for rule selector examples and saved filter settings.

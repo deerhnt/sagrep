@@ -20,7 +20,7 @@ def test_ast_cli_occurrence_reports(occurs_project: Path, case: str, count: int,
     install_ast_sources(occurs_project)
     install_ast_rules(occurs_project, "cli.yml")
     monkeypatch.chdir(occurs_project)
-    args = ["--config", str(occurs_project / "sag-config.json"), "--rule-filter", f"^ast-cli-{case}$"]
+    args = ["--config", str(occurs_project / "sag-config.json"), "--rule-id", f"^ast-cli-{case}$"]
     if output_format == "json":
         args.append("--json")
     output = occurs_project / "report.txt"

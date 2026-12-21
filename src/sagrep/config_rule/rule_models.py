@@ -31,6 +31,7 @@ class RuleEntry:
     document_ordinal: int = field(default=0, repr=False, compare=False)
     source_line: int | None = field(default=None, repr=False, compare=False)
     source_column: int | None = field(default=None, repr=False, compare=False)
+    authored_id: str | None = field(default=None, repr=False, compare=False)
     occurs: OccursDirective | None = field(init=False)
 
     def __post_init__(self) -> None:

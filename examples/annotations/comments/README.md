@@ -3,8 +3,8 @@
 Run from the repository's `sagrep/` directory:
 
 ```console
-sagrep --config examples/annotations/comments/common/ --json=pretty
-sagrep --config examples/annotations/comments/scan/ --json=pretty
+sagrep --config=examples/annotations/comments/common/ --json=pretty
+sagrep --config=examples/annotations/comments/scan/ --json=pretty
 ```
 
 Common returns **8 findings** (2 errors, 5 warnings, 1 info), FAILED/exit 1.
@@ -15,6 +15,7 @@ Each project writes only to its own ignored `.gen/` directory.
 | --- | --- | --- |
 | [Common Path](common/sag-config.json) | `common/.rules/components.yml` | `common/source/sample.js` comments |
 | [Scan Path](scan/sag-config.json) | `scan/source/.rules/components.yml` | `scan/source/sample.js` comments |
+| [File Ignore](../ignore/sag-config.json) | `../ignore/.rules/checks.yml` | `../ignore/source/*.py` (`@ignore ALL` and partial rule IDs) |
 
 The sources demonstrate `@fire`, `@require`, `@deny`, and `@apply`.
 Both samples include class-scoped checks. Common also demonstrates three
@@ -25,12 +26,12 @@ The [languages](languages/) example exercises Comment directives and `@apply`
 components across multiple languages:
 
 ```console
-sagrep --config examples/annotations/comments/languages/ --json
-sagrep --config examples/annotations/comments/languages/ --rule-filter=annotation-marker-javascript
+sagrep --config=examples/annotations/comments/languages/ --json
+sagrep --config=examples/annotations/comments/languages/ --rule-id=annotation-marker-javascript
 ```
 
 The filtered command reports only the selected rule's findings. To select
-Comment directives instead, use a directive name such as `--rule-filter '@fire'`.
+Comment directives instead, use a directive name such as `--rule-id=@fire`.
 
 The [Comment Annotation guide](../../../docs/annotations/comments.md) explains
 directive meanings, method scope, and how to reproduce the individual checks.
@@ -47,9 +48,9 @@ matches excluded from the annotated methods' counts. The comment inside
 Run from the `sagrep` project directory with sagrep and ast-grep installed.
 
 ```console
-python -m sagrep --config examples/annotations/comments/occurs/
-python -m sagrep --config examples/annotations/comments/occurs/ --json=pretty
-python -m sagrep --config examples/annotations/comments/occurs/ --rule-filter='@deny'
+python -m sagrep --config=examples/annotations/comments/occurs/
+python -m sagrep --config=examples/annotations/comments/occurs/ --json=pretty
+python -m sagrep --config=examples/annotations/comments/occurs/ --rule-id='@deny'
 ```
 
 The full example reports **19 findings in three files** and exits 1 because it

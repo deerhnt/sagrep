@@ -31,7 +31,7 @@ Safe patterns in `source/app.py` (parameterized `cursor.execute`, `shell=False`,
 ## Run
 
 ```sh
-sagrep --config advanced-examples/security/python-web-security/ --json
+sagrep --config=advanced-examples/security/python-web-security/ --json
 ```
 
 Expected: **14 findings** (`9 error`, `5 warning`) in 2 files (`source/app.py`, `source/fastapi_app.py`), exit status `1`.

@@ -79,8 +79,8 @@ occurs:
 The [sample source](../../examples/extends/occurs/source/sample.js) has two `emit` calls and no `missing` call. Run each rule independently from the sagrep project directory:
 
 ```console
-$ sagrep --config=examples/extends/occurs/ --rule-filter='^occurs-more-than-two$'
-$ sagrep --config=examples/extends/occurs/ --rule-filter='^occurs-none$'
+$ sagrep --config=examples/extends/occurs/ --rule-id='^occurs-more-than-two$'
+$ sagrep --config=examples/extends/occurs/ --rule-id='^occurs-none$'
 ```
 
 | Selected rule | Matches | Result |
@@ -146,7 +146,7 @@ occurs:
 From the sagrep project directory, run the selected rule:
 
 ```console
-$ sagrep --config=examples/engines/raw/ --rule-filter='^string-occurs-eq$'
+$ sagrep --config=examples/engines/raw/ --rule-id='^string-occurs-eq$'
 ```
 
 The total is two, so the rule reports both matches. Both are errors, so the command exits `1`:

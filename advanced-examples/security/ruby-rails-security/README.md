@@ -29,7 +29,7 @@ Safe patterns (`User.where("active = ?", true)`, `YAML.safe_load`, auto-escaped 
 ## Run
 
 ```sh
-sagrep --config advanced-examples/security/ruby-rails-security/ --json
+sagrep --config=advanced-examples/security/ruby-rails-security/ --json
 ```
 
 Expected: **15 findings** (`11 error`, `4 warning`) in 3 files, exit status `1`.

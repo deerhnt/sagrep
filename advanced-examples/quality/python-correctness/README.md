@@ -39,7 +39,7 @@ and the public helper accepts an `Any` options value.
 Run:
 
 ```sh
-sagrep --config advanced-examples/quality/python-correctness/ --json
+sagrep --config=advanced-examples/quality/python-correctness/ --json
 ```
 
 Expected: **5 findings in 1 file**, one per rule.
@@ -57,7 +57,7 @@ The passing importer:
 Run:
 
 ```sh
-sagrep --config advanced-examples/quality/python-correctness/passing.json --json
+sagrep --config=advanced-examples/quality/python-correctness/passing.json --json
 ```
 
 Expected: **0 findings**.
